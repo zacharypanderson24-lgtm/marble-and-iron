@@ -57,16 +57,39 @@ namespace MarbleIron.Editor
             cam.backgroundColor = new Color(0.10f, 0.12f, 0.16f);
             cam.nearClipPlane = -1000f;
             cam.farClipPlane = 1000f;
-            cameraGo.transform.position = new Vector3(0, 0, -10);
+            IsoCamera.Frame(cam, Vector3.zero, 12f);
 
             var gameGo = new GameObject("Game");
             var game = gameGo.AddComponent<GameBootstrap>();
             var overlay = gameGo.AddComponent<DevOverlay>();
             SetRef(overlay, "game", game);
 
+            var terrainGo = new GameObject("Terrain");
+            var terrain = terrainGo.AddComponent<TerrainView>();
+            SetRef(terrain, "game", game);
+            SetRef(terrain, "material", TerrainMaterial());
+            SetRef(terrain, "viewCamera", cam);
+            SetRef(overlay, "terrain", terrain);
+
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(MainScene));
             EditorSceneManager.SaveScene(scene, MainScene);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MainScene, true) };
+        }
+
+        public const string TerrainMaterialPath = "Assets/MarbleIron/Art/Materials/Terrain.mat";
+        public const string TerrainShader = "MarbleIron/TerrainVertexColor";
+
+        /// <summary>The terrain material asset, created if missing. Referenced by the scene, so its shader ships in builds.</summary>
+        public static Material TerrainMaterial()
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(TerrainMaterialPath);
+            if (mat != null) return mat;
+            var shader = Shader.Find(TerrainShader);
+            if (shader == null) throw new System.InvalidOperationException("Shader not found: " + TerrainShader);
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(TerrainMaterialPath));
+            mat = new Material(shader) { name = "Terrain" };
+            AssetDatabase.CreateAsset(mat, TerrainMaterialPath);
+            return mat;
         }
 
         private static void SetRef(Object target, string field, Object value)

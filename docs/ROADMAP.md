@@ -15,7 +15,8 @@ Milestones follow master brief §66–76. Work packages for Milestone One are in
 ## Milestone One: Playable Settlement
 - [x] 1.0 Skeleton: `MI.Sim` (World, day-tick `Simulation`, every/offset `Scheduler`, validated `ICommand`s applied at tick boundaries), `GameDate`, `SimClock` speeds, `MI.Presentation` (`GameBootstrap`, dev overlay), main scene, project setup and build scripts. Done when "an empty world ticks; tests are green": an empty world ticks 50 years in tests and runs in a Windows development build.
   - Outstanding: the Android build hasn't been run because Android Build Support isn't installed in the editor (`BuildScripts.BuildAndroid` is ready). CI runs only the engine-free tests: a Unity build in CI needs a Unity licence secret (GameCI), which is the owner's call.
-- [ ] 1.1 Terrain
+- [x] 1.1 Terrain: `TerrainGenerator` (integer corner heights −8…8 with slopes limited to 1 level per tile, a river and/or a coast, two fords per river, fertility, forest, stone, a scored start site), `TerrainMovement` (step costs; mountains, sea and rivers block; fords slow; cliffs block), chunked iso `TerrainView` with placeholder vertex colours. Done when "the same seed gives the same map (tested); mountains block movement": both tested, and the map hash is pinned and checked identical in dotnet and in Unity.
+  - Outstanding: no lakes, marsh or desert yet (the brief's regional variety belongs with the regional map). Placeholder colours until terrain art. Rivers can only be crossed at fords until bridges arrive with roads (1.3).
 - [ ] 1.2 Camera & touch · 1.3 Roads · 1.4 Placement & construction · 1.5 Housing · 1.6 Agriculture & food · 1.7 Employment · 1.8 Storage · 1.9 Save/load · 1.10 Mobile HUD · 1.11 Balance & soak test
 
 ## Later

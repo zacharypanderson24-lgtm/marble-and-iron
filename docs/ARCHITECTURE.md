@@ -8,11 +8,11 @@ Full rationale: the [Milestone Zero doc](https://claude.ai/artifact/3txVvUca3ggS
 |---|---|---|---|
 | `MI.Core` | — | PCG32 random streams, stable hashing, `GameDate`; later IDs, event log | started |
 | `MI.Data` | Core | Content definitions (buildings, resources, recipes, units) + validator | Milestone 1 |
-| `MI.Sim` | Core (Data later) | `World`, `Simulation` tick loop, `Scheduler`, commands, `SimClock`; later settlements, economy, population, characters, military, siege. **No UnityEngine.** | started (1.0) |
+| `MI.Sim` | Core (Data later) | `World`, `Simulation` tick loop, `Scheduler`, commands, `SimClock`, `Terrain/` (map, generator, movement); later settlements, economy, population, characters, military, siege. **No UnityEngine.** | started (1.0) |
 | `MI.Portraits.Core` | Core | V63 composer, rules, generator. **No UnityEngine.** | done |
 | `MI.Persistence` | Sim | Versioned saves, migrations, atomic writes, autosave | Milestone 1 |
 | `MI.Portraits.Unity` | Portraits.Core | Sprite loading, portrait texture cache, `PortraitImage` | done |
-| `MI.Presentation` | Sim (read-only) | `GameBootstrap` (drives ticks from real time), dev overlay; later chunked iso terrain, pooled sprites, camera | started (1.0) |
+| `MI.Presentation` | Sim (read-only) | `GameBootstrap` (drives ticks from real time), dev overlay, `IsoCamera`, chunked `TerrainView`; later pooled sprites, touch camera | started |
 | `MI.UI` | Sim, Presentation | UI Toolkit screens, touch input, safe areas | Milestone 1 |
 | `MI.Editor` | all | Import rules, Portrait Lab, dev tools | started |
 
@@ -23,11 +23,13 @@ Full rationale: the [Milestone Zero doc](https://claude.ai/artifact/3txVvUca3ggS
 - Player actions are `ICommand` objects: validated on `Submit` (instant feedback, with a reason when rejected), then re-validated and applied at the next tick boundary, in order, and recorded in `Simulation.History`.
 - Derived data is runtime-only, rebuilt after load, and invalidated by dirty flags on 16×16 chunks.
 - One random stream per subsystem (`RandomStreams`), so new features don't reshuffle old results.
+- Procedural generation uses integer maths only (D20). Terrain is regenerated from the seed plus `TerrainGenerator.Version`; any change to generated output bumps the version and the pinned hash test.
+- Terrain: corner heights on a (W+1)×(H+1) vertex grid; per-tile water, fertility (0–100), trees (0–4), stone (0–100). Edits call `TerrainMap.Touch`, which bumps the 16×16 chunk stamp, and `TerrainView` rebuilds only stamped chunks.
 - Engine-free assemblies compile under `tests/dotnet` (C# 9, no NuGet), so they are tested on every push without Unity.
 
 ## Builds
 
-`Marble & Iron → Setup` (or `-executeMethod MarbleIron.Editor.ProjectSetup.Run`) applies the player settings and rebuilds `Assets/MarbleIron/Scenes/Main.unity`. `Marble & Iron → Build` makes development players in `Builds/` (`BuildScripts.BuildAndroid`, `BuildScripts.BuildWindows`).
+`Marble & Iron → Setup` (or `-executeMethod MarbleIron.Editor.ProjectSetup.Run`) applies the player settings and rebuilds `Assets/MarbleIron/Scenes/Main.unity`. `Marble & Iron → Build` makes development players in `Builds/` (`BuildScripts.BuildAndroid`, `BuildScripts.BuildWindows`). `Marble & Iron → Dev → Capture Terrain Previews` (or `-executeMethod MarbleIron.Editor.TerrainPreview.CaptureBatch -seeds 1,2,3`, without `-nographics`) renders maps to `Logs/terrain/`.
 
 ## Mobile performance goals (PROVISIONAL)
 

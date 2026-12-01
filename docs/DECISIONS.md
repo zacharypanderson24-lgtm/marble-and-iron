@@ -22,3 +22,7 @@ Owner instruction, 2026-11-30: use the recommended defaults below for every open
 | D14 | Milestone One resources: grain, timber, stone (+ water coverage) | PROVISIONAL | |
 | D15 | Calendar: 12 months × 30 days = 360-day year; one simulation tick = one day | PROVISIONAL, in use | `GameDate`. Fixed-length months keep monthly and yearly tasks exact |
 | D16 | Game speeds: Normal 2 days/s (a year ≈ 3 min), Fast 6, Fastest 20; at most 4 ticks per frame | PROVISIONAL, in use | `SimClock` |
+| D17 | Local settlement map 128×128 tiles (8×8 chunks of 16) | PROVISIONAL, in use | `TerrainSettings.Size`. Brief §4: don't fix world dimensions early; revisit with the regional map |
+| D18 | Terrain rules: mountain = average corner height ≥ 4, impassable; sea and rivers impassable on foot, fords passable but slow; a step of 1¾ levels or more is a cliff; generated slopes ≤ 1 level per tile | PROPOSED, in use | Ported from Thornwick's `walkCost`. Gives sieges natural barriers and choke points (passes, fords) |
+| D19 | Terrain is real 3D geometry under a fixed orthographic camera pitched 30° and turned 45°, which shows a 2:1 diamond; one height level ≈ 14 px at the 64×32 tile size | PROPOSED, in use | Correct depth for free; building sprites will be camera-facing quads (1.4) |
+| D20 | World generation uses integer maths only (fixed-point noise), so maps are identical on every device | PROPOSED, in use | Float rounding can differ between IL2CPP/ARM and desktop. A pinned map hash is tested in dotnet and in Unity |

@@ -23,8 +23,10 @@ Assets/MarbleIron/
   Runtime/Core/                 MI.Core: seeded random (PCG32), stable hashing. No UnityEngine.
   Runtime/Portraits/Core/       MI.Portraits.Core: V63 portrait composer, rules, generator. No UnityEngine.
   Runtime/Portraits/Unity/      MI.Portraits.Unity: sprite loading, texture cache, PortraitImage UI component
-  Runtime/Sim/                  MI.Sim: world, day-tick simulation, scheduler, commands, game clock. No UnityEngine.
-  Runtime/Presentation/         MI.Presentation: GameBootstrap (runs the simulation), dev overlay
+  Runtime/Sim/                  MI.Sim: world, day-tick simulation, scheduler, commands, game clock,
+                                Terrain/ (generator, movement rules). No UnityEngine.
+  Runtime/Presentation/         MI.Presentation: GameBootstrap (runs the simulation), iso camera, terrain view, dev overlay
+  Art/                          Shaders and materials (terrain)
   Scenes/Main.unity             The game scene (rebuilt by Marble & Iron → Setup)
   Editor/                       Import rules, Portrait Lab, project setup, build scripts
   Tests/EditMode/               Unity Test Runner tests
