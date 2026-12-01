@@ -1,0 +1,14 @@
+{
+    "name": "MI.Tests.EditMode",
+    "rootNamespace": "MarbleIron.Tests",
+    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "MI.Core", "MI.Portraits.Core", "MI.Portraits.Unity", "MI.Editor"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

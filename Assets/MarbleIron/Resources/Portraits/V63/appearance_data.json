@@ -1,0 +1,1121 @@
+{
+  "skins": {
+    "porcelain": [
+      "f2ceb1",
+      "ffe2c5",
+      "dba88b",
+      "b77e62",
+      "925741"
+    ],
+    "golden": [
+      "d9a36c",
+      "efbc82",
+      "b98252",
+      "98613e",
+      "784736"
+    ],
+    "warm_brown": [
+      "a76543",
+      "c5865b",
+      "895032",
+      "693b29",
+      "5e332a"
+    ],
+    "dark_brown": [
+      "71432f",
+      "976243",
+      "5e3527",
+      "43251f",
+      "40231e"
+    ],
+    "peach": [
+      "f6ad6b",
+      "ffc080",
+      "df9457",
+      "bf7848",
+      "a45d3d"
+    ],
+    "fair": [
+      "e5b78e",
+      "f4cda5",
+      "ca936d",
+      "a76e51",
+      "89533f"
+    ],
+    "olive": [
+      "c99665",
+      "e1ae7a",
+      "b07d50",
+      "8e593b",
+      "754434"
+    ],
+    "tan": [
+      "b98155",
+      "d49b69",
+      "a46b48",
+      "805039",
+      "754435"
+    ],
+    "brown": [
+      "ad704b",
+      "ca9165",
+      "935737",
+      "73452f",
+      "69392e"
+    ],
+    "deep": [
+      "885137",
+      "ad7450",
+      "70412e",
+      "553025",
+      "512a25"
+    ]
+  },
+  "hairs": {
+    "ash_blond": [
+      "50463a",
+      "8e8268",
+      "c6b89a"
+    ],
+    "auburn": [
+      "482b26",
+      "824b35",
+      "b87651"
+    ],
+    "white": [
+      "77716e",
+      "b9b5ab",
+      "e8dfcf"
+    ],
+    "salt_pepper": [
+      "39373b",
+      "77757a",
+      "b8b1aa"
+    ],
+    "brown": [
+      "34241f",
+      "69432f",
+      "96603d"
+    ],
+    "black": [
+      "292326",
+      "48332e",
+      "705048"
+    ],
+    "blond": [
+      "58402c",
+      "a47b42",
+      "d2aa67"
+    ],
+    "copper": [
+      "4b2e29",
+      "985538",
+      "c17a4b"
+    ],
+    "silver": [
+      "4d4949",
+      "96938b",
+      "ccc5b6"
+    ],
+    "dark_brown": [
+      "302523",
+      "50392f",
+      "78513d"
+    ]
+  },
+  "roles": {
+    "aristocrat": [
+      "patrician_toga",
+      "imperial_luxury",
+      "banquet_robes"
+    ],
+    "military": [
+      "legionary_segmentata",
+      "centurion_mail",
+      "general_cuirass"
+    ],
+    "merchant": [
+      "maritime_trader",
+      "silk_trader",
+      "caravan_master"
+    ],
+    "religious": [
+      "pontifex_robes",
+      "flamen_robes",
+      "high_priest"
+    ],
+    "diplomat": [
+      "envoy_mantle",
+      "ambassador_toga",
+      "eastern_envoy"
+    ]
+  },
+  "roleHats": {
+    "aristocrat": [
+      "none",
+      "gold_laurel",
+      "ivy_circlet",
+      "jeweled_diadem"
+    ],
+    "military": [
+      "none",
+      "legionary_helmet",
+      "centurion_helmet",
+      "bronze_helmet"
+    ],
+    "merchant": [
+      "none",
+      "embroidered_pileus",
+      "merchant_turban",
+      "coastal_cap"
+    ],
+    "religious": [
+      "none",
+      "flamen_apex",
+      "ritual_veil",
+      "sacred_wreath"
+    ],
+    "diplomat": [
+      "none",
+      "envoy_cap",
+      "eastern_diadem",
+      "travel_hood"
+    ]
+  },
+  "compat": {
+    "legionary_segmentata": [
+      "none",
+      "legionary_helmet",
+      "centurion_helmet",
+      "bronze_helmet"
+    ],
+    "centurion_mail": [
+      "none",
+      "legionary_helmet",
+      "centurion_helmet",
+      "bronze_helmet"
+    ],
+    "general_cuirass": [
+      "none",
+      "legionary_helmet",
+      "centurion_helmet",
+      "bronze_helmet"
+    ],
+    "silk_trader": [
+      "none",
+      "embroidered_pileus",
+      "merchant_turban",
+      "coastal_cap"
+    ],
+    "maritime_trader": [
+      "none",
+      "embroidered_pileus",
+      "merchant_turban",
+      "coastal_cap"
+    ],
+    "caravan_master": [
+      "none",
+      "embroidered_pileus",
+      "merchant_turban",
+      "coastal_cap"
+    ],
+    "pontifex_robes": [
+      "none",
+      "flamen_apex",
+      "ritual_veil",
+      "sacred_wreath"
+    ],
+    "flamen_robes": [
+      "none",
+      "flamen_apex",
+      "ritual_veil",
+      "sacred_wreath"
+    ],
+    "envoy_mantle": [
+      "none",
+      "envoy_cap",
+      "eastern_diadem",
+      "travel_hood"
+    ],
+    "ambassador_toga": [
+      "none",
+      "envoy_cap",
+      "eastern_diadem",
+      "travel_hood"
+    ],
+    "eastern_envoy": [
+      "none",
+      "envoy_cap",
+      "eastern_diadem",
+      "travel_hood"
+    ],
+    "high_priest": [
+      "none",
+      "flamen_apex",
+      "ritual_veil",
+      "sacred_wreath"
+    ],
+    "patrician_toga": [
+      "none",
+      "gold_laurel",
+      "ivy_circlet",
+      "jeweled_diadem"
+    ],
+    "imperial_luxury": [
+      "none",
+      "gold_laurel",
+      "ivy_circlet",
+      "jeweled_diadem"
+    ],
+    "banquet_robes": [
+      "none",
+      "gold_laurel",
+      "ivy_circlet",
+      "jeweled_diadem"
+    ]
+  },
+  "pal": {
+    "palettes": {
+      "textile": {
+        "burgundy": "#873c48",
+        "indigo": "#405d87",
+        "forest": "#476f51",
+        "teal": "#397b78",
+        "plum": "#785481",
+        "ochre": "#ad7844",
+        "slate": "#596779",
+        "charcoal": "#49464c",
+        "ivory": "#c5b596",
+        "rust": "#9c5942"
+      },
+      "leather": {
+        "chestnut": "#815b41",
+        "dark_brown": "#534137",
+        "tan": "#ad8a60",
+        "oxblood": "#78463d",
+        "charcoal": "#544c46"
+      },
+      "fur": {
+        "brown": "#815e47",
+        "grey": "#85827d",
+        "black": "#4b4647",
+        "cream": "#c8b9a0",
+        "red_brown": "#986d50"
+      },
+      "metal": {
+        "steel": "#87929d",
+        "dark_iron": "#535e68",
+        "warm_steel": "#9b998b",
+        "bronze": "#a1845b"
+      },
+      "straw": {
+        "golden": "#ba995b",
+        "pale": "#cbb689",
+        "weathered": "#8e7755",
+        "amber": "#b88a49"
+      },
+      "gem": {
+        "ruby": "#a64451",
+        "emerald": "#3b8466",
+        "sapphire": "#486b9d",
+        "amethyst": "#8961a0",
+        "amber": "#c28b48"
+      },
+      "linen": {
+        "ivory": "#d5c5a4",
+        "sand": "#b8a17b",
+        "grey": "#a5a5a2",
+        "pale_blue": "#9ab1ba",
+        "sage": "#a0ad91"
+      }
+    },
+    "masks": {
+      "clothing": {
+        "legionary_segmentata": {
+          "material": "textile",
+          "colors": [
+            "#3f1a18",
+            "#662a26",
+            "#963e38",
+            "#c04f48",
+            "#e86057"
+          ]
+        },
+        "centurion_mail": {
+          "material": "textile",
+          "colors": [
+            "#3f1a18",
+            "#662a26",
+            "#963e38",
+            "#c04f48",
+            "#e86057"
+          ]
+        },
+        "general_cuirass": {
+          "material": "textile",
+          "colors": [
+            "#3f1a18",
+            "#662a26",
+            "#963e38",
+            "#c04f48",
+            "#e86057"
+          ]
+        },
+        "silk_trader": {
+          "material": "textile",
+          "colors": [
+            "#1b322d",
+            "#2c5149",
+            "#41776c",
+            "#53988a",
+            "#65b8a7"
+          ]
+        },
+        "maritime_trader": {
+          "material": "textile",
+          "colors": [
+            "#1b322d",
+            "#2c5149",
+            "#41776c",
+            "#53988a",
+            "#65b8a7"
+          ]
+        },
+        "caravan_master": {
+          "material": "textile",
+          "colors": [
+            "#1b322d",
+            "#2c5149",
+            "#41776c",
+            "#53988a",
+            "#65b8a7"
+          ]
+        },
+        "pontifex_robes": {
+          "material": "textile",
+          "colors": [
+            "#362230",
+            "#57384e",
+            "#805272",
+            "#a46992",
+            "#c67fb1"
+          ]
+        },
+        "flamen_robes": {
+          "material": "textile",
+          "colors": [
+            "#362230",
+            "#57384e",
+            "#805272",
+            "#a46992",
+            "#c67fb1"
+          ]
+        },
+        "envoy_mantle": {
+          "material": "textile",
+          "colors": [
+            "#212c3c",
+            "#354761",
+            "#4e688e",
+            "#6485b6",
+            "#79a1dc"
+          ]
+        },
+        "ambassador_toga": {
+          "material": "textile",
+          "colors": [
+            "#212c3c",
+            "#354761",
+            "#4e688e",
+            "#6485b6",
+            "#79a1dc"
+          ]
+        },
+        "eastern_envoy": {
+          "material": "textile",
+          "colors": [
+            "#212c3c",
+            "#354761",
+            "#4e688e",
+            "#6485b6",
+            "#79a1dc",
+            "#7c99c2",
+            "#97b1d5",
+            "#abc3e2",
+            "#bed1eb"
+          ]
+        },
+        "high_priest": {
+          "material": "textile",
+          "colors": [
+            "#362230",
+            "#57384e",
+            "#805272",
+            "#a46992",
+            "#c67fb1"
+          ]
+        },
+        "patrician_toga": {
+          "material": "textile",
+          "colors": [
+            "#362230",
+            "#57384e",
+            "#805272",
+            "#a46992",
+            "#c67fb1"
+          ]
+        },
+        "imperial_luxury": {
+          "material": "textile",
+          "colors": [
+            "#362230",
+            "#57384e",
+            "#805272",
+            "#a46992",
+            "#c67fb1"
+          ]
+        },
+        "banquet_robes": {
+          "material": "textile",
+          "colors": [
+            "#362230",
+            "#57384e",
+            "#805272",
+            "#a46992",
+            "#c67fb1"
+          ]
+        }
+      },
+      "headwear": {
+        "gold_laurel": {
+          "material": "metal",
+          "colors": [
+            "#70502d",
+            "#a6783e",
+            "#c99a51",
+            "#e3bb70",
+            "#f7dea0"
+          ]
+        },
+        "ivy_circlet": {
+          "material": "textile",
+          "colors": [
+            "#34472c",
+            "#456643",
+            "#62834a",
+            "#83a45d",
+            "#b5c77e"
+          ]
+        },
+        "jeweled_diadem": {
+          "material": "metal",
+          "colors": [
+            "#70502d",
+            "#a6783e",
+            "#c99a51",
+            "#e3bb70",
+            "#f7dea0"
+          ]
+        },
+        "legionary_helmet": {
+          "material": "metal",
+          "colors": [
+            "#444b4c",
+            "#737d7d",
+            "#a5afaa",
+            "#d5d9cb"
+          ]
+        },
+        "centurion_helmet": {
+          "material": "metal",
+          "colors": [
+            "#444b4c",
+            "#737d7d",
+            "#a5afaa",
+            "#d5d9cb"
+          ]
+        },
+        "bronze_helmet": {
+          "material": "metal",
+          "colors": [
+            "#565a56",
+            "#6e7370",
+            "#8b908c",
+            "#c1c4b9",
+            "#e7e9e2"
+          ]
+        },
+        "embroidered_pileus": {
+          "material": "textile",
+          "colors": [
+            "#203e38",
+            "#2c5149",
+            "#41776c",
+            "#53988a",
+            "#65b8a7"
+          ]
+        },
+        "merchant_turban": {
+          "material": "textile",
+          "colors": [
+            "#203e38",
+            "#2c5149",
+            "#41776c",
+            "#53988a",
+            "#65b8a7"
+          ]
+        },
+        "coastal_cap": {
+          "material": "textile",
+          "colors": [
+            "#203e38",
+            "#2c5149",
+            "#41776c",
+            "#53988a",
+            "#65b8a7"
+          ]
+        },
+        "flamen_apex": {
+          "material": "linen",
+          "colors": [
+            "#a78b65",
+            "#e3d5b5"
+          ]
+        },
+        "ritual_veil": {
+          "material": "linen",
+          "colors": [
+            "#79664c",
+            "#a78b65",
+            "#e3d5b5",
+            "#f0e6cf"
+          ]
+        },
+        "sacred_wreath": {
+          "material": "textile",
+          "colors": [
+            "#456643",
+            "#83a45d"
+          ]
+        },
+        "envoy_cap": {
+          "material": "textile",
+          "colors": [
+            "#456387",
+            "#7894af"
+          ]
+        },
+        "eastern_diadem": {
+          "material": "metal",
+          "colors": [
+            "#a6783e",
+            "#e3bb70"
+          ]
+        },
+        "travel_hood": {
+          "material": "textile",
+          "colors": [
+            "#354d6a",
+            "#456387",
+            "#7894af",
+            "#a6b6bf"
+          ]
+        }
+      }
+    }
+  },
+  "pools": {
+    "temperate": {
+      "clothing": [
+        "plain_tunic",
+        "wool_tunic",
+        "merchant_cloak"
+      ]
+    },
+    "cold": {
+      "clothing": [
+        "wool_tunic",
+        "travel_cloak"
+      ]
+    },
+    "hot": {
+      "clothing": [
+        "plain_tunic",
+        "stola"
+      ]
+    },
+    "mediterranean": {
+      "clothing": [
+        "plain_tunic",
+        "senatorial_toga",
+        "merchant_cloak"
+      ]
+    },
+    "steppe": {
+      "clothing": [
+        "travel_cloak",
+        "lorica_squamata"
+      ]
+    },
+    "coastal": {
+      "clothing": [
+        "plain_tunic",
+        "merchant_cloak",
+        "stola"
+      ]
+    }
+  },
+  "hatHair": {},
+  "hatMasks": {
+    "embroidered_pileus": [
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      18,
+      19,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      18,
+      17,
+      17,
+      17,
+      17,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15,
+      15
+    ],
+    "merchant_turban": [
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      18,
+      19,
+      18,
+      18,
+      17,
+      17,
+      17,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      16,
+      15,
+      15,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12,
+      12
+    ],
+    "coastal_cap": [
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      18,
+      19,
+      18,
+      18,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      17,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16
+    ]
+  },
+  "ages": [
+    "young",
+    "adult",
+    "middle_aged",
+    "elderly",
+    "venerable"
+  ],
+  "hairPolicy": {
+    "none": "free",
+    "gold_laurel": "free",
+    "ivy_circlet": "free",
+    "jeweled_diadem": "free",
+    "legionary_helmet": "merchant_fitted",
+    "centurion_helmet": "merchant_fitted",
+    "bronze_helmet": "merchant_fitted",
+    "embroidered_pileus": "merchant_fitted",
+    "merchant_turban": "merchant_fitted",
+    "coastal_cap": "merchant_fitted",
+    "flamen_apex": "merchant_fitted",
+    "ritual_veil": "merchant_fitted",
+    "sacred_wreath": "free",
+    "envoy_cap": "merchant_fitted",
+    "eastern_diadem": "free",
+    "travel_hood": "merchant_fitted"
+  },
+  "militaryMaterials": {
+    "metal": {
+      "legionary_segmentata": [
+        "30383b",
+        "536266",
+        "78898a",
+        "a1abad",
+        "b5c0bc"
+      ],
+      "centurion_mail": [
+        "303b40",
+        "505e62",
+        "758387",
+        "9aa5a3",
+        "a3ada7"
+      ],
+      "general_cuirass": [
+        "5d422c",
+        "8d6737",
+        "bf9550",
+        "e2bd72",
+        "f5dc9e"
+      ]
+    },
+    "metalSource": {
+      "legionary_helmet": [
+        "444b4c",
+        "737d7d",
+        "a5afaa",
+        "d5d9cb"
+      ],
+      "centurion_helmet": [
+        "444b4c",
+        "737d7d",
+        "a5afaa",
+        "d5d9cb"
+      ],
+      "bronze_helmet": [
+        "565a56",
+        "6e7370",
+        "8b908c",
+        "c1c4b9",
+        "e7e9e2"
+      ]
+    },
+    "crestSource": {
+      "legionary_helmet": [
+        "3f1a18",
+        "662a26",
+        "963e38",
+        "c04f48",
+        "e86057"
+      ],
+      "centurion_helmet": [],
+      "bronze_helmet": [
+        "3f1a18",
+        "662a26",
+        "963e38",
+        "c04f48",
+        "e86057"
+      ]
+    },
+    "metalIndices": {
+      "legionary_helmet": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "centurion_helmet": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "bronze_helmet": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "crestIndices": {
+      "legionary_helmet": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "centurion_helmet": [],
+      "bronze_helmet": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    }
+  },
+  "merchantFittedHair": {
+    "embroidered_pileus": {
+      "bald": "embroidered_pileus__bald",
+      "cropped": "embroidered_pileus__cropped",
+      "caesar_fringe": "embroidered_pileus__caesar_fringe",
+      "curly": "embroidered_pileus__curly",
+      "side_part": "embroidered_pileus__side_part",
+      "wavy": "embroidered_pileus__wavy",
+      "receding": "embroidered_pileus__receding",
+      "shoulder_length": "embroidered_pileus__shoulder_length",
+      "braided_side": "embroidered_pileus__braided_side"
+    },
+    "merchant_turban": {
+      "bald": "merchant_turban__bald",
+      "cropped": "merchant_turban__cropped",
+      "caesar_fringe": "merchant_turban__caesar_fringe",
+      "curly": "merchant_turban__curly",
+      "side_part": "merchant_turban__side_part",
+      "wavy": "merchant_turban__wavy",
+      "receding": "merchant_turban__receding",
+      "shoulder_length": "merchant_turban__shoulder_length",
+      "braided_side": "merchant_turban__braided_side"
+    },
+    "coastal_cap": {
+      "bald": "coastal_cap__bald",
+      "cropped": "coastal_cap__cropped",
+      "caesar_fringe": "coastal_cap__caesar_fringe",
+      "curly": "coastal_cap__curly",
+      "side_part": "coastal_cap__side_part",
+      "wavy": "coastal_cap__wavy",
+      "receding": "coastal_cap__receding",
+      "shoulder_length": "coastal_cap__shoulder_length",
+      "braided_side": "coastal_cap__braided_side"
+    },
+    "flamen_apex": {
+      "bald": "flamen_apex__bald",
+      "cropped": "flamen_apex__cropped",
+      "caesar_fringe": "flamen_apex__caesar_fringe",
+      "curly": "flamen_apex__curly",
+      "side_part": "flamen_apex__side_part",
+      "wavy": "flamen_apex__wavy",
+      "receding": "flamen_apex__receding",
+      "shoulder_length": "flamen_apex__shoulder_length",
+      "braided_side": "flamen_apex__braided_side"
+    },
+    "envoy_cap": {
+      "bald": "envoy_cap__bald",
+      "cropped": "envoy_cap__cropped",
+      "caesar_fringe": "envoy_cap__caesar_fringe",
+      "curly": "envoy_cap__curly",
+      "side_part": "envoy_cap__side_part",
+      "wavy": "envoy_cap__wavy",
+      "receding": "envoy_cap__receding",
+      "shoulder_length": "envoy_cap__shoulder_length",
+      "braided_side": "envoy_cap__braided_side"
+    },
+    "travel_hood": {
+      "bald": "travel_hood__bald",
+      "cropped": "travel_hood__cropped",
+      "caesar_fringe": "travel_hood__caesar_fringe",
+      "curly": "travel_hood__curly",
+      "side_part": "travel_hood__side_part",
+      "wavy": "travel_hood__wavy",
+      "receding": "travel_hood__receding",
+      "shoulder_length": "travel_hood__shoulder_length",
+      "braided_side": "travel_hood__braided_side"
+    },
+    "ritual_veil": {
+      "bald": "ritual_veil__bald",
+      "cropped": "ritual_veil__cropped",
+      "caesar_fringe": "ritual_veil__caesar_fringe",
+      "curly": "ritual_veil__curly",
+      "side_part": "ritual_veil__side_part",
+      "wavy": "ritual_veil__wavy",
+      "receding": "ritual_veil__receding",
+      "shoulder_length": "ritual_veil__shoulder_length",
+      "braided_side": "ritual_veil__braided_side"
+    },
+    "legionary_helmet": {
+      "bald": "legionary_helmet__bald",
+      "cropped": "legionary_helmet__cropped",
+      "caesar_fringe": "legionary_helmet__caesar_fringe",
+      "curly": "legionary_helmet__curly",
+      "side_part": "legionary_helmet__side_part",
+      "wavy": "legionary_helmet__wavy",
+      "receding": "legionary_helmet__receding",
+      "shoulder_length": "legionary_helmet__shoulder_length",
+      "braided_side": "legionary_helmet__braided_side"
+    },
+    "centurion_helmet": {
+      "bald": "centurion_helmet__bald",
+      "cropped": "centurion_helmet__cropped",
+      "caesar_fringe": "centurion_helmet__caesar_fringe",
+      "curly": "centurion_helmet__curly",
+      "side_part": "centurion_helmet__side_part",
+      "wavy": "centurion_helmet__wavy",
+      "receding": "centurion_helmet__receding",
+      "shoulder_length": "centurion_helmet__shoulder_length",
+      "braided_side": "centurion_helmet__braided_side"
+    },
+    "bronze_helmet": {
+      "bald": "bronze_helmet__bald",
+      "cropped": "bronze_helmet__cropped",
+      "caesar_fringe": "bronze_helmet__caesar_fringe",
+      "curly": "bronze_helmet__curly",
+      "side_part": "bronze_helmet__side_part",
+      "wavy": "bronze_helmet__wavy",
+      "receding": "bronze_helmet__receding",
+      "shoulder_length": "bronze_helmet__shoulder_length",
+      "braided_side": "bronze_helmet__braided_side"
+    }
+  },
+  "outfitLinkedHeadwear": {
+    "embroidered_pileus": {
+      "203e38": 0,
+      "2c5149": 1,
+      "41776c": 2,
+      "53988a": 3,
+      "65b8a7": 4
+    },
+    "merchant_turban": {
+      "203e38": 0,
+      "2c5149": 1,
+      "41776c": 2,
+      "53988a": 3,
+      "65b8a7": 4
+    },
+    "coastal_cap": {
+      "203e38": 0,
+      "2c5149": 1,
+      "41776c": 2,
+      "53988a": 3,
+      "65b8a7": 4
+    },
+    "flamen_apex": {
+      "362230": 0,
+      "57384e": 1,
+      "805272": 2,
+      "a46992": 3,
+      "c67fb1": 4
+    },
+    "ritual_veil": {
+      "362230": 0,
+      "57384e": 1,
+      "805272": 2,
+      "a46992": 3,
+      "c67fb1": 4
+    },
+    "envoy_cap": {
+      "212c3c": 0,
+      "354761": 1,
+      "4e688e": 2,
+      "6485b6": 3,
+      "79a1dc": 4
+    },
+    "travel_hood": {
+      "212c3c": 0,
+      "354761": 1,
+      "4e688e": 2,
+      "6485b6": 3,
+      "79a1dc": 4
+    },
+    "jeweled_diadem": {
+      "8c343e": 2,
+      "e6a09a": 4
+    },
+    "eastern_diadem": {
+      "212c3c": 0,
+      "354761": 1,
+      "4e688e": 2,
+      "6485b6": 3,
+      "79a1dc": 4
+    }
+  }
+}

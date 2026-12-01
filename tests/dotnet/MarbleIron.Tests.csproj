@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Runs the engine-free assemblies (MI.Core, MI.Portraits.Core) outside Unity, with no NuGet packages.
+    From the repo root:  dotnet run -c Release with the tests/dotnet project  (see README "Running tests").
+    Pass a word after the command to run only tests whose name contains it. Non-zero exit code on failure.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>MarbleIron.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/MarbleIron/Runtime/Core/**/*.cs" LinkBase="Runtime/Core" />
+    <Compile Include="../../Assets/MarbleIron/Runtime/Portraits/Core/**/*.cs" LinkBase="Runtime/Portraits/Core" />
+  </ItemGroup>
+</Project>

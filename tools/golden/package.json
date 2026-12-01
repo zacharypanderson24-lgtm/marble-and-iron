@@ -1,0 +1,8 @@
+{
+  "name": "marble-and-iron-golden-exporter",
+  "private": true,
+  "description": "Renders V63 reference portraits with the original HTML generator in headless Chrome.",
+  "type": "module",
+  "scripts": { "export": "node export_goldens.mjs" },
+  "devDependencies": { "playwright-core": "^1.48.0" }
+}

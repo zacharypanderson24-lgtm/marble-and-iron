@@ -1,0 +1,14 @@
+{
+    "name": "MI.Editor",
+    "rootNamespace": "MarbleIron.Editor",
+    "references": ["MI.Core", "MI.Portraits.Core", "MI.Portraits.Unity"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
