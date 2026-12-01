@@ -1,7 +1,7 @@
 {
     "name": "MI.Tests.EditMode",
     "rootNamespace": "MarbleIron.Tests",
-    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "MI.Core", "MI.Portraits.Core", "MI.Portraits.Unity", "MI.Editor"],
+    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "MI.Core", "MI.Portraits.Core", "MI.Portraits.Unity", "MI.Editor", "MI.Sim", "MI.Presentation"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

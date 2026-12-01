@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/MarbleIron/Scenes/Main.unity
+    guid: d69d80f985608df488b2e37d1f0acf19
   m_configObjects: {}

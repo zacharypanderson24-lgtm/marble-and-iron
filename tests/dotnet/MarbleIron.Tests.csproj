@@ -15,5 +15,6 @@
   <ItemGroup>
     <Compile Include="../../Assets/MarbleIron/Runtime/Core/**/*.cs" LinkBase="Runtime/Core" />
     <Compile Include="../../Assets/MarbleIron/Runtime/Portraits/Core/**/*.cs" LinkBase="Runtime/Portraits/Core" />
+    <Compile Include="../../Assets/MarbleIron/Runtime/Sim/**/*.cs" LinkBase="Runtime/Sim" />
   </ItemGroup>
 </Project>

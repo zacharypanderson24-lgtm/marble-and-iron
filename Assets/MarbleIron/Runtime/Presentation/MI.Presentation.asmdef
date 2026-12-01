@@ -1,0 +1,14 @@
+{
+    "name": "MI.Presentation",
+    "rootNamespace": "MarbleIron.Presentation",
+    "references": ["MI.Core", "MI.Sim"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

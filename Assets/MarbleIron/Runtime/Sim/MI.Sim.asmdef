@@ -1,0 +1,14 @@
+{
+    "name": "MI.Sim",
+    "rootNamespace": "MarbleIron.Sim",
+    "references": ["MI.Core"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
