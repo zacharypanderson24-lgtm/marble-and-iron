@@ -90,5 +90,7 @@ namespace MarbleIron.Core
         public const ulong Housing = 7;
         public const ulong Farming = 8;
         public const ulong Deposits = 9;
+        // 10 is claimed by food.
+        public const ulong Forestry = 11;
     }
 }

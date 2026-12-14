@@ -34,6 +34,8 @@ namespace MarbleIron.Sim
             Food.FoodSupply.Register(this);   // before Population, which reads PeopleFed
             Buildings.Population.Register(this);
             Economy.Extraction.Register(this);
+            Economy.Forestry.Register(this);
+            Economy.Workshops.Register(this);   // after the lumberyards, so today's lumber can be sawn today
         }
 
         /// <summary>

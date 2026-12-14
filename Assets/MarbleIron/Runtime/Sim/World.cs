@@ -50,6 +50,12 @@ namespace MarbleIron.Sim
         /// <summary>Mines and quarries digging deposits into the stockpile. Null only in bare test worlds without terrain.</summary>
         public Extraction Extraction { get; }
 
+        /// <summary>Lumberyards felling trees into lumber (D29). Null only in bare test worlds without terrain.</summary>
+        public Forestry Forestry { get; }
+
+        /// <summary>Workshops turning one good into another, starting with sawmills (D29). Null only in bare test worlds without terrain.</summary>
+        public Workshops Workshops { get; }
+
         /// <summary>Crops, herds, fishing and the food people eat (D28). Null only in bare test worlds without terrain.</summary>
         public Food.FoodSupply Food { get; }
 
@@ -71,6 +77,8 @@ namespace MarbleIron.Sim
                 Population = new Population(this);
                 Deposits = DepositGenerator.Generate(seed, terrain);
                 Extraction = new Extraction(this);
+                Forestry = new Forestry(this);
+                Workshops = new Workshops(this);
                 Food = new Food.FoodSupply(this);
             }
         }

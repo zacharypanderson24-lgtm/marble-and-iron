@@ -3765,6 +3765,25 @@
    ]
   },
   {
+   "id": "ind_2x2_Bloomery",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 1908,
+   "vertices": 4856,
+   "trianglesOriginal": 6436,
+   "source": "public_works_v1/bloomery/bloomery.glb",
+   "boundsMin": [
+    -0.7706,
+    -0.0023,
+    -0.9
+   ],
+   "boundsMax": [
+    0.81,
+    0.89,
+    0.88
+   ]
+  },
+  {
    "id": "ind_2x2_Granary",
    "category": "industrial",
    "footprint": 2,
@@ -3781,6 +3800,25 @@
     0.85,
     1.339,
     0.945
+   ]
+  },
+  {
+   "id": "ind_2x2_Sawmill",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 2433,
+   "vertices": 4742,
+   "trianglesOriginal": 4416,
+   "source": "public_works_v1/sawmill/sawmill.glb",
+   "boundsMin": [
+    -0.8806,
+    -0.0087,
+    -0.89
+   ],
+   "boundsMax": [
+    0.9613,
+    1.27,
+    0.956
    ]
   },
   {
