@@ -63,6 +63,7 @@ namespace MarbleIron.Presentation
         private bool _hasSpot, _spotOk;
         private string _spotReason;
         private string _message;
+        private GUIStyle _smallButton;
         private float _messageUntil;
         private Vector2 _rightPress;
 
@@ -348,6 +349,7 @@ namespace MarbleIron.Presentation
             if (_button == null)
             {
                 _button = new GUIStyle(GUI.skin.button) { fontSize = 15, wordWrap = true };
+                _smallButton = new GUIStyle(GUI.skin.button) { fontSize = 12, wordWrap = true };
                 _label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
                 _label.normal.textColor = Color.white;
             }
@@ -375,6 +377,7 @@ namespace MarbleIron.Presentation
                 if (GUI.Button(new Rect(x, y + 4, bw, BarHeight - 8), Tabs[i].label, _button))
                 {
                     Cancel();   // switching tabs puts the current tool away
+                    _message = null;   // and its hint with it
                     _tab = _tab == i ? -1 : i;
                     _page = 0;
                     FillItems();
@@ -495,7 +498,7 @@ namespace MarbleIron.Presentation
             float iy = y - ItemHeight - Pad;
             GUI.Box(new Rect(0, iy - 2, width, ItemHeight + Pad), GUIContent.none);
             int n = WallPieces.Length + 1;
-            float bw = Mathf.Min(ItemWidth * 0.8f, (width - Pad * (n + 1)) / n), ix = Pad;
+            float bw = Mathf.Min(ItemWidth, (width - Pad * (n + 1)) / n), ix = Pad;
             var research = World.Research;
             for (int i = 0; i < n; i++)
             {
@@ -505,7 +508,8 @@ namespace MarbleIron.Presentation
                 bool on = Walling && wallTool.Kind == kind;
                 GUI.color = on ? new Color(1f, 0.85f, 0.4f) : known ? (Color)WallTool.ColorFor(kind) * 0.45f + Color.white * 0.55f : new Color(0.6f, 0.6f, 0.6f);
                 string label = kind == WallKind.None ? "Remove" : known ? WallMap.Name(kind) : WallMap.Name(kind) + "\n(" + MarbleIron.Sim.Tech.TechTree.Get(tech).Name + ")";
-                if (GUI.Button(new Rect(ix, iy, bw, ItemHeight), label, _button))
+                // Locked pieces carry their technology on a second line, so they use the smaller type to fit.
+                if (GUI.Button(new Rect(ix, iy, bw, ItemHeight), label, known && bw >= 110f ? _button : _smallButton))
                 {
                     if (on) Cancel();
                     else if (!known) Say($"{WallMap.Name(kind)} needs {MarbleIron.Sim.Tech.TechTree.Get(tech).Name}: research it in the Army window", 3f);

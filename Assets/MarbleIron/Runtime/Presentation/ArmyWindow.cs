@@ -22,13 +22,13 @@ namespace MarbleIron.Presentation
         private enum Tab { Army, Technology, Siege }
         private static readonly string[] TabNames = { "Army", "Technology", "Siege" };
 
-        private bool _open;
+        private bool _open { get => HudLayout.IsOpen(this); set => HudLayout.SetOpen(this, value); }
         private Tab _tab;
         private Vector2 _scroll;
         private string _message;
         private int _confirmDisband;
         private float _messageUntil;
-        private GUIStyle _title, _button, _label, _small, _bold, _box;
+        private GUIStyle _title, _button, _cardButton, _label, _small, _bold, _box;
         private readonly object _panelKey = new object();
 
         public bool IsOpen => _open;
@@ -61,6 +61,7 @@ namespace MarbleIron.Presentation
                 _small = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true, richText = true };
                 _small.normal.textColor = new Color(0.82f, 0.82f, 0.82f);
                 _button = new GUIStyle(GUI.skin.button) { fontSize = 16 };
+                _cardButton = new GUIStyle(GUI.skin.button) { fontSize = 13, clipping = TextClipping.Clip };
                 _box = new GUIStyle(GUI.skin.box);
             }
             var safe = Screen.safeArea;
@@ -68,15 +69,15 @@ namespace MarbleIron.Presentation
             float w = safe.width / scale, h = safe.height / scale;
 
             // The button, under the Menu button.
-            var br = new Rect(w - 110, 58, 102, 44);
+            var br = HudLayout.RightButton(w, HudLayout.ArmySlot);
             PointerBlock.Set(this, ToScreen(br, safe, scale));
             GUI.color = _open ? new Color(1f, 0.85f, 0.4f) : Color.white;
             if (GUI.Button(br, $"Army {army.Soldiers}", _button)) Toggle();
             GUI.color = Color.white;
             if (!_open) { PointerBlock.Clear(_panelKey); return; }
 
-            float pw = Mathf.Min(680f, w - 16f), ph = Mathf.Min(620f, h - 120f);
-            var panel = new Rect((w - pw) * 0.5f, 110, pw, ph);
+            var panel = HudLayout.Window(w, h, 680f, 620f);
+            float pw = panel.width, ph = panel.height;
             PointerBlock.Set(_panelKey, ToScreen(panel, safe, scale));
             GUI.Box(panel, GUIContent.none);
             GUI.Box(panel, GUIContent.none);   // twice: the default skin's box is very light
@@ -245,7 +246,7 @@ namespace MarbleIron.Presentation
             {
                 var can = research.CanResearch(t.Id) && research.Current == TechId.None;
                 GUI.enabled = can;
-                if (GUI.Button(b, $"Research · {t.Points} pts, {research.Fee(t.Id)} gold", _button))
+                if (GUI.Button(b, $"Research: {t.Points} pts, {research.Fee(t.Id)}g", _cardButton))
                     Report(sim.Submit(new StartResearchCommand(t.Id)), "Researching " + t.Name);
                 GUI.enabled = true;
             }

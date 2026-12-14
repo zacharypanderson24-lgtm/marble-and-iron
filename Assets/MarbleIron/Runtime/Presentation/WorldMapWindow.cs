@@ -21,9 +21,9 @@ namespace MarbleIron.Presentation
 
         /// <summary>Pixels per cell in the texture.</summary>
         public const int TextureScale = 4;
-        private const float TopBar = 60f, DragThreshold = 10f, MaxZoom = 8f;
+        private const float TopBar = HudLayout.WindowTop, DragThreshold = 10f, MaxZoom = 8f;
 
-        private bool _open;
+        private bool _open { get => HudLayout.IsOpen(this); set => HudLayout.SetOpen(this, value); }
         private Texture2D _texture;
         private WorldMap _paintedFor;
         private WorldMapLayer _paintedLayer, _layer = WorldMapLayer.Realms;
@@ -44,10 +44,7 @@ namespace MarbleIron.Presentation
         public bool IsOpen => _open;
 
         /// <summary>True while the map covers the screen, so other on-screen controls can stand aside.</summary>
-        public static bool AnyOpen { get; private set; }
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetOnPlay() => AnyOpen = false;
+        public static bool AnyOpen => HudLayout.OpenWindow is WorldMapWindow;
 
         private void Awake()
         {
@@ -68,7 +65,6 @@ namespace MarbleIron.Presentation
         private void OnDisable()
         {
             PointerBlock.Clear(this);
-            if (_open) AnyOpen = false;
         }
 
         private void OnWorldReplaced(Simulation sim)
@@ -84,7 +80,6 @@ namespace MarbleIron.Presentation
         public void Toggle()
         {
             _open = !_open;
-            AnyOpen = _open;
             if (_open)
             {
                 ResetView();
@@ -158,7 +153,7 @@ namespace MarbleIron.Presentation
             float w = safe.width / _guiScale, h = safe.height / _guiScale;
 
             // The button, left of the Population button.
-            var br = new Rect(w - 110 - 150 - 100, 8, 92, 44);
+            var br = HudLayout.RightButton(w, HudLayout.MapSlot);
             GUI.color = _open ? new Color(1f, 0.85f, 0.4f) : Color.white;
             if (GUI.Button(br, "Map", _button)) Toggle();
             GUI.color = Color.white;

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using MarbleIron.Editor;
+using MarbleIron.Presentation;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -57,8 +58,11 @@ namespace MarbleIron.Tests
                 // Tree canopies may overhang their tile a little.
                 float overhang = id.StartsWith("tree_") ? 0.15f : 0.01f;
                 Assert.LessOrEqual(Mathf.Max(b.size.x, b.size.z), footprint + overhang, id + " fits its footprint");
-                // Mine pieces sit against a mountain face, so they are deliberately off-centre.
-                if (!id.StartsWith("ind_") || !id.Contains("Mine"))
+                // Mine pieces sit against a mountain face, and the walls' neighbour-mask pieces (def_1x1_*_00..15)
+                // reach only toward their neighbours, so both are deliberately off-centre.
+                bool mine = id.StartsWith("ind_") && id.Contains("Mine");
+                bool wallPiece = id.StartsWith("def_") && !BuildTool.ShowDefencePiece(id);
+                if (!mine && !wallPiece)
                 {
                     Assert.AreEqual(0f, b.center.x, 0.2f, id + " centred");
                     Assert.AreEqual(0f, b.center.z, 0.2f, id + " centred");

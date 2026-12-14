@@ -87,10 +87,12 @@ namespace MarbleIron.Tests
             Assert.AreEqual(90f, rot.eulerAngles.y, 0.01f);
             Assert.AreEqual("L3 LCourt", BuildTool.Pretty("res_2x2_L3_B_LCourt"));
             Assert.AreEqual("Field ripe 04", BuildTool.Pretty("agr_field_ripe_04"));
-            Assert.IsTrue(BuildTool.ShowDefencePiece("def_1x1_Palisade_05"), "straight palisade");
-            Assert.IsFalse(BuildTool.ShowDefencePiece("def_1x1_Palisade_06"), "other palisade pieces wait for the wall tool");
-            Assert.IsTrue(BuildTool.ShowDefencePiece("def_1x1_WallTower_00"), "lone tower");
+            // Walls, palisades and towers are drawn with the Walls tab (D36), so none of their pieces is on the Defence tab.
+            Assert.IsFalse(BuildTool.ShowDefencePiece("def_1x1_Palisade_05"), "palisade pieces come from the Walls tab");
+            Assert.IsFalse(BuildTool.ShowDefencePiece("def_1x1_WallTower_00"), "tower pieces come from the Walls tab");
             Assert.IsFalse(BuildTool.ShowDefencePiece("def_1x1_StoneTower_05"), "connected tower piece");
+            Assert.IsFalse(BuildTool.ShowDefencePiece("def_1x1_Gatehouse"), "gatehouses come from the Walls tab");
+            Assert.IsTrue(BuildTool.ShowDefencePiece("def_1x1_Watchtower"), "watchtower is placed alone");
             Assert.IsTrue(BuildTool.ShowDefencePiece("def_3x3_Principia"), "buildings show");
         }
     }

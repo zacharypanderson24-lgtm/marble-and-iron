@@ -43,8 +43,12 @@ namespace MarbleIron.Presentation
             float width = kinds.Length * Cell + ButtonWidth + 16;
             // Shrink to fit narrow phone screens.
             var safe = Screen.safeArea;
-            scale = Mathf.Min(scale, (safe.width - 16) / width);
-            float left = safe.x + (safe.width - width * scale) / 2, top = Screen.height - safe.yMax + 6;
+            // Between the top-left column (dev box, food) and the right column of buttons (HudLayout);
+            // on a screen too narrow for that, across the full width.
+            float spanLeft = safe.x + HudLayout.LeftColumnRight * scale, spanRight = safe.xMax - HudLayout.RightColumnWidth * scale;
+            if (spanRight - spanLeft < 400f) { spanLeft = safe.x + 8; spanRight = safe.xMax - 8; }
+            scale = Mathf.Min(scale, (spanRight - spanLeft) / width);
+            float left = spanLeft + (spanRight - spanLeft - width * scale) / 2, top = Screen.height - safe.yMax + 6;
             GUI.matrix = Matrix4x4.TRS(new Vector3(left, top, 0), Quaternion.identity, Vector3.one * scale);
             float total = world.Storage != null ? Height + StoreHeight : Height;
             PointerBlock.Set(this, new Rect(left, Screen.height - top - total * scale, width * scale, total * scale));

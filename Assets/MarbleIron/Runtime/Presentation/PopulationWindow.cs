@@ -27,7 +27,7 @@ namespace MarbleIron.Presentation
         };
         private static readonly Color Background = new Color(0.1f, 0.1f, 0.12f, 1f), GridColor = new Color(0.26f, 0.26f, 0.3f, 1f);
 
-        private bool _open;
+        private bool _open { get => HudLayout.IsOpen(this); set => HudLayout.SetOpen(this, value); }
         private Texture2D _graph;
         private Color32[] _pixels;
         private long _drawnRevision = -1;
@@ -84,15 +84,15 @@ namespace MarbleIron.Presentation
             float w = safe.width / scale;
 
             // The button, left of the Menu button.
-            var br = new Rect(w - 110 - 150, 8, 142, 44);
+            var br = HudLayout.RightButton(w, HudLayout.PopulationSlot);
             PointerBlock.Set(this, ToScreen(br, safe, scale));
             GUI.color = _open ? new Color(1f, 0.85f, 0.4f) : Color.white;
             if (GUI.Button(br, $"Population {pop.Total}", _button)) Toggle();
             GUI.color = Color.white;
             if (!_open) { PointerBlock.Clear(_panelKey); return; }
 
-            float pw = Mathf.Min(GraphW + 40f, w - 16f), ph = 520f;
-            var panel = new Rect(w - pw - 8, 60, pw, ph);
+            var panel = HudLayout.Window(w, safe.height / scale, GraphW + 40f, 520f);
+            float pw = panel.width;
             PointerBlock.Set(_panelKey, ToScreen(panel, safe, scale));
             GUI.Box(panel, GUIContent.none);
             GUI.Box(panel, GUIContent.none);   // twice: the default skin's box is very light

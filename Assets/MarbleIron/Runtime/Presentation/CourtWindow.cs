@@ -26,7 +26,7 @@ namespace MarbleIron.Presentation
         private static readonly string[] TabNames = { "Council", "Governors", "Generals", "People" };
         private const float Big = 96f, Small = 48f;   // 2x and 1x the 48 px portraits
 
-        private bool _open;
+        private bool _open { get => HudLayout.IsOpen(this); set => HudLayout.SetOpen(this, value); }
         private Tab _tab;
         private Vector2 _scroll, _pickScroll;
         private Post _picking;
@@ -74,15 +74,15 @@ namespace MarbleIron.Presentation
             float w = safe.width / scale, h = safe.height / scale;
 
             // The button, under the Army button.
-            var br = new Rect(w - 110, 108, 102, 44);
+            var br = HudLayout.RightButton(w, HudLayout.CourtSlot);
             PointerBlock.Set(this, ToScreen(br, safe, scale));
             GUI.color = _open ? new Color(1f, 0.85f, 0.4f) : Color.white;
             if (GUI.Button(br, "Court", _button)) Toggle();
             GUI.color = Color.white;
             if (!_open) { PointerBlock.Clear(_panelKey); return; }
 
-            float pw = Mathf.Min(720f, w - 16f), ph = Mathf.Min(640f, h - 120f);
-            var panel = new Rect((w - pw) * 0.5f, 110, pw, ph);
+            var panel = HudLayout.Window(w, h, 720f, 640f);
+            float pw = panel.width, ph = panel.height;
             PointerBlock.Set(_panelKey, ToScreen(panel, safe, scale));
             GUI.Box(panel, GUIContent.none);
             GUI.Box(panel, GUIContent.none);   // twice: the default skin's box is very light
