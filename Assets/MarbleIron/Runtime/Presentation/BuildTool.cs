@@ -24,26 +24,32 @@ namespace MarbleIron.Presentation
         [SerializeField] private Material outlineMaterial;
         [SerializeField] private ZoneTool zoneTool;
         [SerializeField] private RoadTool roadTool;
+        [SerializeField] private WallTool wallTool;
 
-        private const string ZoningTab = "zoning", RoadsTab = "roads";
+        private const string ZoningTab = "zoning", RoadsTab = "roads", WallsTab = "walls";
         private static readonly (string label, string category)[] Tabs =
         {
             ("Roads", RoadsTab), ("Zoning", ZoningTab), ("Farms", "agriculture"), ("Industry", "industrial"),
-            ("Civic", "civic"), ("Defence", "defence"),
+            ("Civic", "civic"), ("Defence", "defence"), ("Walls", WallsTab),
+        };
+
+        /// <summary>The wall brush's pieces (D36), in the order the Walls tab shows them.</summary>
+        private static readonly WallKind[] WallPieces =
+        {
+            WallKind.Palisade, WallKind.TimberGate, WallKind.TimberTower, WallKind.Ditch, WallKind.Rampart,
+            WallKind.StoneWall, WallKind.StoneGate, WallKind.StoneTower,
         };
 
         /// <summary>
-        /// Which defence pieces go on the bar until there's a wall-drawing tool. Walls, palisades, ditches and
-        /// ramparts come in 16 pieces, one per neighbour mask (_00–_15): only the straight piece (_05) and the
-        /// lone tower (_00) make sense placed one by one. Everything else (gatehouses, towers, barracks...) shows.
+        /// Which defence pieces go on the Defence tab. Walls, palisades, ditches, ramparts and wall towers (the 16
+        /// neighbour-mask pieces, _00–_15) and the gatehouses are drawn with the Walls tab (D36), so they stay off;
+        /// the rest (watchtower, armory, principia, ballista, harbour tower...) are placed one at a time.
         /// </summary>
         public static bool ShowDefencePiece(string id)
         {
             int u = id.LastIndexOf('_');
             bool masked = u > 0 && id.Length - u == 3 && char.IsDigit(id[u + 1]) && char.IsDigit(id[u + 2]);
-            if (!masked) return true;
-            string suffix = id.Substring(u + 1);
-            return id.Contains("Tower") ? suffix == "00" : suffix == "05";
+            return !masked && !id.EndsWith("Gatehouse");
         }
 
         private const float BarHeight = 52f, ItemHeight = 46f, ItemWidth = 150f, Pad = 6f;
@@ -92,15 +98,19 @@ namespace MarbleIron.Presentation
             if (zoneTool != null) zoneTool.Reported = r => { if (!r.Accepted) Say(r.Reason, 2.5f); else if (game.Clock.Speed == GameSpeed.Paused) Say("Zoned: homes grow when the game is unpaused", 2.5f); else if (World.Roads.Count == 0 && zoneTool.Zone.Density() != HousingDensity.None) Say("Homes need a road beside the zone: draw one from the Roads tab", 3.5f); };
             if (roadTool == null) roadTool = FindAnyObjectByType<RoadTool>();
             if (roadTool != null) roadTool.Reported = r => { if (!r.Accepted) Say(r.Reason, 2.5f); else if (game.Clock.Speed == GameSpeed.Paused) Say("Ordered: the road appears when the game is unpaused", 2.5f); };
+            if (wallTool == null) wallTool = FindAnyObjectByType<WallTool>();
+            if (wallTool != null) wallTool.Reported = r => { if (!r.Accepted) Say(r.Reason, 2.5f); else if (game.Clock.Speed == GameSpeed.Paused) Say("Ordered: it is built when the game is unpaused", 2.5f); };
         }
 
         private bool Zoning => zoneTool != null && zoneTool.Active;
         private bool Roading => roadTool != null && roadTool.Active;
+        private bool Walling => wallTool != null && wallTool.Active;
 
         private void StopZoning()
         {
             if (zoneTool != null && zoneTool.Active) zoneTool.Stop();
             if (roadTool != null && roadTool.Active) roadTool.Stop();
+            if (wallTool != null && wallTool.Active) wallTool.Stop();
         }
 
         private void OnDisable()
@@ -325,7 +335,7 @@ namespace MarbleIron.Presentation
 
         private void OnGUI()
         {
-            if (MainMenu.AnyOpen) { PointerBlock.Clear(this); return; }
+            if (MainMenu.AnyOpen || (World != null && World.Battle != null)) { PointerBlock.Clear(this); if (World?.Battle != null) Cancel(); return; }   // no building during a battle (D37)
             if (World == null || World.BuildingTypes.Count == 0)
             {
                 if (World != null && catalog == null)
@@ -386,9 +396,10 @@ namespace MarbleIron.Presentation
             GUI.color = Color.white;
             if (_selected != null && GUI.Button(new Rect(x, y + 4, bw, BarHeight - 8), "Turn (R)", _button)) Rotate();
             x += bw + Pad;
-            if ((_selected != null || _demolish || Zoning || Roading) && GUI.Button(new Rect(x, y + 4, bw, BarHeight - 8), "Done", _button)) { Cancel(); _tab = -1; }
+            if ((_selected != null || _demolish || Zoning || Roading || Walling) && GUI.Button(new Rect(x, y + 4, bw, BarHeight - 8), "Done", _button)) { Cancel(); _tab = -1; }
 
-            if (open && Tabs[_tab].category == ZoningTab)
+            if (open && Tabs[_tab].category == WallsTab) DrawWallRow(width, y);
+            else if (open && Tabs[_tab].category == ZoningTab)
             {
                 // Rows: houses (low density) and apartments (dense), each with levels 1–4; then farmland and
                 // quarry ground; Unzone on the right.
@@ -476,6 +487,38 @@ namespace MarbleIron.Presentation
 
             if (_message != null && Time.unscaledTime < _messageUntil)
                 GUI.Label(new Rect(0, bottomGui - total, width, 26), _message, _label);
+        }
+
+        /// <summary>The Walls tab's row: one button per piece (greyed with its technology until known), and Remove.</summary>
+        private void DrawWallRow(float width, float y)
+        {
+            float iy = y - ItemHeight - Pad;
+            GUI.Box(new Rect(0, iy - 2, width, ItemHeight + Pad), GUIContent.none);
+            int n = WallPieces.Length + 1;
+            float bw = Mathf.Min(ItemWidth * 0.8f, (width - Pad * (n + 1)) / n), ix = Pad;
+            var research = World.Research;
+            for (int i = 0; i < n; i++)
+            {
+                var kind = i < WallPieces.Length ? WallPieces[i] : WallKind.None;
+                var tech = WallMap.RequiredTech(kind);
+                bool known = research == null || research.Knows(tech);
+                bool on = Walling && wallTool.Kind == kind;
+                GUI.color = on ? new Color(1f, 0.85f, 0.4f) : known ? (Color)WallTool.ColorFor(kind) * 0.45f + Color.white * 0.55f : new Color(0.6f, 0.6f, 0.6f);
+                string label = kind == WallKind.None ? "Remove" : known ? WallMap.Name(kind) : WallMap.Name(kind) + "\n(" + MarbleIron.Sim.Tech.TechTree.Get(tech).Name + ")";
+                if (GUI.Button(new Rect(ix, iy, bw, ItemHeight), label, _button))
+                {
+                    if (on) Cancel();
+                    else if (!known) Say($"{WallMap.Name(kind)} needs {MarbleIron.Sim.Tech.TechTree.Get(tech).Name}: research it in the Army window", 3f);
+                    else if (wallTool != null)
+                    {
+                        Cancel();
+                        wallTool.Begin(kind);
+                        Say(kind == WallKind.None ? "Drag over walls to remove them" : WallMap.IsGate(kind) ? "Gates go where a wall crosses a road" : DragHint, 3f);
+                    }
+                }
+                ix += bw + Pad;
+            }
+            GUI.color = Color.white;
         }
 
         private void FillItems()

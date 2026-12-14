@@ -17,13 +17,16 @@ namespace MarbleIron.Sim.Tech
         // Military: siege.
         MilitaryEngineering = 16, BatteringRam = 17, Mantlets = 18, TorsionEngines = 19,
         SiegeTowers = 20, StoneThrowers = 21,
+        // Military: defence (fortification and holding a city, D37).
+        Earthworks = 32, WatchTowers = 33, StoneFortification = 34, BoilingOil = 35, Lilia = 36,
+        IronboundGates = 37, TowerArtillery = 38,
     }
 
     /// <summary>The branches of brief §49. Only Military has technologies so far.</summary>
     public enum TechBranch : byte { Military = 0, Agriculture = 1, Engineering = 2, Economics = 3, Governance = 4, Culture = 5 }
 
-    /// <summary>A column of the tree inside a branch: the military branch has troops and siege.</summary>
-    public enum TechLine : byte { Troops = 0, Siege = 1 }
+    /// <summary>A column of the tree inside a branch: the military branch has troops, siege and defence.</summary>
+    public enum TechLine : byte { Troops = 0, Siege = 1, Defence = 2 }
 
     /// <summary>One technology: what it costs, what it needs first and what it opens (D34).</summary>
     public sealed class Technology
@@ -54,8 +57,9 @@ namespace MarbleIron.Sim.Tech
     }
 
     /// <summary>
-    /// The technology tree (D34). Military branch first: a troops line (equipment, formations, training) and a
-    /// siege line (military engineering and classical siege equipment, brief §37: no trebuchets or gunpowder).
+    /// The technology tree (D34). Military branch first: a troops line (equipment, formations, training), a
+    /// siege line (military engineering and classical siege equipment, brief §37: no trebuchets or gunpowder) and
+    /// a defence line (earthworks, stone fortification and ways of holding a wall, D37).
     /// Every number is PROVISIONAL.
     /// </summary>
     public static class TechTree
@@ -80,6 +84,14 @@ namespace MarbleIron.Sim.Tech
             new Technology(TechId.TorsionEngines, "Torsion engines", TechLine.Siege, 2, "Ballistae", TechId.MilitaryEngineering, TechId.IronWeapons),
             new Technology(TechId.SiegeTowers, "Siege towers", TechLine.Siege, 3, "Siege towers", TechId.Mantlets),
             new Technology(TechId.StoneThrowers, "Stone-throwers", TechLine.Siege, 3, "Stone-throwing engines", TechId.TorsionEngines),
+
+            new Technology(TechId.Earthworks, "Earthworks", TechLine.Defence, 1, "Ditches (fossa) and earth ramparts (agger)"),
+            new Technology(TechId.WatchTowers, "Wall towers", TechLine.Defence, 1, "Timber towers: archers shoot further from them"),
+            new Technology(TechId.StoneFortification, "Stone fortification", TechLine.Defence, 2, "Stone walls, stone gates", TechId.Earthworks),
+            new Technology(TechId.BoilingOil, "Boiling oil and stones", TechLine.Defence, 2, "Men on a gate or wall scald and crush attackers at its foot", TechId.WatchTowers),
+            new Technology(TechId.Lilia, "Lilia", TechLine.Defence, 2, "Hidden stake pits in the ditches: they wound and slow attackers", TechId.Earthworks),
+            new Technology(TechId.IronboundGates, "Iron-bound gates", TechLine.Defence, 3, "Gates twice as strong", TechId.StoneFortification),
+            new Technology(TechId.TowerArtillery, "Tower artillery", TechLine.Defence, 3, "Stone towers with bolt-throwers that shoot at attackers", TechId.StoneFortification, TechId.TorsionEngines),
         };
 
         private static readonly Dictionary<TechId, Technology> _byId = BuildIndex();

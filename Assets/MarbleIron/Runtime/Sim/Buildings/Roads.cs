@@ -41,6 +41,7 @@ namespace MarbleIron.Sim.Buildings
             if (water == WaterKind.River) return "Roads cross rivers only at fords until bridges arrive";
             if (_map.IsMountain(x, y)) return "Roads can't climb mountains";
             if (world.Buildings.At(x, y) != null) return "A building is in the way";
+            if (world.Walls != null && world.Walls.Has(x, y) && !WallMap.IsGate(world.Walls.At(x, y))) return "A wall is in the way: build a gate there";
             return null;
         }
 

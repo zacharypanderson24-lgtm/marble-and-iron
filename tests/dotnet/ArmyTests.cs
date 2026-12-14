@@ -231,7 +231,7 @@ namespace MarbleIron.Tests
             }
             foreach (var e in SiegeEngines.All) Assert.That(e.Tech == TechId.None || seen.Contains(e.Tech), e.Name + " has a real technology");
             // Every technology opens something a player can use.
-            Assert.Equal(14, TechTree.All.Count, "military branch size");
+            Assert.Equal(21, TechTree.All.Count, "military branch size");
             Assert.Equal("21st", Army.Ordinal(21), "ordinals");
             Assert.Equal("12th", Army.Ordinal(12), "ordinals");
         }

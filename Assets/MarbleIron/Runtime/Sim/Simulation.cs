@@ -37,6 +37,7 @@ namespace MarbleIron.Sim
             Economy.Forestry.Register(this);
             Economy.Workshops.Register(this);   // after the lumberyards, so today's lumber can be sawn today
             Tech.Research.Register(this);
+            Buildings.WallMap.Register(this);
             Military.Army.Register(this);       // after food, so pay day sees last month's hunger
         }
 
@@ -54,6 +55,7 @@ namespace MarbleIron.Sim
 
         public void Tick()
         {
+            if (World.Battle != null) return;   // the city's days stand still while a battle is fought (D37)
             if (World.Buildings != null) World.Buildings.Day = World.Date.Day;
             ApplyPendingCommands();
             Scheduler.RunDay(World, World.Date);

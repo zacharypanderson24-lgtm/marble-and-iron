@@ -39,12 +39,14 @@ namespace MarbleIron.Sim.Buildings
 
         public CommandResult Validate(World world) =>
             world.Buildings?.At(Tile.X, Tile.Y) != null || (world.Roads != null && world.Roads.Has(Tile.X, Tile.Y))
+            || (world.Walls != null && world.Walls.Has(Tile.X, Tile.Y))
                 ? CommandResult.Ok : CommandResult.Reject("Nothing to demolish here");
 
         public void Apply(World world)
         {
             var b = world.Buildings.At(Tile.X, Tile.Y);
             if (b != null) { world.Buildings.Remove(b); return; }
+            if (world.Walls != null && world.Walls.Has(Tile.X, Tile.Y)) { world.Walls.Set(Tile.X, Tile.Y, WallKind.None); world.Walls.Bump(); return; }   // D36: a gate goes before its road
             if (world.Roads.Set(Tile.X, Tile.Y, false)) world.Roads.Bump();
         }
 

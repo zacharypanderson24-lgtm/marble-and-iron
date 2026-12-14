@@ -81,6 +81,9 @@ namespace MarbleIron.Sim.Buildings
         public Building Get(int id) => _byId.TryGetValue(id, out var b) ? b : null;
 
         /// <summary>Whether <paramref name="type"/> fits with its lowest-x, lowest-y tile at (x, y). Changes nothing.</summary>
+        /// <summary>Fortifications (D36), which buildings can't stand on. Set by the world.</summary>
+        internal WallMap Walls { get; set; }
+
         public CommandResult CanPlace(BuildingType type, int x, int y) => CanPlace(type, x, y, null);
 
         /// <summary>As <see cref="CanPlace(BuildingType,int,int)"/>, but buildings for which <paramref name="replaceable"/> is true don't count as in the way.</summary>
@@ -97,6 +100,7 @@ namespace MarbleIron.Sim.Buildings
                     if (_map.IsWater(tx, ty)) return CommandResult.Reject("Can't build on water");
                     if (_map.IsMountain(tx, ty)) return CommandResult.Reject("Can't build on mountains");
                     if (_roads != null && _roads.Has(tx, ty)) return CommandResult.Reject("A road is in the way");
+                    if (Walls != null && Walls.Has(tx, ty)) return CommandResult.Reject("A wall is in the way");
                     int occupant = _occupant[ty * _map.Width + tx];
                     if (occupant != 0 && (replaceable == null || !replaceable(_byId[occupant]))) return CommandResult.Reject("Something is already built here");
                 }

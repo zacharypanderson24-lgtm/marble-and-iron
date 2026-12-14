@@ -47,7 +47,7 @@ namespace MarbleIron.Tests
                 catch (TargetInvocationException e)
                 {
                     failed++;
-                    Console.WriteLine($"FAIL  {name}\n      {e.InnerException?.Message}");
+                    Console.WriteLine($"FAIL  {name}\n      {e.InnerException?.Message}"); if (Environment.GetEnvironmentVariable("MI_TRACE") == "1") Console.WriteLine(e.InnerException?.StackTrace);
                 }
             }
             Console.WriteLine($"\n{tests.Count - failed}/{tests.Count} tests passed.");

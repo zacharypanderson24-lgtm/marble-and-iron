@@ -1,5 +1,6 @@
 using System.Text;
 using MarbleIron.Sim;
+using MarbleIron.Sim.Combat;
 using MarbleIron.Sim.Economy;
 using MarbleIron.Sim.Military;
 using MarbleIron.Sim.Tech;
@@ -48,7 +49,7 @@ namespace MarbleIron.Presentation
         {
             var sim = game != null ? game.Simulation : null;
             var army = sim?.World.Army;
-            if (army == null || MainMenu.AnyOpen) { OnDisable(); return; }
+            if (army == null || MainMenu.AnyOpen || sim.World.Battle != null) { OnDisable(); return; }
             float scale = Mathf.Max(1f, Screen.dpi / 160f);
             if (_button == null)
             {
@@ -74,7 +75,7 @@ namespace MarbleIron.Presentation
             GUI.color = Color.white;
             if (!_open) { PointerBlock.Clear(_panelKey); return; }
 
-            float pw = Mathf.Min(600f, w - 16f), ph = Mathf.Min(620f, h - 120f);
+            float pw = Mathf.Min(680f, w - 16f), ph = Mathf.Min(620f, h - 120f);
             var panel = new Rect((w - pw) * 0.5f, 110, pw, ph);
             PointerBlock.Set(_panelKey, ToScreen(panel, safe, scale));
             GUI.Box(panel, GUIContent.none);
@@ -97,8 +98,8 @@ namespace MarbleIron.Presentation
             y += 22;
 
             var view = new Rect(x, y, iw, panel.yMax - y - 10);
-            float contentH = _tab == Tab.Army ? 260 + UnitTypes.All.Count * 46 + army.Formations.Count * 46
-                : _tab == Tab.Technology ? 140 + 6 * 96
+            float contentH = _tab == Tab.Army ? 400 + UnitTypes.All.Count * 46 + army.Formations.Count * 46
+                : _tab == Tab.Technology ? 140 + 8 * 96
                 : 220 + SiegeEngines.All.Count * 46;
             _scroll = GUI.BeginScrollView(view, _scroll, new Rect(0, 0, iw - 20, contentH));
             float cw = iw - 20;
@@ -126,6 +127,21 @@ namespace MarbleIron.Presentation
             GUI.Label(new Rect(0, y, w, 22), $"Food: soldiers eat {Army.RationPercent}% rations, {army.ExtraRations} more units a month" +
                 (army.HungryLastMonth ? "  <color=#ff7766>· hungry last month!</color>" : ""), _label); y += 22;
             GUI.Label(new Rect(0, y, w, 22), $"Training: {army.TrainingPerDay} recruits a day · headquarters {army.Headquarters} · armory {(army.HasArmory ? "yes" : "no")}", _label); y += 30;
+
+            // Battles on the town's own map (D37).
+            GUI.Label(new Rect(0, y, w, 24), "Battles", _title); y += 28;
+            bool paused = game.Clock.Speed == GameSpeed.Paused;
+            if (GUI.Button(new Rect(0, y, 200, 38), "Raid on the town now", _button))
+                Report(sim.Submit(new StartRaidCommand()), paused ? "Raiders come when the game is unpaused" : "Raiders are coming!");
+            GUI.Label(new Rect(210, y, w - 210, 40), "Raiders attack your layout; you command your formations and the armed citizens. Losses, damage and loot are real.", _small);
+            y += 44;
+            GUI.Label(new Rect(0, y, w, 20), "Siege exercise: your army and siege train assault a garrison on your own walls, from", _small);
+            y += 22;
+            var edges = new[] { (Edge.North, "North"), (Edge.East, "East"), (Edge.South, "South"), (Edge.West, "West") };
+            for (int i = 0; i < edges.Length; i++)
+                if (GUI.Button(new Rect(i * 104, y, 98, 36), edges[i].Item2, _button))
+                    Report(sim.Submit(new StartAssaultCommand(edges[i].Item1)), paused ? "The exercise starts when the game is unpaused" : "To the walls!");
+            y += 48;
 
             GUI.Label(new Rect(0, y, w, 24), "Formations", _title); y += 28;
             if (army.Formations.Count == 0) { GUI.Label(new Rect(0, y, w, 22), "None yet. Raise one below.", _small); y += 24; }
@@ -191,27 +207,21 @@ namespace MarbleIron.Presentation
             GUI.Label(new Rect(0, y, w, 36), $"{r.PointsPerDay} research points a day (more with merchants and aristocrats). Starting a technology pays its gold.", _small);
             y += 40;
 
-            float colW = (w - 12) / 2;
-            for (int line = 0; line < 2; line++)
+            float colW = (w - 16) / 3;
+            string[] lineNames = { "Troops", "Siege", "Defence" };
+            string[] startKnown = { "Known from the start: militia, slingers", "Known from the start: scaling ladders", "Known from the start: palisades, timber gates" };
+            for (int line = 0; line < 3; line++)
             {
-                float cx = line * (colW + 12), cy = y;
-                GUI.Label(new Rect(cx, cy, colW, 24), line == 0 ? "Troops" : "Siege", _title);
+                float cx = line * (colW + 8), cy = y;
+                GUI.Label(new Rect(cx, cy, colW, 24), lineNames[line], _title);
                 cy += 28;
-                if (line == 1)
-                {
-                    GUI.Label(new Rect(cx, cy, colW, 20), "Known from the start: scaling ladders", _small);
-                    cy += 22;
-                }
-                else
-                {
-                    GUI.Label(new Rect(cx, cy, colW, 20), "Known from the start: militia, slingers", _small);
-                    cy += 22;
-                }
+                GUI.Label(new Rect(cx, cy, colW, 34), startKnown[line], _small);
+                cy += 36;
                 foreach (var t in TechTree.All)
                 {
                     if ((int)t.Line != line) continue;
-                    DrawTechCard(sim, t, new Rect(cx, cy, colW, 88));
-                    cy += 94;
+                    DrawTechCard(sim, t, new Rect(cx, cy, colW, 104));
+                    cy += 110;
                 }
             }
         }
@@ -224,10 +234,10 @@ namespace MarbleIron.Presentation
             GUI.Box(r, GUIContent.none, _box);
             GUI.color = Color.white;
             GUI.Label(new Rect(r.x + 6, r.y + 2, r.width - 12, 22), $"<b>{t.Name}</b>  <size=11>tier {t.Tier}</size>", _label);
-            GUI.Label(new Rect(r.x + 6, r.y + 22, r.width - 12, 20), "Opens: " + t.Unlocks, _small);
+            GUI.Label(new Rect(r.x + 6, r.y + 22, r.width - 12, 32), "Opens: " + t.Unlocks, _small);
             string needs = "";
             foreach (var q in t.Requires) needs += (needs.Length > 0 ? ", " : "Needs ") + TechTree.Get(q).Name;
-            GUI.Label(new Rect(r.x + 6, r.y + 40, r.width - 12, 18), needs.Length > 0 ? needs : "No prerequisites", _small);
+            GUI.Label(new Rect(r.x + 6, r.y + 54, r.width - 12, 18), needs.Length > 0 ? needs : "No prerequisites", _small);
             var b = new Rect(r.x + 6, r.yMax - 30, r.width - 12, 26);
             if (known) GUI.Label(b, "Known", _bold);
             else if (current) GUI.Label(b, $"Researching… {research.DaysLeft} days left", _label);
@@ -235,7 +245,7 @@ namespace MarbleIron.Presentation
             {
                 var can = research.CanResearch(t.Id) && research.Current == TechId.None;
                 GUI.enabled = can;
-                if (GUI.Button(b, $"Research · {t.Points} points, {t.Gold} gold", _button))
+                if (GUI.Button(b, $"Research · {t.Points} pts, {t.Gold} gold", _button))
                     Report(sim.Submit(new StartResearchCommand(t.Id)), "Researching " + t.Name);
                 GUI.enabled = true;
             }

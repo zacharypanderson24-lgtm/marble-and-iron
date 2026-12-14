@@ -32,6 +32,9 @@ namespace MarbleIron.Sim
         /// <summary>Roads on the local map. Null only in bare test worlds without terrain.</summary>
         public RoadMap Roads { get; }
 
+        /// <summary>Walls, gates, towers and ditches (D36). Null only in bare test worlds without terrain.</summary>
+        public WallMap Walls { get; }
+
         /// <summary>What each tile is zoned for. Null only in bare test worlds without terrain.</summary>
         public ZoneMap Zones { get; }
 
@@ -65,6 +68,9 @@ namespace MarbleIron.Sim
         /// <summary>Formations, recruitment, pay and the siege train (D33). Null only in bare test worlds without terrain.</summary>
         public Military.Army Army { get; }
 
+        /// <summary>The raid or siege being fought now, or null (D37). While it lasts the city's days stand still.</summary>
+        public Combat.Battle Battle { get; internal set; }
+
         /// <summary>The settlement's stores of every resource. Never null.</summary>
         public Stockpile Stockpile { get; } = new Stockpile();
 
@@ -77,6 +83,8 @@ namespace MarbleIron.Sim
             {
                 Roads = new RoadMap(terrain);
                 Buildings = new BuildingRegistry(terrain, Roads);
+                Walls = new WallMap(terrain);
+                Buildings.Walls = Walls;
                 Zones = new ZoneMap(terrain);
                 Housing = new Housing(this);
                 Farmland = new Farmland(this);

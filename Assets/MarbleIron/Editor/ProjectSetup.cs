@@ -147,6 +147,21 @@ namespace MarbleIron.Editor
             // D33/D34: the army window (formations, tech tree, siege train).
             var army = gameGo.AddComponent<ArmyWindow>();
             SetRef(army, "game", game);
+            // D36/D37: walls (brush and view) and battles (view and screen).
+            var wallTool = gameGo.AddComponent<WallTool>();
+            SetRef(wallTool, "game", game);
+            SetRef(wallTool, "viewCamera", cam);
+            SetRef(wallTool, "outlineMaterial", TerrainMaterial());
+            SetRef(tool, "wallTool", wallTool);
+            var wallsView = new GameObject("Walls").AddComponent<WallsView>();
+            SetRef(wallsView, "game", game);
+            if (catalog != null) SetRef(wallsView, "catalog", catalog);
+            var battleView = new GameObject("Battle").AddComponent<BattleView>();
+            SetRef(battleView, "game", game);
+            SetRef(battleView, "material", TerrainMaterial());
+            var battleWindow = gameGo.AddComponent<BattleWindow>();
+            SetRef(battleWindow, "game", game);
+            SetRef(battleWindow, "viewCamera", cam);
             if (catalog != null) SetRef(tool, "catalog", catalog);
 
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(MainScene));
