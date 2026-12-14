@@ -43,7 +43,7 @@ namespace MarbleIron.Tests
             Assert.That(threw, "size not a multiple of 128 is refused");
         }
 
-        internal const ulong PinnedHashSeed42 = 3320027087343193709UL;        // generator version 2, 512 tiles
+        internal const ulong PinnedHashSeed42 = 2077047995594033783UL;        // generator version 2, 512 tiles
         internal const ulong PinnedHashSeed42Size128 = 2685327915197490945UL; // generator version 1 (and 2 at 128 tiles)
 
         /// <summary>Work package 1.1 "done when": mountains block movement.</summary>

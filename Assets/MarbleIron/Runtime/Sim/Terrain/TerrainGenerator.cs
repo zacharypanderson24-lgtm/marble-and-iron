@@ -27,7 +27,8 @@ namespace MarbleIron.Sim.Terrain
     {
         /// <summary>Bump whenever generated maps change. Saves will store it next to the seed (work package 1.9).
         /// Version 2 (D29): settlement maps are 512 tiles a side and the sea, the river's meanders and width and the
-        /// number of fords grow with the map; a 128-tile map is still identical to version 1.</summary>
+        /// number of fords grow with the map, and larger maps get long mountain ranges; a 128-tile map is still
+        /// identical to version 1.</summary>
         public const int Version = 2;
 
         private const int SeaFloor = -2, RiverBed = -1;
@@ -62,13 +63,18 @@ namespace MarbleIron.Sim.Terrain
                 CarveRiver(map, gen, rotation, riverBaseV, meanderAmp, scale);
 
             // 3. Heights: rolling lowland noise plus mountain massifs, then water carved in, then slopes limited.
+            //    Maps larger than 128 tiles also get long mountain ranges across them (owner, 2026-12-14), and
+            //    fewer stray massifs.
+            int[] ranges = scale > 1 ? MountainRanges(s, gen) : null;
+            int massifFrom = scale > 1 ? 47000 : 40000;
             for (int b = 0; b <= s; b++)
                 for (int a = 0; a <= s; a++)
                 {
                     int n = Fractal(Sub(gen, 10), a, b, 32, 3);
                     int h = Math.Max(0, (n * 5 >> 16) - 1);                  // 0–3
                     int m = Fractal(Sub(gen, 11), a, b, 56, 2);
-                    if (m > 40000) h += (m - 40000) * 12 / (65536 - 40000); // massifs up to +12
+                    if (m > massifFrom) h += (m - massifFrom) * 12 / (65536 - massifFrom); // massifs up to +12
+                    if (ranges != null) h += ranges[b * (s + 1) + a];
                     map.SetVertexHeight(a, b, TerrainMap.Clamp(h, 0, TerrainMap.MaxHeight));
                 }
             for (int y = 0; y < s; y++)
@@ -107,6 +113,139 @@ namespace MarbleIron.Sim.Terrain
 
             map.StartSite = ChooseStartSite(map, freshDist);
             return map;
+        }
+
+        // ---- Mountain ranges ----------------------------------------------------------------
+
+        // cos and sin × 1024 for 32 headings, so the ranges are laid out with integers only (D20).
+        private static readonly int[] Cos32 = { 1024, 1004, 946, 851, 724, 569, 392, 200, 0, -200, -392, -569, -724, -851, -946, -1004, -1024, -1004, -946, -851, -724, -569, -392, -200, 0, 200, 392, 569, 724, 851, 946, 1004 };
+        private static readonly int[] Sin32 = { 0, 200, 392, 569, 724, 851, 946, 1004, 1024, 1004, 946, 851, 724, 569, 392, 200, 0, -200, -392, -569, -724, -851, -946, -1004, -1024, -1004, -946, -851, -724, -569, -392, -200 };
+
+        /// <summary>
+        /// Extra height per vertex from long mountain ranges: 2–3 ridges on a 512-tile map, each a winding line
+        /// 55–95% of the map long, with a rounded, ragged cross-section about 40–70 tiles of mountain wide, a crest
+        /// that rises and falls, and 1–2 passes (low saddles) so the land on either side stays connected.
+        /// Rivers cut through them later (water is carved after heights), which makes further passes.
+        /// </summary>
+        private static int[] MountainRanges(int s, ulong gen)
+        {
+            var rng = new Pcg32(Sub(gen, 40), RandomStreams.WorldGen);
+            var ridge = new int[(s + 1) * (s + 1)];
+            var one = new int[ridge.Length];
+            // Noise shared by every range, worked out once per vertex: edge raggedness and slope roughness.
+            var widthPct = new byte[ridge.Length];
+            var rough = new sbyte[ridge.Length];
+            for (int b = 0; b <= s; b++)
+                for (int a = 0; a <= s; a++)
+                {
+                    widthPct[b * (s + 1) + a] = (byte)(65 + (Fractal(Sub(gen, 45), a, b, 32, 3) * 70 >> 16));
+                    rough[b * (s + 1) + a] = (sbyte)Signed(Fractal(Sub(gen, 46), a, b, 10, 2), 3);
+                }
+            int count = 2 + rng.NextInt(2) + (s >= 1024 ? 1 : 0);
+            const int Step = 8, One = 1024;
+            var px = new List<long>(); var py = new List<long>(); var ph = new List<int>(); var pd = new List<int>();
+            for (int r = 0; r < count; r++)
+            {
+                // Centre somewhere in the middle 70% of the map; the range runs both ways from it.
+                long cx = (s * 15 / 100 + rng.NextInt(s * 70 / 100)) * (long)One, cy = (s * 15 / 100 + rng.NextInt(s * 70 / 100)) * (long)One;
+                int heading = rng.NextInt(32);
+                int length = s * (55 + rng.NextInt(41)) / 100;
+                int steps = Math.Max(2, length / Step);
+                int halfWidth = 34 + rng.NextInt(16) + s / 64;      // tiles: 42–57 at 512
+                int crest = 5 + rng.NextInt(3);                      // levels above the lowland (heights stop at 8)
+                px.Clear(); py.Clear(); ph.Clear(); pd.Clear();
+                Array.Clear(one, 0, one.Length);
+                // Walk from the centre backwards for half the steps, then lay the line out forwards from there.
+                long x = cx, y = cy; int dir = (heading + 16) % 32;
+                for (int i = 0; i < steps / 2; i++)
+                {
+                    dir = (dir + Wobble(rng) + 32) % 32;
+                    x += Cos32[dir] * Step; y += Sin32[dir] * Step;
+                }
+                dir = (dir + 16) % 32;
+                for (int i = 0; i <= steps; i++)
+                {
+                    px.Add(x); py.Add(y); pd.Add(dir);
+                    // The crest rises and falls along the range.
+                    ph.Add(crest + Signed(Noise1(Sub(gen, 41 + (ulong)r), i * Step, 40), 2));
+                    dir = (dir + Wobble(rng) + 32) % 32;
+                    x += Cos32[dir] * Step; y += Sin32[dir] * Step;
+                }
+                for (int i = 0; i < steps; i++)
+                    RidgeSegment(one, s, widthPct, rough, px[i], py[i], ph[i], px[i + 1], py[i + 1], ph[i + 1], halfWidth);
+                // Passes: 1–2 narrow saddles cut straight across the range.
+                int passes = 1 + rng.NextInt(2);
+                for (int p = 0; p < passes; p++)
+                {
+                    int at = TerrainMap.Clamp((steps * (p * 2 + 1)) / (passes * 2) + rng.NextInt(5) - 2, 1, steps - 1);
+                    CutPass(one, s, gen, px[at], py[at], pd[at], halfWidth * 5 / 4 + 2);
+                }
+                for (int k = 0; k < ridge.Length; k++) if (one[k] > ridge[k]) ridge[k] = one[k];
+            }
+            return ridge;
+        }
+
+        /// <summary>
+        /// A pass across a range at (cx, cy) (fixed point) whose line runs along heading <paramref name="dir"/>:
+        /// within <paramref name="reach"/> tiles to either side, the ridge is scaled by (along / 7)², where
+        /// along is the distance in tiles along the range from the pass (wandering up to 5 tiles), so it falls to
+    /// nothing on a narrow, winding saddle.
+        /// </summary>
+        private static void CutPass(int[] ridge, int s, ulong gen, long cx, long cy, int dir, int reach)
+        {
+            const int One = 1024, R = 7;
+            int x0 = (int)Math.Max(0, cx / One - reach), x1 = (int)Math.Min(s, cx / One + reach);
+            int y0 = (int)Math.Max(0, cy / One - reach), y1 = (int)Math.Min(s, cy / One + reach);
+            for (int b = y0; b <= y1; b++)
+                for (int a = x0; a <= x1; a++)
+                {
+                    long qx = (long)a * One - cx, qy = (long)b * One - cy;
+                    long across = (-qx * Sin32[dir] + qy * Cos32[dir]) / (One * One);   // tiles to the side
+                    // The pass winds a little as it crosses the range.
+                    long along = Math.Abs((qx * Cos32[dir] + qy * Sin32[dir]) / One + Signed(Noise1(Sub(gen, 47), (int)across + 1000, 16), 5) * One);
+                    if (along >= R * One) continue;
+                    int k = b * (s + 1) + a;
+                    ridge[k] = (int)(ridge[k] * along * along / ((long)R * R * One * One));
+                }
+        }
+
+        /// <summary>Heading change per step: mostly straight on, sometimes a 1/32 turn either way.</summary>
+        private static int Wobble(Pcg32 rng)
+        {
+            int r = rng.NextInt(10);
+            return r < 2 ? -1 : r < 4 ? 1 : 0;
+        }
+
+        /// <summary>
+        /// Raises vertices near one segment of a ridge line (fixed point, 1024 per tile) to a rounded profile:
+        /// the crest height (interpolated along the segment) times (1 − (d / w)²), where the half width w is
+        /// varied −35%…+35% by noise so the range's edge is ragged, with small peaks and gullies on its slopes. Keeps the highest value where segments overlap.
+        /// </summary>
+        private static void RidgeSegment(int[] ridge, int s, byte[] widthPct, sbyte[] rough, long ax, long ay, int ha, long bx, long by, int hb, int halfWidth)
+        {
+            const int One = 1024;
+            int reach = halfWidth * 5 / 4 + 1;
+            int x0 = (int)Math.Max(0, Math.Min(ax, bx) / One - reach), x1 = (int)Math.Min(s, Math.Max(ax, bx) / One + reach);
+            int y0 = (int)Math.Max(0, Math.Min(ay, by) / One - reach), y1 = (int)Math.Min(s, Math.Max(ay, by) / One + reach);
+            long dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+            if (len2 == 0) return;
+            for (int b = y0; b <= y1; b++)
+                for (int a = x0; a <= x1; a++)
+                {
+                    long qx = (long)a * One - ax, qy = (long)b * One - ay;
+                    long t = (qx * dx + qy * dy) * One / len2;           // 0–1024 along the segment
+                    if (t < 0) t = 0; else if (t > One) t = One;
+                    long ex = qx - dx * t / One, ey = qy - dy * t / One;
+                    long d2 = (ex * ex + ey * ey) / One;                  // squared distance, ×1024 per tile²
+                    int k = b * (s + 1) + a;
+                    int w = halfWidth * widthPct[k] / 100;
+                    long w2 = (long)w * w * One;
+                    if (d2 >= w2) continue;
+                    int crest = (int)(ha + (hb - ha) * t / One);
+                    int h = (int)(crest * (w2 - d2) / w2);
+                    if (h > 2) h += rough[k];                                      // peaks and gullies on the slopes
+                    if (h > ridge[k]) ridge[k] = h;
+                }
         }
 
         // ---- Water --------------------------------------------------------------------------

@@ -41,7 +41,7 @@ namespace MarbleIron.Tests
             Assert.Equal(18142531727575841656UL, DepositGenerator.Generate(42, small).ComputeHash(), "seed 42 deposit hash, 128 tiles");
         }
 
-        internal const ulong PinnedDepositHashSeed42 = 7791691114966628473UL; // deposit generator version 2, 512 tiles
+        internal const ulong PinnedDepositHashSeed42 = 2649209164495014922UL; // deposit generator version 2, 512 tiles
 
         [Test]
         public static void IronIsCommonCopperUncommonGoldRare()
