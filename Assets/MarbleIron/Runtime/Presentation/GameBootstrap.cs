@@ -32,6 +32,12 @@ namespace MarbleIron.Presentation
 
         public ulong Seed => Simulation != null ? Simulation.World.Seed : 0;
 
+        /// <summary>
+        /// The world the map views draw: the city, or, while an expedition fights somewhere else (D39), the town
+        /// being attacked. Views that cache a world rebuild when this changes.
+        /// </summary>
+        public MarbleIron.Sim.World Shown => Simulation == null ? null : Simulation.World.Battle != null ? Simulation.World.Battle.Site : Simulation.World;
+
         private readonly Stopwatch _watch = new Stopwatch();
 
         private void Awake()

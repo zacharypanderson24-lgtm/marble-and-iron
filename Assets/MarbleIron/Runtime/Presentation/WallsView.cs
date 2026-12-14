@@ -34,7 +34,8 @@ namespace MarbleIron.Presentation
 
         private void LateUpdate()
         {
-            var world = game != null && game.Simulation != null ? game.Simulation.World : null;
+            var world = game != null ? game.Shown : null;
+            var home = game != null ? game.Simulation?.World : null;
             if (world != _world)
             {
                 foreach (var s in _shown.Values) if (s.Go != null) Destroy(s.Go);
@@ -43,7 +44,7 @@ namespace MarbleIron.Presentation
                 _wallRevision = _battleRevision = -1;
             }
             if (world?.Walls == null) return;
-            var battle = world.Battle;
+            var battle = home?.Battle;
             int br = battle != null ? battle.Revision : -1;
             if (world.Walls.Revision == _wallRevision && br == _battleRevision && battle == _battle) return;
             if (world.Walls.Revision != _wallRevision) Scan(world);   // the full map only when walls change, not every battle step
@@ -57,7 +58,7 @@ namespace MarbleIron.Presentation
         {
             var walls = world.Walls;
             var map = world.Terrain;
-            var battle = world.Battle;
+            var battle = game.Simulation?.World.Battle;
             var alive = new HashSet<int>();
             foreach (int key in _tiles)
                 {

@@ -56,7 +56,7 @@ namespace MarbleIron.Presentation
             var battle = world?.Battle;
             if (battle != _battle) { Clear(); _battle = battle; }
             if (battle == null) return;
-            var map = world.Terrain;
+            var map = battle.Site.Terrain;
             float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime * 8f);
             foreach (var g in battle.Groups)
             {

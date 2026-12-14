@@ -74,6 +74,8 @@ namespace MarbleIron.Sim
         /// <summary>The raid or siege being fought now, or null (D37). While it lasts the city's days stand still.</summary>
         public Combat.Battle Battle { get; internal set; }
 
+        /// <summary>Armies sent against other settlements (D39). Null without an army.</summary>
+        public Military.Expeditions Expeditions { get; }
         /// <summary>The greater world map around the settlement (D32). Null only in bare test worlds.</summary>
         public Geography.WorldMap Map { get; }
 
@@ -115,6 +117,7 @@ namespace MarbleIron.Sim
                 Army = new Military.Army(this);
                 Court = new People.Court(this);
                 if (map != null) Trade = new Trade.TradeSystem(this);
+                Expeditions = new Military.Expeditions(this);
             }
         }
 
