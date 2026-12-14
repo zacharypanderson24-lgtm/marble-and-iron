@@ -53,11 +53,11 @@ namespace MarbleIron.Tests
             WoodTests.Place(sim, "ind_2x2_Woodyard");
             WoodTests.Place(sim, "ind_2x2_Granary");
             WoodTests.Place(sim, "ind_2x2_Stoneyard");
-            WoodTests.Place(sim, "ind_2x2_Warehouse");
+            WoodTests.Place(sim, "ind_2x2_Strongroom");
             Assert.Equal(Storage.BaseCapacity(StorageKind.Wood) + 2000, w.Storage.Capacity(StorageKind.Wood), "a woodyard");
             Assert.Equal(Storage.BaseCapacity(StorageKind.Food) + 3000, w.Storage.Capacity(StorageKind.Food), "a granary");
             Assert.Equal(Storage.BaseCapacity(StorageKind.Stone) + 2000, w.Storage.Capacity(StorageKind.Stone), "a stoneyard");
-            Assert.Equal(Storage.BaseCapacity(StorageKind.Metal) + 1000, w.Storage.Capacity(StorageKind.Metal), "the warehouse stands in for a strongroom");
+            Assert.Equal(Storage.BaseCapacity(StorageKind.Metal) + 1000, w.Storage.Capacity(StorageKind.Metal), "a strongroom");
         }
 
         [Test]

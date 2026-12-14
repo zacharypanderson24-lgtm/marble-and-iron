@@ -467,12 +467,144 @@ def bloomery(rng):
     return 2
 
 
+# ---------------------------------------------------------------- storage yards (2x2, no ground plate)
+FRESH = 'D8B35C'
+
+
+def _logx(x0, x1, y, z, rad, c=None):
+    c = c or wood
+    m = tm.creation.cylinder(radius=rad, height=x1 - x0, sections=10); m.apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
+    m.apply_translation(((x0 + x1) / 2, y, z)); r.add(m, c)
+    for xe in (x0 - .003, x1 + .003):
+        e = tm.creation.cylinder(radius=rad * .86, height=.006, sections=10); e.apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
+        e.apply_translation((xe, y, z)); r.add(e, FRESH)
+
+
+def woodyard(rng):
+    """Long open-sided timber rack shed: logs stacked in bays on one side, stickered planks on the other."""
+    r.meshes.clear(); plank3 = 'AC541C'
+    sx, sy, sw, sd, sh = 0, -.1, 1.72, 1.2, .66
+    for a in [-1, -1 / 3, 1 / 3, 1]:
+        for b in [-1, 1]:
+            px, py = sx + a * (sw / 2 - .04), sy + b * (sd / 2 - .04)
+            B(px, py, .04, .09, .09, .08, 'DEAE82'); B(px, py, sh / 2 + .04, .06, .06, sh - .02, wood)
+            rod((px, py, sh - .12), (px, py - b * .12, sh + .01), .014, light)
+    for b in [-1, 1]: B(sx, sy + b * (sd / 2 - .04), sh + .03, sw, .07, .06, light)
+    roof(sx, sy, sw + .1, sd + .1, sh + .06, .22, 'x', False)
+    # log bays (left two thirds of the rack), chocked by posts
+    for bay in range(2):
+        x0 = sx - sw / 2 + .08 + bay * (sw / 3); x1 = x0 + sw / 3 - .16
+        for j in range(4):
+            for i in range(6 - j):
+                _logx(x0, x1, sy - sd / 2 + .14 + i * .15 + j * .075, .07 + j * .125, .068, wood if (i + j) % 3 else plank)
+    # stickered plank stack (right third)
+    px = sx + sw / 3; w = sd - .2
+    for s2 in [-1, 1]: B(px + s2 * .17, sy, .02, .05, w, .04, wood)
+    for k in range(10):
+        z = .055 + k * .045
+        for q in range(4): B(px - .15 + q * .1, sy, z, .085, w, .022, FRESH if (k + q) % 2 else 'E0BC6A')
+        for s2 in [-1, 0, 1]: B(px, sy + s2 * (w / 2 - .04), z + .02, .44, .025, .016, wood)
+    # yard in front: a log on rollers, a cart with planks, axe in a block
+    for x in [-.55, -.15]: rod((x, .62, .03), (x, .9, .03), .03, light)
+    _logx(-.75, .05, .76, .1, .075)
+    cart(.55, .40, 'crates', rng)
+    C(.05, .9, .06, .07, .12, wood); B(.05, .9, .125, .1, .1, .006, FRESH)
+    return 2
+
+
+def stoneyard(rng):
+    """Fenced yard: dressed limestone blocks, white marble slabs, clay and brick stacks, a lifting tripod."""
+    r.meshes.clear()
+    import build_defences as bd
+    # low post-and-rail fence with a gate gap on the +y side
+    e = .94
+    def fence(x0, y0, x1, y1):
+        L = math.hypot(x1 - x0, y1 - y0); n = max(2, round(L / .2) + 1)
+        for k in range(n):
+            t = k / (n - 1); rod((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 0), (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, .2), .012, wood)
+        for zz in [.09, .18]: rod((x0, y0, zz), (x1, y1, zz), .008, light)
+    fence(-e, -e, e, -e); fence(-e, -e, -e, e); fence(e, -e, e, e); fence(-e, e, -.25, e); fence(.25, e, e, e)
+    # dressed limestone blocks, stacked in a stepped pile
+    for j in range(3):
+        for i in range(4 - j):
+            for q in range(2):
+                B(-.6 + i * .19 + j * .095, -.62 + q * .2, .07 + j * .14, .17, .18, .13, rng.choice(['DEAE82', 'ECBC90', 'D3A57E']))
+    # marble slabs leaning on an A-frame and lying flat on bearers
+    for s2 in [-1, 1]: rod((.55, -.6 + s2 * .2, 0), (.55, -.6, .45), .014, wood)
+    for k in range(4): B(.48 - k * .035, -.6, .22, .02, .34, .42, M)
+    for k in range(3): B(.55 + k * 0, -.18, .05 + k * .035, .42, .26, .03, M)
+    for s2 in [-1, 1]: B(.55 + s2 * .15, -.18, .015, .04, .3, .03, wood)
+    # brick stacks on pallets and clay in baskets
+    for (bx, by) in [(-.6, .2), (-.3, .2)]:
+        B(bx, by, .02, .24, .24, .04, wood)
+        for k in range(5):
+            for q in range(3): B(bx - .07 + q * .07, by, .055 + k * .035, .06, .22 if k % 2 else .1, .03, 'C74C25')
+    for (x, y) in [(-.65, .6), (-.5, .7), (-.7, .78)]:
+        revolve(x, y, 0, [[0, 0], [.05, 0], [.065, .09], [0, .09]], straw, 8); RK(x, y, .09, .045, .02, '91704D')
+    # lifting tripod (shear legs) with a pulley and a block hanging
+    tx, ty = .15, .25
+    for k in range(3):
+        a = k * math.tau / 3 + .4; rod((tx + .3 * math.cos(a), ty + .3 * math.sin(a), 0), (tx, ty, 1.0), .02, wood)
+    C(tx, ty, .97, .035, .03, light)
+    rod((tx, ty, .95), (tx, ty, .42), .005, straw); B(tx, ty, .34, .2, .16, .14, 'ECBC90')
+    rod((tx, ty, .5), (tx + .32, ty - .3, .02), .005, straw)
+    # windlass at the foot of the tripod
+    for s2 in [-1, 1]: B(tx + .38, ty - .3 + s2 * .1, .1, .04, .04, .2, wood)
+    rod((tx + .38, ty - .42, .18), (tx + .38, ty - .18, .18), .025, light)
+    # mason's bench with tools and chippings
+    B(.55, .55, .14, .3, .14, .03, plank); B(.43, .55, .07, .03, .12, .12, wood); B(.67, .55, .07, .03, .12, .12, wood)
+    B(.5, .55, .17, .12, .08, .06, 'ECBC90')
+    for _ in range(12): RK(.45 + rng.uniform(-.2, .2), .7 + rng.uniform(-.08, .08), .008, .012, .006, rng.choice(['ECBC90', 'DEAE82', M]))
+    return 2
+
+
+def strongroom(rng):
+    """Small solid stone storehouse with a heavy barred door; ore baskets outside, bars and ingots in the doorway."""
+    r.meshes.clear()
+    x, y, w, d, h = -.05, -.22, 1.1, .95, .78
+    B(x, y, .05, w + .08, d + .08, .1, 'D3A57E')
+    B(x, y, h / 2 + .05, w, d, h, 'DEAE82')
+    for a in [-1, 1]:
+        for b in [-1, 1]: B(x + a * (w / 2), y + b * (d / 2), h / 2 + .05, .1, .1, h + .02, 'ECBC90')     # quoins
+    for zz in [.3, .55]: B(x, y, zz, w + .02, d + .02, .025, 'D3A57E')
+    B(x, y, h + .065, w + .06, d + .06, .03, 'ECBC90')
+    roof(x, y, w + .1, d + .1, h + .08, .18, 'x', False)
+    f = y + d / 2
+    # deep stone door frame, heavy plank door with iron straps and studs, crossbar in brackets
+    for s2 in [-1, 1]: B(x + s2 * .17, f + .03, .32, .08, .08, .5, 'ECBC90')
+    B(x, f + .03, .6, .44, .09, .08, 'ECBC90')
+    B(x, f + .005, .31, .26, .02, .46, D)
+    B(x, f + .02, .31, .24, .015, .44, plank)
+    for zz in [.15, .31, .47]: B(x, f + .03, zz, .24, .008, .03, iron)
+    for zz in [.15, .31, .47]:
+        for q in [-.08, 0, .08]: RK(x + q, f + .036, zz, .007, .007, iron)
+    B(x, f + .055, .34, .34, .025, .03, iron)
+    for s2 in [-1, 1]: B(x + s2 * .19, f + .05, .34, .03, .04, .06, iron)
+    RK(x + .07, f + .04, .26, .02, .02, 'C7A76A')               # lock plate
+    # barred slit windows
+    for s2 in [-1, 1]:
+        B(x + s2 * .35, f + .004, .55, .07, .02, .1, D)
+        for q in [-.015, .015]: B(x + s2 * .35 + q, f + .012, .55, .008, .008, .1, iron)
+        B(x + w / 2 + .004, y + s2 * .22, .55, .02, .07, .1, D)
+    # outside: ore baskets, ingots stacked on a pallet, a scale, and a guard's bench
+    for (bx, by, c) in [(.55, .55, RED), (.7, .4, '91704D'), (.42, .72, RED)]:
+        revolve(bx, by, 0, [[0, 0], [.06, 0], [.075, .1], [0, .1]], straw, 8)
+        for k in range(4): RK(bx + rng.uniform(-.03, .03), by + rng.uniform(-.03, .03), .1, .025, .02, c)
+    B(-.45, .55, .02, .3, .22, .04, wood)
+    for k in range(4):
+        for q in range(4 - k): B(-.55 + q * .07 + k * .035, .55, .055 + k * .03, .06, .18, .028, '4A4540' if (q + k) % 3 else 'C7A76A')
+    rod((.1, .6, 0), (.1, .6, .42), .015, wood); rod((.0, .6, .42), (.2, .6, .42), .01, wood)
+    for s2 in [-1, 1]: rod((.1 + s2 * .1, .6, .42), (.1 + s2 * .1, .6, .3), .003, straw); C(.1 + s2 * .1, .6, .29, .045, .01, bronze)
+    B(-.55, f + .08, .12, .3, .1, .03, plank); B(-.66, f + .08, .06, .04, .08, .1, wood); B(-.44, f + .08, .06, .04, .08, .1, wood)
+    return 2
+
+
 CIVIC = {'well', 'temple'}  # forum roof clay; storage buildings keep the farm/lumberyard clay
-BUILDERS = {'bloomery': bloomery, 'sawmill': sawmill, 'well': well, 'granary': granary, 'warehouse': warehouse, 'temple': temple}
+BUILDERS = {'woodyard': woodyard, 'stoneyard': stoneyard, 'strongroom': strongroom, 'bloomery': bloomery, 'sawmill': sawmill, 'well': well, 'granary': granary, 'warehouse': warehouse, 'temple': temple}
 
 
 def build(kind):
-    rng = random.Random({'bloomery': 61, 'sawmill': 53, 'well': 11, 'granary': 23, 'warehouse': 37, 'temple': 41}[kind])
+    rng = random.Random({'woodyard': 71, 'stoneyard': 73, 'strongroom': 79, 'bloomery': 61, 'sawmill': 53, 'well': 11, 'granary': 23, 'warehouse': 37, 'temple': 41}[kind])
     n = BUILDERS[kind](rng)
     V = np.concatenate([m.vertices for m in r.meshes]); assert np.abs(V[:, :2]).max() <= n / 2 + 1e-5, (kind, V.min(0), V.max(0))
     zscale = math.sqrt(8192 - 2 * 41.5 ** 2); off = []

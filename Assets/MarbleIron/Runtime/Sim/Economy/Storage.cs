@@ -13,8 +13,7 @@ namespace MarbleIron.Sim.Economy
     /// (<see cref="BaseCapacity"/>); each storage building with a road adds its share. When a store is full,
     /// mines, quarries, lumberyards and workshops stop rather than waste what they would make, and harvests,
     /// herds and catches beyond the room left are lost.
-    /// PROVISIONAL: every number is a first guess. The ind_2x2_Warehouse counts as a strongroom until the
-    /// strongroom model exists.
+    /// PROVISIONAL: every number is a first guess. The older ind_2x2_Warehouse stores nothing for now.
     /// </summary>
     public sealed class Storage
     {
@@ -65,7 +64,7 @@ namespace MarbleIron.Sim.Economy
             if (id.IndexOf("Granary", StringComparison.Ordinal) >= 0) { kind = StorageKind.Food; return 3000; }
             if (id.IndexOf("Woodyard", StringComparison.Ordinal) >= 0) { kind = StorageKind.Wood; return 2000; }
             if (id.IndexOf("Stoneyard", StringComparison.Ordinal) >= 0) { kind = StorageKind.Stone; return 2000; }
-            if (id.IndexOf("Strongroom", StringComparison.Ordinal) >= 0 || id.IndexOf("Warehouse", StringComparison.Ordinal) >= 0) { kind = StorageKind.Metal; return 1000; }
+            if (id.IndexOf("Strongroom", StringComparison.Ordinal) >= 0) { kind = StorageKind.Metal; return 1000; }
             return 0;
         }
 

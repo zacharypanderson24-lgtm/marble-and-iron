@@ -5359,6 +5359,63 @@
     0.12,
     0.075
    ]
+  },
+  {
+   "id": "ind_2x2_Stoneyard",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 1896,
+   "vertices": 3743,
+   "trianglesOriginal": 3920,
+   "source": "public_works_v1/stoneyard/stoneyard.glb",
+   "boundsMin": [
+    -0.9504,
+    -0.0055,
+    -0.952
+   ],
+   "boundsMax": [
+    0.9504,
+    1.0055,
+    0.952
+   ]
+  },
+  {
+   "id": "ind_2x2_Strongroom",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 2219,
+   "vertices": 4773,
+   "trianglesOriginal": 5936,
+   "source": "public_works_v1/strongroom/strongroom.glb",
+   "boundsMin": [
+    -0.785,
+    0.0,
+    -0.775
+   ],
+   "boundsMax": [
+    0.7521,
+    1.089,
+    0.7
+   ]
+  },
+  {
+   "id": "ind_2x2_Woodyard",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 4821,
+   "vertices": 9600,
+   "trianglesOriginal": 12064,
+   "source": "public_works_v1/woodyard/woodyard.glb",
+   "boundsMin": [
+    -0.9606,
+    -0.0,
+    -0.933
+   ],
+   "boundsMax": [
+    0.757,
+    0.989,
+    0.933
+   ]
   }
  ],
  "frame": "Unity: y up, origin at the footprint centre on the ground. Source z-up (x,y,z) -> Unity (-y, z, -x).",
