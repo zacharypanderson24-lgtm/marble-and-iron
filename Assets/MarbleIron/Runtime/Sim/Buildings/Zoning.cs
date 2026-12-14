@@ -39,6 +39,9 @@ namespace MarbleIron.Sim.Buildings
 
         private readonly TerrainMap _map;
         private readonly byte[] _zone, _level, _choice;
+        /// <summary>Zoned tiles of each kind in each 16×16 chunk ([kind * chunks + chunk]), so daily scans skip empty land.</summary>
+        private readonly int[] _chunkCounts;
+        private const int KindCount = 6;
 
         /// <summary>Bumped whenever any tile's zone changes.</summary>
         public int Revision { get; private set; }
@@ -50,7 +53,45 @@ namespace MarbleIron.Sim.Buildings
             _zone = new byte[map.Width * map.Height];
             _level = new byte[map.Width * map.Height];
             _choice = new byte[map.Width * map.Height];
+            _chunkCounts = new int[KindCount * map.ChunksX * map.ChunksY];
         }
+
+        /// <summary>How many tiles of chunk (cx, cy) are zoned <paramref name="zone"/>.</summary>
+        public int CountInChunk(ZoneKind zone, int cx, int cy) => _chunkCounts[(int)zone * _map.ChunksX * _map.ChunksY + cy * _map.ChunksX + cx];
+
+        /// <summary>How many tiles of chunk (cx, cy) are zoned at all.</summary>
+        public int ZonedInChunk(int cx, int cy)
+        {
+            int n = 0;
+            for (int k = 1; k < KindCount; k++) n += CountInChunk((ZoneKind)k, cx, cy);
+            return n;
+        }
+
+        /// <summary>
+        /// Calls <paramref name="visit"/> for every tile zoned as one of the given kinds, in row order (y, then x),
+        /// the same order as a scan of the whole map, skipping chunks that hold none. Cheap on a 512×512 map (D29).
+        /// </summary>
+        public void ForEachZoned(ZoneKind a, ZoneKind b, Action<int, int> visit)
+        {
+            int n = TerrainMap.ChunkSize, cxs = _map.ChunksX, chunks = cxs * _map.ChunksY, w = _map.Width;
+            for (int y = 0; y < _map.Height; y++)
+            {
+                int row = (y / n) * cxs;
+                for (int cx = 0; cx < cxs; cx++)
+                {
+                    int c = row + cx;
+                    if (_chunkCounts[(int)a * chunks + c] == 0 && _chunkCounts[(int)b * chunks + c] == 0) continue;
+                    for (int x = cx * n, end = x + n; x < end; x++)
+                    {
+                        byte z = _zone[y * w + x];
+                        if (z != 0 && (z == (byte)a || z == (byte)b)) visit(x, y);
+                    }
+                }
+            }
+        }
+
+        /// <summary>Calls <paramref name="visit"/> for every tile zoned <paramref name="zone"/>, in row order.</summary>
+        public void ForEachZoned(ZoneKind zone, Action<int, int> visit) => ForEachZoned(zone, zone, visit);
 
         public ZoneKind At(int x, int y) => _map.InBounds(x, y) ? (ZoneKind)_zone[y * _map.Width + x] : ZoneKind.None;
 
@@ -73,6 +114,9 @@ namespace MarbleIron.Sim.Buildings
             if (_zone[i] == (byte)zone && _level[i] == level && _choice[i] == choice) return false;
             if (_zone[i] == 0) ZonedCount++;
             if (zone == ZoneKind.None) ZonedCount--;
+            int chunks = _map.ChunksX * _map.ChunksY, c = (y / TerrainMap.ChunkSize) * _map.ChunksX + x / TerrainMap.ChunkSize;
+            _chunkCounts[_zone[i] * chunks + c]--;
+            _chunkCounts[(int)zone * chunks + c]++;
             _zone[i] = (byte)zone;
             _level[i] = (byte)level;
             _choice[i] = choice;

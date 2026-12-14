@@ -110,7 +110,7 @@ namespace MarbleIron.Tests
             Assert.AreEqual(_ctl.MinSize, _ctl.Size, 0.001f);
             _ctl.ZoomAbout(10000f, new Vector2(0.5f, 0.5f));
             Assert.AreEqual(_ctl.MaxSize, _ctl.Size, 0.001f);
-            _ctl.JumpTo(new Vector3(-50f, 0f, 500f), 10f);
+            _ctl.JumpTo(new Vector3(-50f, 0f, 5000f), 10f);
             Assert.AreEqual(0f, _ctl.Focus.x, 1e-4f);
             Assert.AreEqual(_map.Height, _ctl.Focus.z, 1e-4f);
         }

@@ -102,7 +102,15 @@ namespace MarbleIron.Presentation
                     int i = cy * _map.ChunksX + cx;
                     var chunk = _chunks[i] ??= new Chunk();
                     int stamp = _map.ChunkStamp(cx, cy);
-                    if (chunk.Stamp != stamp) { Build(chunk, cx, cy); chunk.Stamp = stamp; }
+                    if (chunk.Stamp != stamp)
+                    {
+                        // D29: a chunk's crags are laid out only once it comes into view.
+                        var space = TerrainView.ChunkBounds(cx, cy);
+                        space.Expand(new Vector3(2f, 8f, 2f));
+                        if (!GeometryUtility.TestPlanesAABB(_planes, space)) continue;
+                        Build(chunk, cx, cy);
+                        chunk.Stamp = stamp;
+                    }
                     if (!GeometryUtility.TestPlanesAABB(_planes, chunk.Bounds)) continue;
                     rp.worldBounds = chunk.Bounds;
                     for (int v = 0; v < Variants; v++)

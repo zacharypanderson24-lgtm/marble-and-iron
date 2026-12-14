@@ -24,6 +24,8 @@ namespace MarbleIron.Presentation
         [SerializeField] private float keyPanSpeed = 0.9f;
         [Tooltip("Size multiplier per wheel notch or +/- press.")]
         [SerializeField] private float zoomStep = 1.15f;
+        [Tooltip("Widest zoom shows about this many tiles across (D29), so a phone never draws the whole 512×512 map at once. PROVISIONAL until the phone benchmark.")]
+        [SerializeField] private int maxViewTiles = 192;
 
         private Camera _cam;
         private TerrainMap _map;
@@ -58,9 +60,11 @@ namespace MarbleIron.Presentation
         /// <summary>True while a drag or pinch is in progress.</summary>
         public bool Gesturing => _mouseDragging || _touchDragging;
         public float MinSize => minSize;
+        /// <summary>Widest zoom: the whole map, or <see cref="MaxViewTiles"/> across on bigger maps.</summary>
         public float MaxSize => _map != null
-            ? Mathf.Max(minSize, IsoCamera.FitMapSize(Mathf.Max(_map.Width, _map.Height), Cam.aspect))
+            ? Mathf.Max(minSize, IsoCamera.FitMapSize(Mathf.Min(Mathf.Max(_map.Width, _map.Height), maxViewTiles), Cam.aspect))
             : 500f;
+        public int MaxViewTiles => maxViewTiles;
 
         private Camera Cam => _cam != null ? _cam : (_cam = GetComponent<Camera>());
 

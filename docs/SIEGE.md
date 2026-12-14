@@ -7,5 +7,5 @@ Full design: the Milestone Zero doc, tab **Siege warfare design**. Status: PROPO
 - **Walls in pathfinding.** Intact segments block except at escalade points (ladders, siege towers); breached segments become slow, narrow rubble; closed gates block until rammed.
 - **Phases.** Investment and blockade (supply flows only through routes the attacker doesn't hold; harbours keep supplying unless blockaded) → engineering (persistent siege works that cost time, labour and materials) → bombardment → tactical assault (real time with pause) → resolution (defence, withdrawal, negotiated surrender, occupation, annexation).
 - **Auto-resolve** runs the same model headless, so layout matters even when the player isn't watching.
-- **Budget (PROVISIONAL):** 128×128 city map, ≤ 60 formations, ≤ 8 active flow fields, formations updated at 10 Hz.
+- **Budget (PROVISIONAL):** 512×512 city map (D31; sieges will play out in part of it), ≤ 60 formations, ≤ 8 active flow fields, formations updated at 10 Hz.
 - **Test layouts:** ring wall, river city, harbour city, mountain pass, unwalled sprawl, maze with citadel, badly built wall with gaps.

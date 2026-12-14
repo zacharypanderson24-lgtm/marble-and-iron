@@ -30,15 +30,18 @@ namespace MarbleIron.Tests
             Assert.Equal(TerrainTests.PinnedHashSeed42, new World(42, TerrainGenerator.Generate(42)).Terrain.ComputeHash(), "terrain hash");
         }
 
-        /// <summary>Pins deposit generator version 1. After an intentional change, bump DepositGenerator.Version and the hash.</summary>
+        /// <summary>Pins deposit generator version 2. After an intentional change, bump DepositGenerator.Version and the hash.</summary>
         [Test]
         public static void DepositOutputIsPinned()
         {
-            Assert.Equal(1, DepositGenerator.Version, "deposit generator version");
+            Assert.Equal(2, DepositGenerator.Version, "deposit generator version");
             Assert.Equal(PinnedDepositHashSeed42, DepositGenerator.Generate(42, TerrainGenerator.Generate(42)).ComputeHash(), "seed 42 deposit hash");
+            // A 128-tile map still gets version 1's deposits.
+            var small = TerrainGenerator.Generate(42, new TerrainSettings { Size = 128 });
+            Assert.Equal(18142531727575841656UL, DepositGenerator.Generate(42, small).ComputeHash(), "seed 42 deposit hash, 128 tiles");
         }
 
-        internal const ulong PinnedDepositHashSeed42 = 18142531727575841656UL; // deposit generator version 1
+        internal const ulong PinnedDepositHashSeed42 = 2649209164495014922UL; // deposit generator version 2, 512 tiles
 
         [Test]
         public static void IronIsCommonCopperUncommonGoldRare()

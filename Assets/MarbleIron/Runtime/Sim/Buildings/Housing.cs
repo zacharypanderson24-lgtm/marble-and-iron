@@ -70,11 +70,12 @@ namespace MarbleIron.Sim.Buildings
         {
             if (Zones.ZonedCount == 0 || Roads.Count == 0) return false;
             _candidates.Clear();
-            for (int y = 0; y < Map.Height; y++)
-                for (int x = 0; x < Map.Width; x++)
-                    if (Zones.At(x, y).Density() != HousingDensity.None && Zones.LevelAt(x, y) == level
-                        && Buildings.At(x, y) == null && !Roads.Has(x, y) && NearRoad(x, y))
-                        _candidates.Add(new TileCoord(x, y));
+            // Only chunks with housing zones are scanned (D29: a 512×512 map), in the same row order as a full scan.
+            Zones.ForEachZoned(ZoneKind.LowDensityHousing, ZoneKind.DenseHousing, (x, y) =>
+            {
+                if (Zones.LevelAt(x, y) == level && Buildings.At(x, y) == null && !Roads.Has(x, y) && NearRoad(x, y))
+                    _candidates.Add(new TileCoord(x, y));
+            });
             if (_candidates.Count == 0) return false;
 
             // Try a few random spots, preferring the one with the most homes around it, so streets fill in.
