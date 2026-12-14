@@ -63,7 +63,7 @@ def export_model(d, rects, path):
     with open(path,'wb') as fh, gzip.GzipFile(fileobj=fh,mode='wb',compresslevel=9,mtime=0,filename='') as f: f.write(body.getvalue())
     return len(P),len(I)//3,bmin,bmax
 def category(name):
-    return {'res':'residential','apt':'apartment','civ':'civic','ind':'industrial','agr':'agriculture','tree':'vegetation','def':'defence'}[name.split('_')[0]]
+    return {'res':'residential','apt':'apartment','civ':'civic','ind':'industrial','agr':'agriculture','tree':'vegetation','def':'defence','com':'commerce','ship':'ship'}[name.split('_')[0]]
 if __name__=='__main__':
     os.makedirs(OUT+'/Models',exist_ok=True)
     models=[pickle.load(open(f,'rb')) for f in sorted(glob.glob(SRC+'/*.pkl'))]

@@ -55,8 +55,11 @@ namespace MarbleIron.Presentation
             return id != null && _byId.TryGetValue(id, out var entry) ? entry : null;
         }
 
-        /// <summary>True for models the player places (not trees).</summary>
-        public static bool IsPlaceable(Entry e) => e != null && e.prefab != null && e.category != Vegetation;
+        /// <summary>Ships (D41): drawn at harbours and on the world map, never placed.</summary>
+        public const string Ships = "ship";
+
+        /// <summary>True for models the player places (not trees or ships).</summary>
+        public static bool IsPlaceable(Entry e) => e != null && e.prefab != null && e.category != Vegetation && e.category != Ships;
 
         /// <summary>Tells the simulation about every placeable model.</summary>
         public void RegisterTypes(BuildingTypes types)
