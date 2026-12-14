@@ -3768,19 +3768,19 @@
    "id": "ind_2x2_Bloomery",
    "category": "industrial",
    "footprint": 2,
-   "triangles": 1908,
-   "vertices": 4856,
-   "trianglesOriginal": 6436,
+   "triangles": 3108,
+   "vertices": 7098,
+   "trianglesOriginal": 9280,
    "source": "public_works_v1/bloomery/bloomery.glb",
    "boundsMin": [
-    -0.7706,
-    -0.0023,
-    -0.9
+    -0.8677,
+    -0.0045,
+    -0.923
    ],
    "boundsMax": [
-    0.81,
-    0.89,
-    0.88
+    0.9907,
+    1.31,
+    0.8872
    ]
   },
   {
