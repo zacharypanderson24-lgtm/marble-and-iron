@@ -5,7 +5,7 @@ using UnityEngine;
 namespace MarbleIron.Presentation
 {
     /// <summary>What the world map shows.</summary>
-    public enum WorldMapLayer { Terrain, Regions, Fertility }
+    public enum WorldMapLayer { Terrain, Realms, Regions, Fertility }
 
     /// <summary>
     /// Paints the world map (D32) into pixels: land cover with hill shading, rivers, coasts and region borders.
@@ -45,7 +45,18 @@ namespace MarbleIron.Presentation
             return (Color32)Color.HSVToRGB(hue, sat, 0.78f);
         }
 
-        public static Color32[] Paint(WorldMap map, WorldMapLayer layer, int scale)
+        /// <summary>A colour per realm (by its capital), gold for the player's.</summary>
+        public static Color32 RealmColor(WorldPolitics politics, MapSettlement capital)
+        {
+            if (capital == null) return new Color32(206, 198, 172, 255);
+            if (politics.InPlayerRealm(capital)) return PlayerColor;
+            ulong h = StableHash.Mix((ulong)capital.Id * 104729UL + 17UL);
+            float hue = (h & 0xFFFF) / 65536f, sat = 0.35f + ((h >> 16) & 0xFF) / 255f * 0.25f;
+            return (Color32)Color.HSVToRGB(hue, sat, 0.8f);
+        }
+
+        /// <param name="politics">Needed for the Realms layer: land is coloured by the realm holding it and lines join each settlement to its overlord.</param>
+        public static Color32[] Paint(WorldMap map, WorldMapLayer layer, int scale, WorldPolitics politics = null)
         {
             int w = map.Width, h = map.Height, pw = w * scale, ph = h * scale;
             var px = new Color32[pw * ph];
@@ -67,6 +78,7 @@ namespace MarbleIron.Presentation
                         {
                             WorldMapLayer.Regions => Mix(RegionColor(map.RegionAt(x, y)), TerrainColors[(int)t], 0.25f),
                             WorldMapLayer.Fertility => Fertility(map.Fertility(x, y)),
+                            WorldMapLayer.Realms when politics != null => Mix(RealmColorAt(politics, x, y), TerrainColors[(int)t], 0.3f),
                             _ => TerrainColors[(int)t],
                         };
                         // Hill shading: light from the north-west.
@@ -78,7 +90,7 @@ namespace MarbleIron.Presentation
                     if (water) continue;
                     // Region borders on the east and south edges of the cell.
                     int region = map.RegionId(x, y);
-                    var bc = layer == WorldMapLayer.Terrain ? Mix(Border, c, 0.55f) : Border;
+                    var bc = layer == WorldMapLayer.Regions ? Border : Mix(Border, c, 0.55f);
                     if (x + 1 < w && !map.IsWater(x + 1, y) && map.RegionId(x + 1, y) != region)
                         Fill(px, pw, ph, x * scale + scale - 1, y * scale, 1, scale, bc);
                     if (y + 1 < h && !map.IsWater(x, y + 1) && map.RegionId(x, y + 1) != region)
@@ -108,7 +120,35 @@ namespace MarbleIron.Presentation
                     int rw = dx != 0 ? scale + thick : thick, rh = dy != 0 ? scale + thick : thick;
                     Fill(px, pw, ph, rx, ry, rw, rh, River);
                 }
+            if (layer == WorldMapLayer.Realms && politics != null)
+                foreach (var st in politics.Settlements)
+                {
+                    if (st.OverlordId < 0) continue;
+                    var o = politics.Settlements[st.OverlordId];
+                    Line(px, pw, ph, st.Cell.X * scale + scale / 2, st.Cell.Y * scale + scale / 2, o.Cell.X * scale + scale / 2, o.Cell.Y * scale + scale / 2,
+                        politics.InPlayerRealm(st) ? new Color32(120, 80, 0, 255) : new Color32(50, 36, 28, 255));
+                }
             return px;
+        }
+
+        private static Color32 RealmColorAt(WorldPolitics politics, int x, int y)
+        {
+            var s = politics.TerritoryAt(x, y);
+            return RealmColor(politics, s == null ? null : politics.RealmOf(s));
+        }
+
+        /// <summary>A 1-pixel line between two points given top-down.</summary>
+        private static void Line(Color32[] px, int pw, int ph, int x0, int y0, int x1, int y1, Color32 c)
+        {
+            int dx = Mathf.Abs(x1 - x0), dy = -Mathf.Abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
+            for (int guard = 0; guard < 4 * (pw + ph); guard++)
+            {
+                if (x0 >= 0 && y0 >= 0 && x0 < pw && y0 < ph) px[(ph - 1 - y0) * pw + x0] = c;
+                if (x0 == x1 && y0 == y1) break;
+                int e2 = 2 * err;
+                if (e2 >= dy) { err += dy; x0 += sx; }
+                if (e2 <= dx) { err += dx; y0 += sy; }
+            }
         }
 
         private static Color32 Fertility(int f)

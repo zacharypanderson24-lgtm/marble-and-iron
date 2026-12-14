@@ -28,10 +28,11 @@ namespace MarbleIron.Tests
         [Test]
         public void PainterFillsTheTextureForEveryLayer()
         {
-            var map = WorldMapGenerator.Generate(5);
+            var world = WorldFactory.Create(5);
+            var map = world.Map;
             foreach (WorldMapLayer layer in System.Enum.GetValues(typeof(WorldMapLayer)))
             {
-                var px = WorldMapPainter.Paint(map, layer, WorldMapWindow.TextureScale);
+                var px = WorldMapPainter.Paint(map, layer, WorldMapWindow.TextureScale, world.Politics);
                 Assert.AreEqual(map.Width * map.Height * WorldMapWindow.TextureScale * WorldMapWindow.TextureScale, px.Length);
                 // Bottom-up rows: the top-left cell (ocean in the west) is at the start of the last row.
                 int s = WorldMapWindow.TextureScale, pw = map.Width * s;

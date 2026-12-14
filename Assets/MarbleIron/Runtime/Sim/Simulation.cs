@@ -34,6 +34,7 @@ namespace MarbleIron.Sim
             Food.FoodSupply.Register(this);   // before Population, which reads PeopleFed
             Buildings.Population.Register(this);
             Economy.Extraction.Register(this);
+            Geography.WorldPolitics.Register(this);
         }
 
         /// <summary>

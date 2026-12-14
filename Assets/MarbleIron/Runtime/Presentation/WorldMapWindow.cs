@@ -1,3 +1,4 @@
+using System.Linq;
 using MarbleIron.Sim;
 using MarbleIron.Sim.Geography;
 using UnityEngine;
@@ -8,7 +9,10 @@ namespace MarbleIron.Presentation
     /// The world map (D32), opened from the Map button at the top right: the greater Mediterranean-style world the
     /// settlement belongs to, with its regions and their cities and the player's settlement marked in gold.
     /// Drag to pan, mouse wheel, pinch or the + and − buttons to zoom; click or tap a region to read about it.
-    /// Three layers: terrain, regions and fertility. The game keeps running while it is open.
+    /// Four layers: realms (who rules where, lines from each settlement to the one it pays tribute to), terrain,
+    /// regions and fertility. Settlements (D35) are marked by size; yours in gold. Tap one to see its realm and
+    /// tribute, and conquer it; the Found button then a tap on land founds a village of your realm.
+    /// The game keeps running while it is open.
     /// A dev-quality IMGUI window until the real UI (1.10); sized for touch.
     /// </summary>
     public sealed class WorldMapWindow : MonoBehaviour
@@ -22,14 +26,18 @@ namespace MarbleIron.Presentation
         private bool _open;
         private Texture2D _texture;
         private WorldMap _paintedFor;
-        private WorldMapLayer _paintedLayer, _layer = WorldMapLayer.Terrain;
+        private WorldMapLayer _paintedLayer, _layer = WorldMapLayer.Realms;
+        private int _paintedRevision = -1;
+        private MapSettlement _selectedSettlement;
+        private bool _founding;
+        private string _message;
         private float _zoom = 1f;          // 1 = the whole map fits
         private Vector2 _centre;           // cells
         private Vector2 _pressAt, _lastDrag;
         private bool _pressed, _dragging;
         private float _pinchDistance;
         private MapRegion _selected;
-        private GUIStyle _title, _button, _label, _small, _city, _playerCity;
+        private GUIStyle _title, _button, _label, _small, _city, _playerCity, _messageStyle;
         private Rect _mapArea;             // GUI units, set each OnGUI
         private float _guiScale = 1f;
 
@@ -66,6 +74,9 @@ namespace MarbleIron.Presentation
         private void OnWorldReplaced(Simulation sim)
         {
             _selected = null;
+            _selectedSettlement = null;
+            _founding = false;
+            _message = null;
             _paintedFor = null;
             ResetView();
         }
@@ -83,6 +94,7 @@ namespace MarbleIron.Presentation
         }
 
         private WorldMap Map => game != null && game.Simulation != null ? game.Simulation.World.Map : null;
+        private WorldPolitics Politics => game != null && game.Simulation != null ? game.Simulation.World.Politics : null;
 
         private void ResetView()
         {
@@ -93,17 +105,20 @@ namespace MarbleIron.Presentation
 
         private void EnsureTexture(WorldMap map)
         {
-            if (_texture != null && _paintedFor == map && _paintedLayer == _layer) return;
+            var politics = Politics;
+            int revision = _layer == WorldMapLayer.Realms && politics != null ? politics.Revision : 0;
+            if (_texture != null && _paintedFor == map && _paintedLayer == _layer && _paintedRevision == revision) return;
             int w = map.Width * TextureScale, h = map.Height * TextureScale;
             if (_texture == null || _texture.width != w || _texture.height != h)
             {
                 if (_texture != null) Destroy(_texture);
                 _texture = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "World map" };
             }
-            _texture.SetPixels32(WorldMapPainter.Paint(map, _layer, TextureScale));
+            _texture.SetPixels32(WorldMapPainter.Paint(map, _layer, TextureScale, politics));
             _texture.Apply(false);
             _paintedFor = map;
             _paintedLayer = _layer;
+            _paintedRevision = revision;
         }
 
         // ---- Pinch zoom (touch) -----------------------------------------------------------------
@@ -161,11 +176,22 @@ namespace MarbleIron.Presentation
 
             // Header: title, layers, zoom, close.
             float x = panel.x + 10, y = panel.y + 6;
-            GUI.Label(new Rect(x, y, 260, 34), "The known world", _title);
-            float bx = x + 230;
+            GUI.Label(new Rect(x, y, 120, 34), "World", _title);
+            float bx = x + 90;
+            bx = LayerButton(bx, y, "Realms", WorldMapLayer.Realms);
             bx = LayerButton(bx, y, "Terrain", WorldMapLayer.Terrain);
             bx = LayerButton(bx, y, "Regions", WorldMapLayer.Regions);
             bx = LayerButton(bx, y, "Fertility", WorldMapLayer.Fertility);
+            if (Politics != null)
+            {
+                GUI.color = _founding ? new Color(1f, 0.85f, 0.4f) : Color.white;
+                if (GUI.Button(new Rect(bx + 10, y, 150, 38), _founding ? "Tap land to found" : "Found settlement", _button))
+                {
+                    _founding = !_founding;
+                    _message = _founding ? $"Tap free land within {WorldPolitics.FoundRange * WorldMap.CellKm} km of your settlements. Settlers need {WorldPolitics.FoundFood} grain and {WorldPolitics.FoundStone} stone." : null;
+                }
+                GUI.color = Color.white;
+            }
             if (GUI.Button(new Rect(panel.xMax - 52, y, 44, 38), "X", _button)) { Toggle(); return; }
             if (GUI.Button(new Rect(panel.xMax - 104, y, 44, 38), "+", _button)) ZoomAbout(_mapArea.center, 1.5f);
             if (GUI.Button(new Rect(panel.xMax - 156, y, 44, 38), "−", _button)) ZoomAbout(_mapArea.center, 1f / 1.5f);
@@ -178,12 +204,15 @@ namespace MarbleIron.Presentation
             GUI.BeginGroup(_mapArea);
             var local = origin - _mapArea.position;
             GUI.DrawTexture(new Rect(local.x, local.y, map.Width * ppc, map.Height * ppc), _texture, ScaleMode.StretchToFill, false);
-            DrawCities(map, local, ppc);
+            if (Politics != null) DrawSettlements(Politics, local, ppc); else DrawCities(map, local, ppc);
             GUI.EndGroup();
 
             HandleInput(map, ppc, origin);
-            DrawInfo(map);
+            if (_selectedSettlement != null && Politics != null) DrawSettlementInfo(map, Politics);
+            else DrawInfo(map);
             if (_layer == WorldMapLayer.Terrain) DrawLegend();
+            if (!string.IsNullOrEmpty(_message))
+                GUI.Label(new Rect(_mapArea.x + 10, _mapArea.y + 6, Mathf.Min(560f, _mapArea.width - 180), 44), _message, _messageStyle);
         }
 
         private float LayerButton(float x, float y, string text, WorldMapLayer layer)
@@ -220,6 +249,69 @@ namespace MarbleIron.Presentation
             GUI.DrawTexture(new Rect(pp.x - ps / 2, pp.y - ps / 2, ps, ps), Texture2D.whiteTexture);
             GUI.color = Color.white;
             if (pr != null) GUI.Label(new Rect(pp.x + ps / 2 + 4, pp.y - 12, 220, 24), pr.CityName + " (you)", _playerCity);
+        }
+
+        private void DrawSettlements(WorldPolitics p, Vector2 origin, float ppc)
+        {
+            foreach (var s in p.Settlements)
+            {
+                if (s.IsPlayerHome) continue;
+                Vector2 c = origin + new Vector2((s.Cell.X + 0.5f) * ppc, (s.Cell.Y + 0.5f) * ppc);
+                float size = s.Kind == SettlementKind.City ? 9f : s.Kind == SettlementKind.Town ? 6f : 4f;
+                size = Mathf.Clamp(size * ppc / 5f, size * 0.7f, size * 1.6f);
+                bool mine = p.InPlayerRealm(s);
+                GUI.color = s == _selectedSettlement ? Color.white : Color.black;
+                GUI.DrawTexture(new Rect(c.x - size / 2 - 1, c.y - size / 2 - 1, size + 2, size + 2), Texture2D.whiteTexture);
+                GUI.color = mine ? (Color)WorldMapPainter.PlayerColor : s.IsIndependent ? new Color(0.85f, 0.82f, 0.75f) : new Color(0.18f, 0.12f, 0.1f);
+                GUI.DrawTexture(new Rect(c.x - size / 2, c.y - size / 2, size, size), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                bool name = s == _selectedSettlement || (s.Kind == SettlementKind.City && ppc >= 5f) || (s.Kind == SettlementKind.Town && ppc >= 9f) || ppc >= 14f;
+                if (name) GUI.Label(new Rect(c.x + size / 2 + 2, c.y - 10, 140, 20), s.Name, mine ? _playerCity : _city);
+            }
+            var home = p.PlayerHome;
+            Vector2 pp = origin + new Vector2((home.Cell.X + 0.5f) * ppc, (home.Cell.Y + 0.5f) * ppc);
+            float ps = Mathf.Clamp(ppc * 1.6f, 10f, 18f);
+            GUI.color = Color.black;
+            GUI.DrawTexture(new Rect(pp.x - ps / 2 - 2, pp.y - ps / 2 - 2, ps + 4, ps + 4), Texture2D.whiteTexture);
+            GUI.color = WorldMapPainter.PlayerColor;
+            GUI.DrawTexture(new Rect(pp.x - ps / 2, pp.y - ps / 2, ps, ps), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(pp.x + ps / 2 + 4, pp.y - 12, 220, 24), home.Name + " (you)", _playerCity);
+        }
+
+        private void DrawSettlementInfo(WorldMap map, WorldPolitics p)
+        {
+            var s = _selectedSettlement;
+            var realm = p.RealmOf(s);
+            bool mine = p.InPlayerRealm(s);
+            var box = new Rect(_mapArea.x + 8, _mapArea.yMax - 160, Mathf.Min(440f, _mapArea.width - 16), 152);
+            GUI.Box(box, GUIContent.none);
+            GUI.Box(box, GUIContent.none);
+            float x = box.x + 10, y = box.y + 6, iw = box.width - 20;
+            GUI.Label(new Rect(x, y, iw, 24), $"{s.Name}, {MapSettlement.KindName(s.Kind).ToLowerInvariant()} of {s.Size:N0}" + (s.IsPlayerHome ? " (your home)" : ""), _label); y += 24;
+            var region = map.RegionAt(s.Cell.X, s.Cell.Y);
+            GUI.Label(new Rect(x, y, iw, 20), (region != null ? region.Name + " · " : "") + WorldMap.TerrainName(map.Terrain(s.Cell.X, s.Cell.Y)), _small); y += 18;
+            string rule = s.IsIndependent
+                ? (realm == s && p.TributariesOf(s).Any() ? "Capital of " + p.RealmName(s) : "Free, pays tribute to no one")
+                : $"Pays {s.TributePaid:N0} grain a month to {p.Settlements[s.OverlordId].Name} · {p.RealmName(realm)}";
+            GUI.Label(new Rect(x, y, iw, 20), rule, _small); y += 18;
+            int tribs = p.TributariesOf(s).Count();
+            GUI.Label(new Rect(x, y, iw, 20), tribs == 0 ? "No tributaries" : $"{tribs} tributar{(tribs == 1 ? "y" : "ies")} paying {s.TributeReceived:N0} grain a month", _small); y += 22;
+            if (!mine)
+            {
+                var world = game.Simulation.World;
+                var check = p.CanConquer(world, s);
+                GUI.enabled = check.Accepted;
+                if (GUI.Button(new Rect(x, y, 150, 40), "Conquer", _button))
+                {
+                    var r = game.Simulation.Submit(new ConquerSettlementCommand(s.Id));
+                    _message = r.Accepted ? $"{s.Name} will pay you tribute from tomorrow." : r.Reason;
+                }
+                GUI.enabled = true;
+                GUI.Label(new Rect(x + 160, y, iw - 160, 40), check.Accepted
+                    ? $"Your levy {p.PlayerStrength(world)} against {p.DefenceOf(s)}. Costs {WorldPolitics.ConquerFood} grain."
+                    : check.Reason + ". (Armies will do this later.)", _small);
+            }
         }
 
         private void DrawInfo(WorldMap map)
@@ -290,17 +382,36 @@ namespace MarbleIron.Presentation
             else if (e.type == EventType.MouseUp && _pressed)
             {
                 _pressed = false;
-                if (!_dragging)
-                {
-                    Vector2 cell = (e.mousePosition - origin) / ppc;
-                    int cx = Mathf.FloorToInt(cell.x), cy = Mathf.FloorToInt(cell.y);
-                    var r = map.InBounds(cx, cy) ? map.RegionAt(cx, cy) : null;
-                    if (r != null) _selected = r;
-                }
+                if (!_dragging) Tap(map, (e.mousePosition - origin) / ppc, ppc);
                 e.Use();
             }
             // Clicks anywhere on the map panel stop here, so controls underneath don't react.
             else if ((e.type == EventType.MouseDown || e.type == EventType.MouseUp) && e.mousePosition.y > TopBar) e.Use();
+        }
+
+        /// <summary>A tap on the map: found a village there, or pick the settlement or region under the finger.</summary>
+        private void Tap(WorldMap map, Vector2 cell, float ppc)
+        {
+            int cx = Mathf.FloorToInt(cell.x), cy = Mathf.FloorToInt(cell.y);
+            if (!map.InBounds(cx, cy)) return;
+            var p = Politics;
+            if (_founding && p != null)
+            {
+                var r = game.Simulation.Submit(new FoundSettlementCommand(cx, cy));
+                _message = r.Accepted ? "Settlers are on their way. The new village will pay tribute to your home." : r.Reason;
+                if (r.Accepted) _founding = false;
+                return;
+            }
+            _message = null;
+            if (p != null)
+            {
+                int radius = Mathf.Max(1, Mathf.CeilToInt(12f / ppc));
+                var s = p.Nearest(cx, cy, radius);
+                _selectedSettlement = s;
+                if (s != null) return;
+            }
+            var region = map.RegionAt(cx, cy);
+            if (region != null) _selected = region;
         }
 
         private void ZoomAbout(Vector2 guiPoint, float factor)
@@ -341,6 +452,8 @@ namespace MarbleIron.Presentation
             _city.normal.textColor = new Color(0.1f, 0.07f, 0.05f);
             _playerCity = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold };
             _playerCity.normal.textColor = WorldMapPainter.PlayerColor;
+            _messageStyle = new GUIStyle(GUI.skin.box) { fontSize = 14, wordWrap = true, alignment = TextAnchor.MiddleLeft };
+            _messageStyle.normal.textColor = Color.white;
         }
     }
 }

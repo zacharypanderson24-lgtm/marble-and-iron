@@ -56,6 +56,9 @@ namespace MarbleIron.Sim
         /// <summary>The greater world map around the settlement (D32). Null only in bare test worlds.</summary>
         public Geography.WorldMap Map { get; }
 
+        /// <summary>Settlements and realms on the world map (D35). Null when there is no world map.</summary>
+        public Geography.WorldPolitics Politics { get; }
+
         /// <summary>The settlement's stores of every resource. Never null.</summary>
         public Stockpile Stockpile { get; } = new Stockpile();
 
@@ -65,6 +68,7 @@ namespace MarbleIron.Sim
             Date = GameDate.Start;
             Terrain = terrain;
             Map = map;
+            if (map != null) Politics = Geography.WorldPoliticsGenerator.Generate(seed, map);
             if (terrain != null)
             {
                 Roads = new RoadMap(terrain);
