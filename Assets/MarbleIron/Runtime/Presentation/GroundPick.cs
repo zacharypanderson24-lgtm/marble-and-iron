@@ -16,7 +16,7 @@ namespace MarbleIron.Presentation
             if (cam == null || map == null) return false;
             var ray = cam.ScreenPointToRay(screen);
             if (ray.direction.y > -0.01f) return false;
-            float top = TerrainMap.MaxHeight * TerrainMeshBuilder.LevelHeight;
+            float top = TerrainMap.MaxHeight * TerrainMeshBuilder.LevelHeight + TerrainRelief.MaxUplift;
             float bottom = TerrainMap.MinHeight * TerrainMeshBuilder.LevelHeight;
             // Start where the ray crosses the highest possible ground and step down it in small steps.
             float tStart = (top - ray.origin.y) / ray.direction.y, tEnd = (bottom - ray.origin.y) / ray.direction.y;
@@ -51,17 +51,7 @@ namespace MarbleIron.Presentation
             return map.InBounds(tile.X, tile.Y);
         }
 
-        /// <summary>Ground height in world units at (x, z), interpolated between the tile's corners.</summary>
-        public static float HeightAt(TerrainMap map, float x, float z)
-        {
-            x = Mathf.Clamp(x, 0f, map.Width - 0.0001f);
-            z = Mathf.Clamp(z, 0f, map.Height - 0.0001f);
-            int a = (int)x, b = (int)z;
-            float u = x - a, v = z - b;
-            float h00 = map.VertexHeight(a, b), h10 = map.VertexHeight(a + 1, b);
-            float h01 = map.VertexHeight(a, b + 1), h11 = map.VertexHeight(a + 1, b + 1);
-            float h = Mathf.Lerp(Mathf.Lerp(h00, h10, u), Mathf.Lerp(h01, h11, u), v);
-            return h * TerrainMeshBuilder.LevelHeight;
-        }
+        /// <summary>Ground height in world units at (x, z), on the drawn terrain triangles (mountain relief included).</summary>
+        public static float HeightAt(TerrainMap map, float x, float z) => TerrainRelief.Of(map).HeightAt(x, z);
     }
 }

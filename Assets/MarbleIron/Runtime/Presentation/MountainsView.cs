@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace MarbleIron.Presentation
 {
     /// <summary>
-    /// Craggy limestone outcrops on mountain tiles, so mountains read as mountains. The crags are a handful of
+    /// Craggy limestone outcrops on the upper slopes of mountain ranges, accents on the relief (D43). The crags are a handful of
     /// low-poly models made here in code (clusters of faceted rock shards) and drawn with the building material and
     /// atlas (D21), textured with the atlas's pale rough stone, so they match the building art. Placement, size and
     /// turn come from a stable hash of the tile, like the trees. GPU-instanced per 16×16 chunk, culled per chunk,
@@ -150,17 +150,16 @@ namespace MarbleIron.Presentation
 
         // ---- Placement ---------------------------------------------------------------------------------------
 
-        /// <summary>How many crags stand on tile (x, y): often one inside a mountain, now and then one on its edge.</summary>
+        /// <summary>
+        /// How many crags stand on tile (x, y): now and then one on the rocky upper slopes of a range. The relief
+        /// (D43) makes the mountains themselves, so the crags are only accents and stay off the green foothills.
+        /// </summary>
         public static int CragCount(TerrainMap map, int x, int y)
         {
-            if (!map.IsMountain(x, y)) return 0;
-            bool interior = Mountain(map, x - 1, y) && Mountain(map, x + 1, y) && Mountain(map, x, y - 1) && Mountain(map, x, y + 1);
+            if (!map.IsMountain(x, y) || TerrainRelief.Of(map).TileUplift(x, y) < 6f) return 0;
             ulong h = StableHash.Combine(StableHash.Combine((ulong)x, (ulong)y), 0xC4A6UL);
-            if (interior) return (h >> 1) % 5 < 2 ? 1 : 0;
-            return (h >> 1) % 6 == 0 ? 1 : 0;
+            return (h >> 1) % 30 == 0 ? 1 : 0;
         }
-
-        private static bool Mountain(TerrainMap map, int x, int y) => map.InBounds(x, y) && map.IsMountain(x, y);
 
         /// <summary>Where crag <paramref name="k"/> of tile (x, y) stands, and which model it uses. Higher ground gets bigger crags.</summary>
         public static Matrix4x4 CragMatrix(TerrainMap map, int x, int y, int k, out int variant)
@@ -172,7 +171,7 @@ namespace MarbleIron.Presentation
             float pz = y + 0.5f + (k == 0 ? 0.3f * jz : 0.5f * Mathf.Sign(jz) * 0.6f);
             float py = GroundPick.HeightAt(map, px, pz);
             float yaw = ((h >> 28) & 0x3FF) / 1023f * 360f;
-            float high = Mathf.Clamp01((map.Level4(x, y) - TerrainMap.MountainLevel * 4) / 12f);
+            float high = Mathf.Clamp01(TerrainRelief.Of(map).TileUplift(x, y) / 20f);
             float scale = 0.9f + 0.5f * high + ((h >> 40) & 0xFF) / 255f * 0.3f;
             return Matrix4x4.TRS(new Vector3(px, py, pz), Quaternion.Euler(0f, yaw, 0f), Vector3.one * scale);
         }
