@@ -168,15 +168,14 @@ namespace MarbleIron.Sim.Buildings
         private void Grow(ZoneKind zone, int perDay)
         {
             var zones = _world.Zones;
-            var map = _world.Terrain;
             bool fields = zone == ZoneKind.Farmland;
             for (int n = 0; n < perDay; n++)
             {
                 _candidates.Clear();
-                for (int y = 0; y < map.Height; y++)
-                    for (int x = 0; x < map.Width; x++)
-                        if (zones.At(x, y) == zone && _world.Buildings.At(x, y) == null && !_world.Roads.Has(x, y))
-                            _candidates.Add(new TileCoord(x, y));
+                zones.ForEachZoned(zone, (x, y) =>
+                {
+                    if (_world.Buildings.At(x, y) == null && !_world.Roads.Has(x, y)) _candidates.Add(new TileCoord(x, y));
+                });
                 if (_candidates.Count == 0) return;
                 // Prefer tiles beside existing pieces, so fields and pasture spread out from the farm in one piece.
                 TileCoord best = default;

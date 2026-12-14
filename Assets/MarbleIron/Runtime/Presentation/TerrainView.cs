@@ -8,6 +8,10 @@ namespace MarbleIron.Presentation
     /// Draws the world's terrain as one mesh per 16×16 chunk, and rebuilds only the chunks whose change
     /// stamp moved (levelling, felling and quarrying arrive with later work packages). Read-only: it
     /// never changes the simulation.
+    /// <para>D29: a 512×512 map has 1,024 chunks, so loading builds only the chunks in view (in the first
+    /// frame); after that, chunks coming into view are built first (up to <see cref="BuildsPerFrame"/> a frame)
+    /// and the rest a few a frame in the background, so a phone never builds the whole map in one go.
+    /// Outside play mode or without a camera (editor previews, tests) every chunk is built at once.</para>
     /// </summary>
     public sealed class TerrainView : MonoBehaviour
     {
@@ -18,11 +22,21 @@ namespace MarbleIron.Presentation
         private TerrainMap _map;
         private MeshFilter[] _chunks;
         private int[] _stamps;
+        private bool[] _built;
+        private readonly Plane[] _planes = new Plane[6];
+
+        /// <summary>Chunks coming into view built per frame after the first (the rest wait a frame).</summary>
+        public const int BuildsPerFrame = 24;
+        /// <summary>Chunks out of view built per frame while nothing in view is waiting.</summary>
+        public const int BackgroundBuildsPerFrame = 4;
+        private bool _firstFrame;
 
         public TerrainMap Map => _map;
         /// <summary>The vertex-colour terrain material (also used for overlays such as footprint outlines).</summary>
         public Material Material => material;
         public int ChunkCount => _chunks?.Length ?? 0;
+        /// <summary>How many chunk meshes have been built so far.</summary>
+        public int BuiltCount { get; private set; }
 
         private void Start()
         {
@@ -44,6 +58,9 @@ namespace MarbleIron.Presentation
             if (map == null) return;
             _chunks = new MeshFilter[map.ChunksX * map.ChunksY];
             _stamps = new int[_chunks.Length];
+            _built = new bool[_chunks.Length];
+            BuiltCount = 0;
+            bool eager = viewCamera == null || !Application.isPlaying;   // editor previews and tests get every chunk at once
             for (int cy = 0; cy < map.ChunksY; cy++)
                 for (int cx = 0; cx < map.ChunksX; cx++)
                 {
@@ -55,12 +72,49 @@ namespace MarbleIron.Presentation
                     mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;   // hills shade the ground
                     mr.receiveShadows = true;                                            // buildings shade it too
                     int i = cy * map.ChunksX + cx;
-                    mf.sharedMesh = TerrainMeshBuilder.BuildChunk(map, cx, cy);
+                    mf.sharedMesh = new Mesh { name = $"Terrain {cx},{cy}" };
                     _chunks[i] = mf;
-                    _stamps[i] = map.ChunkStamp(cx, cy);
+                    if (eager) Build(cx, cy);
                 }
             var controller = Controller;
             if (controller != null) controller.SetMap(map);
+            _firstFrame = !eager;
+        }
+
+        private void Build(int cx, int cy)
+        {
+            int i = cy * _map.ChunksX + cx;
+            TerrainMeshBuilder.BuildChunk(_map, cx, cy, _chunks[i].sharedMesh);
+            _stamps[i] = _map.ChunkStamp(cx, cy);
+            if (!_built[i]) { _built[i] = true; BuiltCount++; }
+        }
+
+        /// <summary>The space a chunk can occupy, built or not: its tiles, from the lowest to the highest ground.</summary>
+        public static Bounds ChunkBounds(int cx, int cy)
+        {
+            float n = TerrainMap.ChunkSize;
+            float lo = TerrainMap.MinHeight * TerrainMeshBuilder.LevelHeight, hi = TerrainMap.MaxHeight * TerrainMeshBuilder.LevelHeight;
+            return new Bounds(new Vector3(cx * n + n * 0.5f, (lo + hi) * 0.5f, cy * n + n * 0.5f), new Vector3(n, hi - lo, n));
+        }
+
+        /// <summary>
+        /// Builds up to <paramref name="budget"/> unbuilt chunks that are in view (or, with <paramref name="inView"/>
+        /// false, any unbuilt chunks), and returns how many it built.
+        /// </summary>
+        private int BuildWaiting(int budget, bool inView)
+        {
+            if (BuiltCount == _chunks.Length || budget <= 0) return 0;
+            if (inView) GeometryUtility.CalculateFrustumPlanes(viewCamera, _planes);
+            int done = 0;
+            for (int cy = 0; cy < _map.ChunksY && done < budget; cy++)
+                for (int cx = 0; cx < _map.ChunksX && done < budget; cx++)
+                {
+                    if (_built[cy * _map.ChunksX + cx]) continue;
+                    if (inView && !GeometryUtility.TestPlanesAABB(_planes, ChunkBounds(cx, cy))) continue;
+                    Build(cx, cy);
+                    done++;
+                }
+            return done;
         }
 
         private CameraController Controller => viewCamera != null ? viewCamera.GetComponent<CameraController>() : null;
@@ -71,11 +125,14 @@ namespace MarbleIron.Presentation
             for (int cy = 0; cy < _map.ChunksY; cy++)
                 for (int cx = 0; cx < _map.ChunksX; cx++)
                 {
-                    int i = cy * _map.ChunksX + cx, stamp = _map.ChunkStamp(cx, cy);
-                    if (stamp == _stamps[i]) continue;
-                    TerrainMeshBuilder.BuildChunk(_map, cx, cy, _chunks[i].sharedMesh);
-                    _stamps[i] = stamp;
+                    int i = cy * _map.ChunksX + cx;
+                    if (!_built[i] || _map.ChunkStamp(cx, cy) == _stamps[i]) continue;
+                    Build(cx, cy);
                 }
+            if (viewCamera == null || BuiltCount == _chunks.Length) return;
+            int built = BuildWaiting(_firstFrame ? int.MaxValue : BuildsPerFrame, inView: true);
+            _firstFrame = false;
+            if (built == 0) BuildWaiting(BackgroundBuildsPerFrame, inView: false);
         }
 
         public void FrameStartSite()
@@ -108,7 +165,7 @@ namespace MarbleIron.Presentation
                         if (Application.isPlaying) { Destroy(mf.sharedMesh); Destroy(mf.gameObject); }
                         else { DestroyImmediate(mf.sharedMesh); DestroyImmediate(mf.gameObject); }
                     }
-            _chunks = null; _stamps = null; _map = null;
+            _chunks = null; _stamps = null; _built = null; _map = null; BuiltCount = 0;
         }
 
         private void OnDestroy() => Clear();

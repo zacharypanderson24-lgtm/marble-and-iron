@@ -90,7 +90,8 @@ namespace MarbleIron.Sim.Economy
     /// </summary>
     public static class DepositGenerator
     {
-        public const int Version = 1;
+        /// <summary>Version 2 (D29): marble, clay and salt vein counts scale with map area; a 128-tile map is unchanged.</summary>
+        public const int Version = 2;
 
         private sealed class Kind
         {
@@ -105,6 +106,8 @@ namespace MarbleIron.Sim.Economy
             var d = new DepositMap(map.Width, map.Height);
             var rng = new Pcg32(seed, RandomStreams.Deposits);
             int w = map.Width, h = map.Height;
+            // Vein counts below are per 128×128 tiles of map, so larger maps keep the same density (D29).
+            int area = Math.Max(1, w * h / (TerrainSettings.Scale * TerrainSettings.Scale));
 
             // 1. Stone: the terrain's own stone layer, off the mountains (mountain tiles are ore country and
             //    can't be zoned). Guess: 10 units per point of stone, so a rich tile holds 1,000.
@@ -152,13 +155,13 @@ namespace MarbleIron.Sim.Economy
             };
             foreach (var kind in ores) Veins(d, map, rng, oreGround, kind, overwrite: true, mountainOnly: inMountains);
 
-            // 3. Quarried kinds. Marble: uncommon, 2 veins in stony or high ground. Clay: 4 veins on river
-            //    banks (the sea shore if there is no river). Salt: 3 salt pans on the shore, or one inland salt
-            //    spring if there is no sea. All guesses.
-            Veins(d, map, rng, hillGround, new Kind(ResourceKind.Marble, 2, 2, 500), overwrite: true);
-            Veins(d, map, rng, bankGround.Count > 0 ? bankGround : shoreGround, new Kind(ResourceKind.Clay, 4, 2, 800), overwrite: false);
-            if (shoreGround.Count > 0) Veins(d, map, rng, shoreGround, new Kind(ResourceKind.Salt, 3, 2, 500), overwrite: false);
-            else Veins(d, map, rng, lowGround, new Kind(ResourceKind.Salt, 1, 1, 500), overwrite: false);
+            // 3. Quarried kinds, per 128×128 tiles. Marble: uncommon, 2 veins in stony or high ground. Clay: 4 veins
+            //    on river banks (the sea shore if there is no river). Salt: 3 salt pans on the shore, or one inland
+            //    salt spring if there is no sea. All guesses. Gold stays one roll per map: rare (D27, approved).
+            Veins(d, map, rng, hillGround, new Kind(ResourceKind.Marble, 2 * area, 2, 500), overwrite: true);
+            Veins(d, map, rng, bankGround.Count > 0 ? bankGround : shoreGround, new Kind(ResourceKind.Clay, 4 * area, 2, 800), overwrite: false);
+            if (shoreGround.Count > 0) Veins(d, map, rng, shoreGround, new Kind(ResourceKind.Salt, 3 * area, 2, 500), overwrite: false);
+            else Veins(d, map, rng, lowGround, new Kind(ResourceKind.Salt, area, 1, 500), overwrite: false);
             return d;
         }
 

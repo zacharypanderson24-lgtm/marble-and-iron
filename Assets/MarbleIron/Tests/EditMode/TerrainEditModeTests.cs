@@ -17,7 +17,7 @@ namespace MarbleIron.Tests
         public void UnityGeneratesTheSameMapAsDotnet()
         {
             // Same pinned hash as tests/dotnet TerrainTests.GeneratorOutputIsPinned: Unity's compiler and runtime agree.
-            Assert.AreEqual(2685327915197490945UL, TerrainGenerator.Generate(42).ComputeHash());
+            Assert.AreEqual(3320027087343193709UL, TerrainGenerator.Generate(42).ComputeHash());
         }
 
         [Test]

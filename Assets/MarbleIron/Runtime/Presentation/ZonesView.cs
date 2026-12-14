@@ -67,26 +67,32 @@ namespace MarbleIron.Presentation
         {
             bool roadsHere(int x, int y) => roads.Has(x, y);
             _v.Clear(); _c.Clear(); _t.Clear();
-            for (int y = 0; y < map.Height; y++)
-                for (int x = 0; x < map.Width; x++)
+            int n = TerrainMap.ChunkSize;
+            for (int cy = 0; cy < map.ChunksY; cy++)
+                for (int cx = 0; cx < map.ChunksX; cx++)
                 {
-                    var zone = zones.At(x, y);
-                    if (zone == ZoneKind.None || buildings.At(x, y) != null || roadsHere(x, y)) continue;
-                    var color = zone == ZoneKind.Farmland || zone == ZoneKind.Pasture
-                        ? FarmZonePicker.ColorFor(zone, zones.ChoiceAt(x, y))   // D28: crop colours, pasture
-                        : ZoneTool.ColorFor(zone, zones.LevelAt(x, y));
-                    bool working = zone == ZoneKind.Farmland || zone == ZoneKind.QuarryArea || zone == ZoneKind.Pasture
-                        ? farmland != null && farmland.Served(zone, x, y)
-                        : housing != null && housing.NearRoad(x, y);
-                    float inset = working ? Inset : 0.34f;
-                    int i = _v.Count;
-                    _v.Add(P(map, x + inset, y + inset));
-                    _v.Add(P(map, x + 1 - inset, y + inset));
-                    _v.Add(P(map, x + inset, y + 1 - inset));
-                    _v.Add(P(map, x + 1 - inset, y + 1 - inset));
-                    _c.Add(color); _c.Add(color); _c.Add(color); _c.Add(color);
-                    _t.Add(i); _t.Add(i + 2); _t.Add(i + 1);
-                    _t.Add(i + 1); _t.Add(i + 2); _t.Add(i + 3);
+                    if (zones.ZonedInChunk(cx, cy) == 0) continue;   // D29: skip the unzoned bulk of a 512×512 map
+                    for (int y = cy * n; y < (cy + 1) * n; y++)
+                        for (int x = cx * n; x < (cx + 1) * n; x++)
+                        {
+                            var zone = zones.At(x, y);
+                            if (zone == ZoneKind.None || buildings.At(x, y) != null || roadsHere(x, y)) continue;
+                            var color = zone == ZoneKind.Farmland || zone == ZoneKind.Pasture
+                                ? FarmZonePicker.ColorFor(zone, zones.ChoiceAt(x, y))   // D28: crop colours, pasture
+                                : ZoneTool.ColorFor(zone, zones.LevelAt(x, y));
+                            bool working = zone == ZoneKind.Farmland || zone == ZoneKind.QuarryArea || zone == ZoneKind.Pasture
+                                ? farmland != null && farmland.Served(zone, x, y)
+                                : housing != null && housing.NearRoad(x, y);
+                            float inset = working ? Inset : 0.34f;
+                            int i = _v.Count;
+                            _v.Add(P(map, x + inset, y + inset));
+                            _v.Add(P(map, x + 1 - inset, y + inset));
+                            _v.Add(P(map, x + inset, y + 1 - inset));
+                            _v.Add(P(map, x + 1 - inset, y + 1 - inset));
+                            _c.Add(color); _c.Add(color); _c.Add(color); _c.Add(color);
+                            _t.Add(i); _t.Add(i + 2); _t.Add(i + 1);
+                            _t.Add(i + 1); _t.Add(i + 2); _t.Add(i + 3);
+                        }
                 }
             MarkedTiles = _v.Count / 4;
             _mesh.Clear();

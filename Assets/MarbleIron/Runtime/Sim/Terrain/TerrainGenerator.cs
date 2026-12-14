@@ -6,8 +6,14 @@ namespace MarbleIron.Sim.Terrain
 {
     public sealed class TerrainSettings
     {
-        /// <summary>PROVISIONAL (D17): 128×128 tiles (8×8 chunks), enough room for a town of 400–800 and its fields.</summary>
-        public int Size = 128;
+        /// <summary>
+        /// PROVISIONAL (D17, D29): 512×512 tiles of 8 m (4.1 km a side, 32×32 chunks). Any positive multiple of
+        /// <see cref="Scale"/> tiles works; water features grow with the map (see <see cref="TerrainGenerator"/>).
+        /// </summary>
+        public int Size = 512;
+
+        /// <summary>The map size the generator was first tuned at. A map of this size is generated exactly as version 1 did.</summary>
+        public const int Scale = 128;
     }
 
     /// <summary>
@@ -19,8 +25,10 @@ namespace MarbleIron.Sim.Terrain
     /// </summary>
     public static class TerrainGenerator
     {
-        /// <summary>Bump whenever generated maps change. Saves will store it next to the seed (work package 1.9).</summary>
-        public const int Version = 1;
+        /// <summary>Bump whenever generated maps change. Saves will store it next to the seed (work package 1.9).
+        /// Version 2 (D29): settlement maps are 512 tiles a side and the sea, the river's meanders and width and the
+        /// number of fords grow with the map; a 128-tile map is still identical to version 1.</summary>
+        public const int Version = 2;
 
         private const int SeaFloor = -2, RiverBed = -1;
 
@@ -28,6 +36,9 @@ namespace MarbleIron.Sim.Terrain
         {
             settings ??= new TerrainSettings();
             int s = settings.Size;
+            if (s < TerrainSettings.Scale || s % TerrainSettings.Scale != 0)
+                throw new ArgumentException($"Map size must be a positive multiple of {TerrainSettings.Scale}", nameof(settings));
+            int scale = s / TerrainSettings.Scale;           // 1 at 128 tiles, 4 at 512
             var map = new TerrainMap(s, s);
             ulong gen = StableHash.Combine(seed, RandomStreams.WorldGen);
             var rng = new Pcg32(seed, RandomStreams.WorldGen);
@@ -36,19 +47,19 @@ namespace MarbleIron.Sim.Terrain
             int roll = rng.NextInt(100);
             map.Layout = roll < 35 ? TerrainLayout.River : roll < 75 ? TerrainLayout.River | TerrainLayout.Coast : TerrainLayout.Coast;
             int rotation = rng.NextInt(4);
-            int coastBase = 12 + rng.NextInt(9);           // 12–20 tiles of sea at the coast
+            int coastBase = (12 + rng.NextInt(9)) * scale; // 12–20 tiles of sea per 128 tiles of map (100–160 m at 128)
             int riverBaseV = s * 3 / 10 + rng.NextInt(s * 4 / 10);
-            int meanderAmp = 8 + rng.NextInt(9);           // 8–16 tiles either side
+            int meanderAmp = (8 + rng.NextInt(9)) * scale; // 8–16 tiles either side per 128 tiles of map
 
             // 2. Water masks, laid out in canonical (u, v) space: sea at high u, river flowing towards +u.
             if ((map.Layout & TerrainLayout.Coast) != 0)
                 for (int v = 0; v < s; v++)
                 {
-                    int width = coastBase + Signed(Noise1(Sub(gen, 1), v, 20), 5) + Signed(Noise1(Sub(gen, 2), v, 6), 2);
+                    int width = coastBase + Signed(Noise1(Sub(gen, 1), v, 20 * scale), 5 * scale) + Signed(Noise1(Sub(gen, 2), v, 6), 2);
                     for (int u = s - width; u < s; u++) SetWater(map, rotation, u, v, WaterKind.Sea);
                 }
             if ((map.Layout & TerrainLayout.River) != 0)
-                CarveRiver(map, gen, rotation, riverBaseV, meanderAmp);
+                CarveRiver(map, gen, rotation, riverBaseV, meanderAmp, scale);
 
             // 3. Heights: rolling lowland noise plus mountain massifs, then water carved in, then slopes limited.
             for (int b = 0; b <= s; b++)
@@ -100,27 +111,40 @@ namespace MarbleIron.Sim.Terrain
 
         // ---- Water --------------------------------------------------------------------------
 
-        private static void CarveRiver(TerrainMap map, ulong gen, int rotation, int baseV, int amp)
+        /// <summary>
+        /// The river: <c>2 + k/4</c> tiles wide (2 at 128 tiles, 3 at 512) with long meanders that scale with the map,
+        /// and <c>2k</c> fords spread along its course.
+        /// </summary>
+        private static void CarveRiver(TerrainMap map, ulong gen, int rotation, int baseV, int amp, int k)
         {
+            int extra = k / 4;                                  // tiles of width beyond 2
             int s = map.Width;
             var spanMin = new int[s];
             var spanMax = new int[s];
             int prev = -1;
             for (int u = 0; u < s; u++)
             {
-                int c = baseV + Signed(Noise1(Sub(gen, 3), u, 28), amp) + Signed(Noise1(Sub(gen, 4), u, 9), 3);
-                c = TerrainMap.Clamp(c, 3, s - 5);
-                int lo = prev < 0 ? c : Math.Min(prev, c), hi = (prev < 0 ? c : Math.Max(prev, c)) + 1; // 2 wide, 4-connected
+                int c = baseV + Signed(Noise1(Sub(gen, 3), u, 28 * k), amp) + Signed(Noise1(Sub(gen, 4), u, 9), 3);
+                c = TerrainMap.Clamp(c, 3, s - 5 - extra);
+                int lo = prev < 0 ? c : Math.Min(prev, c), hi = (prev < 0 ? c : Math.Max(prev, c)) + 1 + extra; // 4-connected
                 spanMin[u] = lo; spanMax[u] = hi;
                 for (int v = lo; v <= hi; v++)
                     if (GetWater(map, rotation, u, v) == WaterKind.None) SetWater(map, rotation, u, v, WaterKind.River);
                 prev = c;
             }
-            // Two fords, each where the river is narrowest within its third of the course (before the sea).
+            // 2k fords, each where the river is narrowest within its stretch of the course (before the sea):
+            // 15–45% and 55–85% of the course on a 128-tile map; equal stretches less 10% at each end on larger ones.
             int last = s - 1;
             while (last > 0 && GetWater(map, rotation, last, spanMin[last]) == WaterKind.Sea) last--;
-            PlaceFord(map, rotation, spanMin, spanMax, last * 15 / 100, last * 45 / 100, gen);
-            PlaceFord(map, rotation, spanMin, spanMax, last * 55 / 100, last * 85 / 100, gen);
+            int fords = 2 * k;
+            if (fords == 2)
+            {
+                PlaceFord(map, rotation, spanMin, spanMax, last * 15 / 100, last * 45 / 100, gen);
+                PlaceFord(map, rotation, spanMin, spanMax, last * 55 / 100, last * 85 / 100, gen);
+            }
+            else
+                for (int f = 0; f < fords; f++)
+                    PlaceFord(map, rotation, spanMin, spanMax, last * (10 * f + 1) / (10 * fords), last * (10 * f + 9) / (10 * fords), gen);
         }
 
         private static void PlaceFord(TerrainMap map, int rotation, int[] lo, int[] hi, int from, int to, ulong gen)

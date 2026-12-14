@@ -20,18 +20,31 @@ namespace MarbleIron.Tests
         }
 
         /// <summary>
-        /// Pins the output of generator version 1. If this fails after an intentional change, bump
+        /// Pins the output of generator version 2 (512×512, D29). If this fails after an intentional change, bump
         /// TerrainGenerator.Version and update the hash; if the change was not intentional, find it.
         /// Integer-only maths means this hash must also hold on device builds.
         /// </summary>
         [Test]
         public static void GeneratorOutputIsPinned()
         {
-            Assert.Equal(1, TerrainGenerator.Version, "generator version");
+            Assert.Equal(2, TerrainGenerator.Version, "generator version");
+            Assert.Equal(512, new TerrainSettings().Size, "settlement map size (D29)");
             Assert.Equal(PinnedHashSeed42, TerrainGenerator.Generate(42).ComputeHash(), "seed 42 map hash");
         }
 
-        internal const ulong PinnedHashSeed42 = 2685327915197490945UL; // generator version 1
+        /// <summary>The features that grow with the map reduce to version 1 at 128 tiles: the old maps are unchanged.</summary>
+        [Test]
+        public static void SmallMapsMatchVersionOne()
+        {
+            Assert.Equal(PinnedHashSeed42Size128, TerrainGenerator.Generate(42, new TerrainSettings { Size = 128 }).ComputeHash(), "seed 42, 128 tiles");
+            bool threw = false;
+            try { TerrainGenerator.Generate(1, new TerrainSettings { Size = 200 }); }
+            catch (System.ArgumentException) { threw = true; }
+            Assert.That(threw, "size not a multiple of 128 is refused");
+        }
+
+        internal const ulong PinnedHashSeed42 = 3320027087343193709UL;        // generator version 2, 512 tiles
+        internal const ulong PinnedHashSeed42Size128 = 2685327915197490945UL; // generator version 1 (and 2 at 128 tiles)
 
         /// <summary>Work package 1.1 "done when": mountains block movement.</summary>
         [Test]
