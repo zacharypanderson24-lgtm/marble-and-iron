@@ -36,6 +36,8 @@ namespace MarbleIron.Sim
             Economy.Extraction.Register(this);
             Economy.Forestry.Register(this);
             Economy.Workshops.Register(this);   // after the lumberyards, so today's lumber can be sawn today
+            Tech.Research.Register(this);
+            Military.Army.Register(this);       // after food, so pay day sees last month's hunger
         }
 
         /// <summary>

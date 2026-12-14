@@ -23,6 +23,7 @@ namespace MarbleIron.Tests
             var sim = NewGame();
             var w = sim.World;
             WoodTests.Place(sim, Bloomery);
+            int warChest = w.Stockpile.Amount(ResourceKind.GoldMetal);   // the army's starting gold (D33)
             w.Stockpile.Add(ResourceKind.Iron, 20);
             w.Stockpile.Add(ResourceKind.Copper, 3);
             w.Stockpile.Add(ResourceKind.Gold, 5);
@@ -32,7 +33,7 @@ namespace MarbleIron.Tests
             Assert.Equal(1, w.Stockpile.Amount(ResourceKind.Copper), "one whole batch of copper ore, 1 left over");
             Assert.Equal(1, w.Stockpile.Amount(ResourceKind.CopperMetal), "1 copper");
             Assert.Equal(3, w.Stockpile.Amount(ResourceKind.Gold), "gold: 1 batch a day");
-            Assert.Equal(1, w.Stockpile.Amount(ResourceKind.GoldMetal), "1 gold");
+            Assert.Equal(warChest + 1, w.Stockpile.Amount(ResourceKind.GoldMetal), "1 gold");
             Assert.Equal(1, w.Workshops.LastDayOutput(ResourceKind.GoldMetal), "output reported");
             Assert.Equal(4, w.Workshops.LastDayInput(ResourceKind.Iron), "input reported");
             sim.RunDays(20);

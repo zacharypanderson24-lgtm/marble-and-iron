@@ -85,6 +85,7 @@ namespace MarbleIron.Sim.Economy
             foreach (var site in _world.Buildings.All)
             {
                 if (!IsWorking(site)) continue;
+                if (_world.Army != null && !_world.Army.Works(site.Id, _world.Date.Day)) continue;   // men away under arms (D33)
                 Array.Clear(taken, 0, taken.Length);
                 ForEachReachable(site, (kind, x, y) =>
                 {

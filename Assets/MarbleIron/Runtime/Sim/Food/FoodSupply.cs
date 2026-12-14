@@ -226,7 +226,7 @@ namespace MarbleIron.Sim.Food
                 if (units > 0) { _world.Stockpile.Add(kind, units); produced[(int)kind] += units; }
             }
 
-            Eat(Population);
+            Eat(Population + (_world.Army != null ? _world.Army.ExtraRations : 0));   // soldiers eat a ration and a half (D33)
             Revision++;
         }
 

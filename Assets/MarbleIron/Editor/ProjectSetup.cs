@@ -144,6 +144,9 @@ namespace MarbleIron.Editor
             // 1.5: the population window (graph, classes, housing demand).
             var population = gameGo.AddComponent<PopulationWindow>();
             SetRef(population, "game", game);
+            // D33/D34: the army window (formations, tech tree, siege train).
+            var army = gameGo.AddComponent<ArmyWindow>();
+            SetRef(army, "game", game);
             if (catalog != null) SetRef(tool, "catalog", catalog);
 
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(MainScene));

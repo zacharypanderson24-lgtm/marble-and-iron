@@ -80,6 +80,7 @@ namespace MarbleIron.Presentation
             if (FindAnyObjectByType<BuildTool>() == null) gameObject.AddComponent<BuildTool>();
             if (FindAnyObjectByType<MainMenu>() == null) gameObject.AddComponent<MainMenu>();
             if (FindAnyObjectByType<PopulationWindow>() == null) gameObject.AddComponent<PopulationWindow>();
+            if (FindAnyObjectByType<ArmyWindow>() == null) gameObject.AddComponent<ArmyWindow>();   // D33/D34
             if (FindAnyObjectByType<DepositsView>() == null) new GameObject("Deposits").AddComponent<DepositsView>();
             if (FindAnyObjectByType<ResourceBar>() == null) gameObject.AddComponent<ResourceBar>();
             if (FindAnyObjectByType<HerdsView>() == null) new GameObject("Herds").AddComponent<HerdsView>();   // D28 food

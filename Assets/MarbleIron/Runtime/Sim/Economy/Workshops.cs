@@ -92,6 +92,7 @@ namespace MarbleIron.Sim.Economy
             foreach (var b in _world.Buildings.All)
             {
                 if (!IsWorking(b)) continue;
+                if (_world.Army != null && !_world.Army.Works(b.Id, _world.Date.Day)) continue;   // men away under arms (D33)
                 foreach (var recipe in Recipes)
                 {
                     if (!recipe.Fits(b.Type)) continue;
