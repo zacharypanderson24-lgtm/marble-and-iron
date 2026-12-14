@@ -8,7 +8,7 @@ Full rationale: the [Milestone Zero doc](https://claude.ai/artifact/3txVvUca3ggS
 |---|---|---|---|
 | `MI.Core` | — | PCG32 random streams, stable hashing, `GameDate`; later IDs, event log | started |
 | `MI.Data` | Core | Content definitions (buildings, resources, recipes, units) + validator | Milestone 1 |
-| `MI.Sim` | Core (Data later) | `World`, `Simulation` tick loop, `Scheduler`, commands, `SimClock`, `Terrain/` (map, generator, movement), `Geography/` (the greater world map, D32); later settlements, economy, population, characters, military, siege. **No UnityEngine.** | started (1.0) |
+| `MI.Sim` | Core, Portraits.Core (Data later) | `World`, `Simulation` tick loop, `Scheduler`, commands, `SimClock`, `Terrain/` (map, generator, movement), `Geography/` (the greater world map, D32); `People/` (characters, council, governors, generals: D42); later settlements, economy, population, military, siege. **No UnityEngine.** | started (1.0) |
 | `MI.Portraits.Core` | Core | V63 composer, rules, generator. **No UnityEngine.** | done |
 | `MI.Persistence` | Sim | Versioned saves, migrations, atomic writes, autosave | Milestone 1 |
 | `MI.Portraits.Unity` | Portraits.Core | Sprite loading, portrait texture cache, `PortraitImage` | done |

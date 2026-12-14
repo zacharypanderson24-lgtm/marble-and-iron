@@ -55,7 +55,25 @@ namespace MarbleIron.Sim.Tech
         }
 
         /// <summary>Days left on the current research at today's rate (0 when idle).</summary>
-        public int DaysLeft => Current == TechId.None ? 0 : (TechTree.Get(Current).Points - Progress + PointsPerDay - 1) / PointsPerDay;
+        /// <summary>Extra % points a day from the High Priest (D42).</summary>
+        public int BonusPercent => _world.Court?.ResearchBonusPercent ?? 0;
+
+        public int DaysLeft
+        {
+            get
+            {
+                if (Current == TechId.None) return 0;
+                long perDay100 = (long)PointsPerDay * (100 + BonusPercent), left100 = (long)(TechTree.Get(Current).Points - Progress) * 100;
+                return (int)((left100 + perDay100 - 1) / perDay100);
+            }
+        }
+
+        /// <summary>Gold to start researching it: the tech's fee less the Treasurer's saving (D42).</summary>
+        public int Fee(TechId id)
+        {
+            int gold = TechTree.Get(id).Gold, saving = _world.Court?.GoldSavingPercent ?? 0;
+            return gold - gold * saving / 100;
+        }
 
         internal CommandResult CheckStart(TechId id)
         {
@@ -66,13 +84,13 @@ namespace MarbleIron.Sim.Tech
             if (Current != TechId.None) return CommandResult.Reject("Already researching " + TechTree.Get(Current).Name);
             foreach (var r in t.Requires)
                 if (!Knows(r)) return CommandResult.Reject("Needs " + TechTree.Get(r).Name + " first");
-            if (_world.Stockpile.Amount(ResourceKind.GoldMetal) < t.Gold) return CommandResult.Reject($"Needs {t.Gold} gold");
+            if (_world.Stockpile.Amount(ResourceKind.GoldMetal) < Fee(id)) return CommandResult.Reject($"Needs {Fee(id)} gold");
             return CommandResult.Ok;
         }
 
         internal void Start(TechId id)
         {
-            _world.Stockpile.TryTake(ResourceKind.GoldMetal, TechTree.Get(id).Gold);
+            _world.Stockpile.TryTake(ResourceKind.GoldMetal, Fee(id));
             Current = id;
             Progress = 0;
             Revision++;
@@ -98,7 +116,9 @@ namespace MarbleIron.Sim.Tech
         public void Daily()
         {
             if (Current == TechId.None) return;
-            Progress += PointsPerDay;
+            Progress += _world.Court != null
+                ? People.Court.Scale(PointsPerDay, _world.Court.ResearchBonusPercent, _world.Date.Day)   // High Priest (D42)
+                : PointsPerDay;
             if (Progress < TechTree.Get(Current).Points) return;
             _known.Add(Current);
             Current = TechId.None;

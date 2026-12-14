@@ -204,7 +204,7 @@ namespace MarbleIron.Sim.Geography
             var home = RealmOf(PlayerHome);
             int s = 0;
             foreach (var m in MembersOf(home)) s += m.IsPlayerHome ? (world.Population != null ? world.Population.Total : m.Size) / 5 : m.Size / 20;
-            return s;
+            return s + s * (world.Court?.LevyBonusPercent ?? 0) / 100;   // Marshal (D42)
         }
 
         /// <summary>What it takes to subjugate <paramref name="target"/>: its own defence plus a share of its realm's people.</summary>
@@ -234,21 +234,31 @@ namespace MarbleIron.Sim.Geography
             return AddSettlement(x, y, SettlementKind.Village, NewVillageSize, overlordId, world.Date.Day);
         }
 
+        /// <summary>The defence you must beat to take <paramref name="target"/>: less with a good Envoy (D42), as some submit without a fight.</summary>
+        public int DefenceAgainstPlayer(World world, MapSettlement target)
+        {
+            int d = DefenceOf(target);
+            return d - d * (world.Court?.ConquestDiscountPercent ?? 0) / 100;
+        }
+
+        /// <summary>Grain the march needs, less with a good Envoy (D42).</summary>
+        public int ConquerGrain(World world) => ConquerFood - ConquerFood * (world.Court?.ConquestDiscountPercent ?? 0) / 100;
+
         public CommandResult CanConquer(World world, MapSettlement target)
         {
             if (target == null) return CommandResult.Reject("No settlement there");
             if (InPlayerRealm(target)) return CommandResult.Reject("Already yours");
             if (RealmDistance2(RealmOf(PlayerHome), target.Cell.X, target.Cell.Y) > ConquerRange * ConquerRange)
                 return CommandResult.Reject($"Too far: within {ConquerRange * WorldMap.CellKm} km of your settlements");
-            int strength = PlayerStrength(world), defence = DefenceOf(target);
+            int strength = PlayerStrength(world), defence = DefenceAgainstPlayer(world, target);
             if (strength <= defence) return CommandResult.Reject($"Too strong: your levy {strength} against their {defence}");
-            if (Grain(world.Stockpile) < ConquerFood) return CommandResult.Reject($"Needs {ConquerFood} grain to supply the march");
+            if (Grain(world.Stockpile) < ConquerGrain(world)) return CommandResult.Reject($"Needs {ConquerGrain(world)} grain to supply the march");
             return CommandResult.Ok;
         }
 
         internal void ConquerForPlayer(World world, MapSettlement target)
         {
-            TakeGrain(world.Stockpile, ConquerFood);
+            TakeGrain(world.Stockpile, ConquerGrain(world));
             Subjugate(target, PlayerHome);
         }
 
@@ -303,6 +313,7 @@ namespace MarbleIron.Sim.Geography
             {
                 if (s.OverlordId < 0 || s.IsPlayerHome) { s.TributePaid = 0; continue; }
                 int t = s.Size / TributeDivisor;
+                if (world.Court != null) t += t * world.Court.GovernorTributePercent(s.Id) / 100;   // its governor (D42)
                 s.TributePaid = t;
                 List[s.OverlordId].TributeReceived += t;
             }
@@ -317,7 +328,8 @@ namespace MarbleIron.Sim.Geography
             {
                 if (s.IsPlayerHome) continue;
                 int fert = _map.Fertility(s.Cell.X, s.Cell.Y);
-                s.Size += s.Size * (1 + fert / 40) / 100 + _rng.NextInt(3);
+                int governed = world.Court != null ? world.Court.GovernorGrowthPercent(s.Id) : 0;   // its governor (D42)
+                s.Size += s.Size * (1 + fert / 40 + governed) / 100 + _rng.NextInt(3);
                 var before = s.Kind;
                 if (s.Kind == SettlementKind.Village && s.Size >= 1000) s.Kind = SettlementKind.Town;
                 else if (s.Kind == SettlementKind.Town && s.Size >= 4000) s.Kind = SettlementKind.City;

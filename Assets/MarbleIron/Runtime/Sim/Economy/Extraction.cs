@@ -91,7 +91,8 @@ namespace MarbleIron.Sim.Economy
                 {
                     if (taken[(int)kind]) return;
                     taken[(int)kind] = true;
-                    int got = _world.Deposits.Dig(x, y, DailyRate(kind));
+                    int rate = _world.Court != null ? _world.Court.Output(DailyRate(kind), site.Id) : DailyRate(kind);   // Steward (D42)
+                    int got = _world.Deposits.Dig(x, y, rate);
                     if (got > 0) { _world.Stockpile.Add(kind, got); _today[(int)kind] += got; }
                 });
             }

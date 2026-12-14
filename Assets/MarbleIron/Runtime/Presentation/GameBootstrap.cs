@@ -81,6 +81,7 @@ namespace MarbleIron.Presentation
             if (FindAnyObjectByType<MainMenu>() == null) gameObject.AddComponent<MainMenu>();
             if (FindAnyObjectByType<PopulationWindow>() == null) gameObject.AddComponent<PopulationWindow>();
             if (FindAnyObjectByType<ArmyWindow>() == null) gameObject.AddComponent<ArmyWindow>();   // D33/D34
+            if (FindAnyObjectByType<CourtWindow>() == null) gameObject.AddComponent<CourtWindow>();   // D42
             if (FindAnyObjectByType<WallsView>() == null) new GameObject("Walls").AddComponent<WallsView>();   // D36
             if (FindAnyObjectByType<WallTool>() == null) gameObject.AddComponent<WallTool>();
             if (FindAnyObjectByType<BattleView>() == null) new GameObject("Battle").AddComponent<BattleView>();   // D37

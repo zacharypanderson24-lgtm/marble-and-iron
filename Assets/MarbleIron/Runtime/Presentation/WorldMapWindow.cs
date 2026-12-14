@@ -297,6 +297,13 @@ namespace MarbleIron.Presentation
             GUI.Label(new Rect(x, y, iw, 20), rule, _small); y += 18;
             int tribs = p.TributariesOf(s).Count();
             GUI.Label(new Rect(x, y, iw, 20), tribs == 0 ? "No tributaries" : $"{tribs} tributar{(tribs == 1 ? "y" : "ies")} paying {s.TributeReceived:N0} grain a month", _small); y += 22;
+            if (mine && !s.IsPlayerHome && game.Simulation.World.Court != null)
+            {
+                var gov = game.Simulation.World.Court.GovernorOf(s.Id);
+                GUI.Label(new Rect(x, y, iw, 20), gov != null
+                    ? $"Governor: {gov.Name} (Administration {gov.SkillOf(MarbleIron.Sim.People.Skill.Administration)})"
+                    : "No governor: appoint one from the Court window", _small);
+            }
             if (!mine)
             {
                 var world = game.Simulation.World;
@@ -309,7 +316,7 @@ namespace MarbleIron.Presentation
                 }
                 GUI.enabled = true;
                 GUI.Label(new Rect(x + 160, y, iw - 160, 40), check.Accepted
-                    ? $"Your levy {p.PlayerStrength(world)} against {p.DefenceOf(s)}. Costs {WorldPolitics.ConquerFood} grain."
+                    ? $"Your levy {p.PlayerStrength(world)} against {p.DefenceAgainstPlayer(world, s)}. Costs {p.ConquerGrain(world)} grain."
                     : check.Reason + ". (Armies will do this later.)", _small);
             }
         }

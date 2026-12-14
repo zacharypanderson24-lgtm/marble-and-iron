@@ -245,7 +245,7 @@ namespace MarbleIron.Presentation
             {
                 var can = research.CanResearch(t.Id) && research.Current == TechId.None;
                 GUI.enabled = can;
-                if (GUI.Button(b, $"Research · {t.Points} pts, {t.Gold} gold", _button))
+                if (GUI.Button(b, $"Research · {t.Points} pts, {research.Fee(t.Id)} gold", _button))
                     Report(sim.Submit(new StartResearchCommand(t.Id)), "Researching " + t.Name);
                 GUI.enabled = true;
             }

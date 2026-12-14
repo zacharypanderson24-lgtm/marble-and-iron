@@ -29,6 +29,8 @@ CharacterAppearance loaded = CharacterAppearance.FromV63Json(json);
 
 Keep `CharacterAppearance` with the character's save data, separate from gameplay stats. As the character ages, set `look.Age = AgeStages.FromYears(years)`.
 
+In game (D42) the simulation's `Character` stores only the appearance seed, its background archetype, the archetype it dresses as and a wardrobe revision; `Character.Appearance(generator, day)` rebuilds the V63 appearance from those, and `CourtWindow` caches the composed texture per character until the clothes or age stage change.
+
 ## Behaviour notes
 
 - The in-game render has a transparent background and no frame; the UI draws the frame. The reference render (`PortraitRenderOptions.Reference`) adds V63's background and frame, for parity tests.

@@ -38,7 +38,7 @@ namespace MarbleIron.Sim.Combat
             var defenders = new List<GroupSpec>();
             if (world.Army != null)
                 foreach (var f in world.Army.Formations)
-                    if (f.Strength > 0) defenders.Add(new GroupSpec(f.Name, f.Kind, f.Strength, f.Morale, f.Experience, f.Id));
+                    if (f.Strength > 0) defenders.Add(new GroupSpec(f.Name, f.Kind, f.Strength, f.Morale, Led(world, f), f.Id));
             int citizens = Math.Max(10, people / CitizensShare), n = 1;
             while (citizens > 0)
             {
@@ -133,12 +133,16 @@ namespace MarbleIron.Sim.Combat
             return GiveEngines(list, engines);
         }
 
+        /// <summary>A formation's experience in battle: its own, plus what its general brings (D42).</summary>
+        private static int Led(World world, Military.Formation f) =>
+            System.Math.Min(100, f.Experience + (world.Court?.GeneralBattleExperience(f.Id) ?? 0));
+
         private static List<GroupSpec> AssaultForce(World world)
         {
             var list = new List<GroupSpec>();
             if (world.Army == null) return list;
             foreach (var f in world.Army.Formations)
-                if (f.Strength > 0) list.Add(new GroupSpec(f.Name, f.Kind, f.Strength, f.Morale, f.Experience, f.Id));
+                if (f.Strength > 0) list.Add(new GroupSpec(f.Name, f.Kind, f.Strength, f.Morale, Led(world, f), f.Id));
             var engines = new List<SiegeEngine>();
             foreach (var e in SiegeEngines.All)
                 for (int n = 0; n < world.Army.SiegeTrain(e.Engine); n++) engines.Add(e.Engine);

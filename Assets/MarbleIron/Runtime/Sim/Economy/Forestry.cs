@@ -84,8 +84,9 @@ namespace MarbleIron.Sim.Economy
                 if (_felledFrom[i] == 0) _felledFrom[i] = (byte)map.Trees(bestX, bestY);
                 map.SetTrees(bestX, bestY, map.Trees(bestX, bestY) - 1);
                 map.Touch(bestX, bestY);
-                _world.Stockpile.Add(ResourceKind.Lumber, LumberPerTree);
-                _lastDay[(int)ResourceKind.Lumber] += LumberPerTree;
+                int lumber = _world.Court != null ? _world.Court.Output(LumberPerTree, yard.Id) : LumberPerTree;   // Steward (D42)
+                _world.Stockpile.Add(ResourceKind.Lumber, lumber);
+                _lastDay[(int)ResourceKind.Lumber] += lumber;
             }
         }
 

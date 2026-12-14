@@ -144,7 +144,7 @@ namespace MarbleIron.Sim.Military
         /// <summary>Gold the army costs a month at its present strength.</summary>
         public int MonthlyPay
         {
-            get { int tenths = 0; foreach (var f in _formations) tenths += f.Strength * f.Type.PayPerTen; return (tenths + 9) / 10; }
+            get { int tenths = 0; foreach (var f in _formations) tenths += PayTenths(f); return (tenths + 9) / 10; }
         }
 
         /// <summary>Extra food units a month soldiers eat on top of the ordinary ration everyone eats.</summary>
@@ -160,11 +160,23 @@ namespace MarbleIron.Sim.Military
             get
             {
                 int perHq = TrainingPerHeadquarters * (Knows(TechId.StandingArmy) ? 2 : 1);
-                return LevyPerDay + Headquarters * perHq;
+                return LevyPerDay + Headquarters * perHq + (_world.Court?.ExtraTrainingPerDay ?? 0);   // Marshal (D42)
             }
         }
 
         public int MoraleCap => MoraleCeiling + (Knows(TechId.Drill) ? DrillMoraleBonus : 0);
+
+        /// <summary>A formation's morale ceiling: the army's, raised by its general (D42).</summary>
+        public int MoraleCapOf(Formation f) => MoraleCap + (_world.Court?.GeneralMoraleBonus(f.Id) ?? 0);
+
+        /// <summary>% off soldiers' pay from the Treasurer (D42).</summary>
+        public int PaySavingPercent => _world.Court?.GoldSavingPercent ?? 0;
+
+        private int PayTenths(Formation f)
+        {
+            int tenths = f.Strength * f.Type.PayPerTen;
+            return tenths - tenths * PaySavingPercent / 100;
+        }
 
         /// <summary>Gold paid out last month, and gold that was owed but not there.</summary>
         public int PaidLastMonth { get; private set; }
@@ -296,15 +308,15 @@ namespace MarbleIron.Sim.Military
         {
             var store = _world.Stockpile;
             HungryLastMonth = _world.Food != null && _world.Food.ShortLastMonth > 0;
-            int paid = 0, unpaid = 0, cap = MoraleCap;
+            int paid = 0, unpaid = 0;
             int expGain = Knows(TechId.Drill) ? 2 : 1;
             int desertBelow = Knows(TechId.StandingArmy) ? StandingArmyDesertBelow : DesertBelow;
             foreach (var f in _formations)
             {
-                f.PayCarry += f.Strength * f.Type.PayPerTen;
+                f.PayCarry += PayTenths(f);
                 int owed = f.PayCarry / 10;
                 f.PayCarry -= owed * 10;
-                int morale = f.Morale;
+                int morale = f.Morale, cap = MoraleCapOf(f);
                 if (owed == 0 || store.TryTake(ResourceKind.GoldMetal, owed))
                 {
                     paid += owed;

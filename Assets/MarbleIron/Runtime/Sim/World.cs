@@ -68,6 +68,9 @@ namespace MarbleIron.Sim
         /// <summary>Formations, recruitment, pay and the siege train (D33). Null only in bare test worlds without terrain.</summary>
         public Military.Army Army { get; }
 
+        /// <summary>Important people: the council, governors and generals (D42). Null only in bare test worlds without terrain.</summary>
+        public People.Court Court { get; }
+
         /// <summary>The raid or siege being fought now, or null (D37). While it lasts the city's days stand still.</summary>
         public Combat.Battle Battle { get; internal set; }
 
@@ -104,6 +107,7 @@ namespace MarbleIron.Sim
                 Food = new Food.FoodSupply(this);
                 Research = new Tech.Research(this);
                 Army = new Military.Army(this);
+                Court = new People.Court(this);
             }
         }
 

@@ -1,7 +1,7 @@
 {
     "name": "MI.Sim",
     "rootNamespace": "MarbleIron.Sim",
-    "references": ["MI.Core"],
+    "references": ["MI.Core", "MI.Portraits.Core"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

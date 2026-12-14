@@ -99,6 +99,7 @@ namespace MarbleIron.Sim.Economy
                     int batches = Math.Min(recipe.BatchesPerDay, stock.Amount(recipe.Input) / recipe.InputPerBatch);
                     if (batches <= 0) continue;
                     int used = batches * recipe.InputPerBatch, made = batches * recipe.OutputPerBatch;
+                    if (_world.Court != null) made = _world.Court.Output(made, b.Id);   // Steward (D42): less waste
                     if (!stock.TryTake(recipe.Input, used)) continue;
                     stock.Add(recipe.Output, made);
                     _lastDay[(int)recipe.Input] -= used;
