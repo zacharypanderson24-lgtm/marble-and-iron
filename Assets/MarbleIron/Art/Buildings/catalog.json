@@ -3784,6 +3784,25 @@
    ]
   },
   {
+   "id": "ind_2x2_Sawmill",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 2223,
+   "vertices": 4445,
+   "trianglesOriginal": 5528,
+   "source": "public_works_v1/sawmill/sawmill.glb",
+   "boundsMin": [
+    -0.856,
+    -0.0063,
+    -0.95
+   ],
+   "boundsMax": [
+    0.6579,
+    0.929,
+    0.89
+   ]
+  },
+  {
    "id": "ind_2x2_Warehouse",
    "category": "industrial",
    "footprint": 2,

@@ -321,12 +321,59 @@ def temple(rng):
     return 2
 
 
+# ---------------------------------------------------------------- sawmill 2x2 (no ground plate)
+def sawmill(rng):
+    r.meshes.clear(); plank3 = 'AC541C'
+    # Open timber shed on stone pads over a sawing trestle: a log on the trestle, a framed two-man saw
+    # standing in the cut, sawdust underneath.
+    sx, sy, sw, sd, sh = 0, -.15, 1.1, .9, .62
+    for a in [-1, 0, 1]:
+        for b in [-1, 1]:
+            px, py = sx + a * (sw / 2 - .04), sy + b * (sd / 2 - .04)
+            B(px, py, .04, .1, .1, .08, 'DEAE82'); B(px, py, sh / 2 + .04, .06, .06, sh - .02, wood)
+            if a: rod((px, py, sh - .12), (px - a * .12, py, sh + .01), .016, light)
+    for b in [-1, 1]: B(sx, sy + b * (sd / 2 - .04), sh + .03, sw, .07, .06, light)
+    for a in [-1, 0, 1]: B(sx + a * (sw / 2 - .04), sy, sh + .03, .07, sd, .06, light)
+    roof(sx, sy, sw + .1, sd + .1, sh + .06, .2, 'x', False)
+    # trestle (along x) with a squared log on it, half sawn: one end split into two boards
+    for x in [-.32, .32]:
+        for s in [-1, 1]: rod((sx + x, sy + s * .12, .0), (sx + x, sy, .34), .02, wood)
+        B(sx + x, sy, .35, .06, .18, .04, light)
+    B(sx - .1, sy, .43, .5, .12, .12, plank)                     # unsawn part
+    for s in [-1, 1]: B(sx + .27, sy + s * .033, .43, .28, .052, .12, plank3)   # sawn boards
+    # frame saw: two uprights, top and bottom bars, blade through the cut
+    fx = sx + .12
+    for s in [-1, 1]: rod((fx, sy + s * .14, .08), (fx, sy + s * .14, .78), .012, light)
+    for zz in [.08, .78]: rod((fx, sy - .14, zz), (fx, sy + .14, zz), .012, light)
+    B(fx, sy, .43, .012, .004, .7, iron)
+    rod((fx, sy - .14, .7), (fx, sy + .14, .7), .004, straw)
+    for _ in range(10):
+        RK(fx + rng.uniform(-.12, .12), sy + rng.uniform(-.1, .1), .01, rng.uniform(.03, .06), .012, straw)
+    # log pile on the -x side
+    for j in range(3):
+        for i in range(4 - j):
+            a = -.82 + i * .16 + j * .08
+            m = tm.creation.cylinder(radius=.07, height=.6, sections=10); m.apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+            m.apply_translation((a, .55, .07 + j * .125)); r.add(m, wood)
+            e = tm.creation.cylinder(radius=.058, height=.006, sections=10); e.apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+            e.apply_translation((a, .853, .07 + j * .125)); r.add(e, light)
+    # plank stacks on the +x side, on bearers
+    for (px, py) in [(.62, .55), (.78, .1)]:
+        for s in [-1, 1]: B(px + s * .12, py, .02, .05, .5, .04, wood)
+        for k in range(6):
+            B(px, py, .055 + k * .03, .34, .46, .024, plank3 if k % 2 else light)
+    # a few loose boards leaning on the shed, axes and wedges, a hand cart
+    for k in range(3): rod((-.5 + k * .06, -.62, .0), (-.5 + k * .06, -.58, .5), .015, plank3)
+    rod((.45, -.5, .0), (.45, -.45, .25), .006, light); B(.45, -.45, .27, .05, .015, .035, iron)
+    return 2
+
+
 CIVIC = {'well', 'temple'}  # forum roof clay; storage buildings keep the farm/lumberyard clay
-BUILDERS = {'well': well, 'granary': granary, 'warehouse': warehouse, 'temple': temple}
+BUILDERS = {'sawmill': sawmill, 'well': well, 'granary': granary, 'warehouse': warehouse, 'temple': temple}
 
 
 def build(kind):
-    rng = random.Random({'well': 11, 'granary': 23, 'warehouse': 37, 'temple': 41}[kind])
+    rng = random.Random({'sawmill': 53, 'well': 11, 'granary': 23, 'warehouse': 37, 'temple': 41}[kind])
     n = BUILDERS[kind](rng)
     V = np.concatenate([m.vertices for m in r.meshes]); assert np.abs(V[:, :2]).max() <= n / 2 + 1e-5, (kind, V.min(0), V.max(0))
     zscale = math.sqrt(8192 - 2 * 41.5 ** 2); off = []

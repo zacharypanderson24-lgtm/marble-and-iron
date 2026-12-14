@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MarbleIron.Presentation
 {
     /// <summary>
-    /// Top-centre strip with the settlement's stores of the seven dug resources (D27): a colour swatch,
+    /// Top-centre strip with the settlement's stores of lumber and planks (D29) and the seven dug resources (D27): a colour swatch,
     /// the amount, and what mines and quarries brought in on the last day. A Deposits button shows where
     /// stone, marble, clay and salt lie (ore stays hidden in the mountains). A dev-style IMGUI bar until the
     /// mobile HUD (1.10); sized for touch. Food has its own readout.
@@ -39,8 +39,8 @@ namespace MarbleIron.Presentation
             }
 
             float scale = Mathf.Max(1f, Screen.dpi / 160f);
-            var kinds = ResourceKinds.Extracted;
-            float width = kinds.Count * Cell + ButtonWidth + 16;
+            var kinds = Shown;
+            float width = kinds.Length * Cell + ButtonWidth + 16;
             // Shrink to fit narrow phone screens.
             var safe = Screen.safeArea;
             scale = Mathf.Min(scale, (safe.width - 16) / width);
@@ -50,7 +50,7 @@ namespace MarbleIron.Presentation
 
             GUI.Box(new Rect(0, 0, width, Height), GUIContent.none);
             var stock = world.Stockpile;
-            for (int i = 0; i < kinds.Count; i++)
+            for (int i = 0; i < kinds.Length; i++)
             {
                 var k = kinds[i];
                 float x = 8 + i * Cell;
@@ -59,13 +59,31 @@ namespace MarbleIron.Presentation
                 GUI.color = Color.white;
                 GUI.Label(new Rect(x + 14, 2, Cell - 16, 20), ResourceKinds.Name(k), _rate);
                 GUI.Label(new Rect(x + 14, 16, Cell - 16, 22), Format(stock.Amount(k)), _amount);
-                int today = world.Extraction != null ? world.Extraction.LastDayOutput(k) : 0;
-                if (today > 0) GUI.Label(new Rect(x + 14, 34, Cell - 16, 18), "+" + today + "/day", _rate);
+                int today = NetToday(world, k);
+                if (today != 0) GUI.Label(new Rect(x + 14, 34, Cell - 16, 18), (today > 0 ? "+" : "") + today + "/day", _rate);
             }
-            float bx = 8 + kinds.Count * Cell;
+            float bx = 8 + kinds.Length * Cell;
             GUI.color = DepositsView.Toggled ? new Color(1f, 0.85f, 0.4f) : Color.white;
             if (GUI.Button(new Rect(bx, 6, ButtonWidth, Height - 12), "Deposits", _button)) DepositsView.Toggled = !DepositsView.Toggled;
             GUI.color = Color.white;
+        }
+
+        /// <summary>Wood first (D29), then what mines and quarries dig.</summary>
+        private static readonly ResourceKind[] Shown =
+        {
+            ResourceKind.Lumber, ResourceKind.Planks,
+            ResourceKind.Iron, ResourceKind.Copper, ResourceKind.Gold,
+            ResourceKind.Stone, ResourceKind.Marble, ResourceKind.Clay, ResourceKind.Salt,
+        };
+
+        /// <summary>What came in yesterday less what workshops used up.</summary>
+        private static int NetToday(MarbleIron.Sim.World world, ResourceKind k)
+        {
+            int n = 0;
+            if (world.Extraction != null) n += world.Extraction.LastDayOutput(k);
+            if (world.Forestry != null) n += world.Forestry.LastDayOutput(k);
+            if (world.Workshops != null) n += world.Workshops.LastDayOutput(k) - world.Workshops.LastDayInput(k);
+            return n;
         }
 
         private static string Format(int n) => n >= 100000 ? (n / 1000) + "k" : n >= 10000 ? (n / 1000f).ToString("0.0") + "k" : n.ToString();
