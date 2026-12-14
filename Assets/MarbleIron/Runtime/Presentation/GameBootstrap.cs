@@ -90,6 +90,7 @@ namespace MarbleIron.Presentation
             if (FindAnyObjectByType<HerdsView>() == null) new GameObject("Herds").AddComponent<HerdsView>();   // D28 food
             if (FindAnyObjectByType<FoodPanel>() == null) gameObject.AddComponent<FoodPanel>();
             if (FindAnyObjectByType<FarmZonePicker>() == null) gameObject.AddComponent<FarmZonePicker>();
+            if (FindAnyObjectByType<WorldMapWindow>() == null) gameObject.AddComponent<WorldMapWindow>();   // D32 world map
         }
 
         private void Update()

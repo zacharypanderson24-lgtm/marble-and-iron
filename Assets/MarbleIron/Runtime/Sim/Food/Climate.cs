@@ -51,7 +51,28 @@ namespace MarbleIron.Sim.Food
                 case Crop.Flax: s = 15 + fert / 2 + (fresh <= 3 ? 50 : fresh <= 6 ? 25 : 0); break;
                 default: return 0;
             }
-            return Clamp(s);
+            return Clamp(s + RegionalCrop(crop, fresh));
+        }
+
+        /// <summary>
+        /// The settlement's regional climate from the world map (D32): warmth favours grapes and olives, rain favours
+        /// wheat, vegetables and flax, and barley copes with drought. Zero without a world map. PROVISIONAL weights.
+        /// </summary>
+        private int RegionalCrop(Crop crop, int fresh)
+        {
+            var c = _map.Climate;
+            if (c == null) return 0;
+            int t = c.Temperature, m = c.Moisture;
+            switch (crop)
+            {
+                case Crop.Wheat: return Math.Max(-20, Math.Min(15, (m - 45) / 3)) - Math.Max(0, t - 65) / 2;
+                case Crop.Barley: return -Math.Max(0, 35 - m) / 4;
+                case Crop.Vegetables: return fresh <= 4 ? 0 : Math.Max(-20, Math.Min(10, (m - 50) / 3));
+                case Crop.Grapes: return Math.Max(-20, Math.Min(20, (t - 50) / 2));
+                case Crop.Olives: return Math.Max(-35, Math.Min(25, (t - 50) * 3 / 4));
+                case Crop.Flax: return Math.Max(-20, Math.Min(10, (m - 50) / 3));
+                default: return 0;
+            }
         }
 
         /// <summary>Grazing on the tile for a herd, 10–150. Horses like flat open ground, sheep and goats don't mind hills.</summary>
@@ -63,6 +84,14 @@ namespace MarbleIron.Sim.Food
             if (animal == Livestock.Sheep) s += Math.Min(elev, 10) * 2;
             if (animal == Livestock.Horses) s += slope == 0 ? 15 : -10;
             if (animal == Livestock.Cattle && ToFreshWater(x, y) <= 6) s += 15;
+            var c = _map.Climate; // the regional biome (D32): open grassland for horses, dry hills for sheep, woods for pigs
+            if (c != null)
+            {
+                if (animal == Livestock.Horses && c.Biome == Geography.MapTerrain.Grassland) s += 12;
+                if (animal == Livestock.Sheep && (c.Biome == Geography.MapTerrain.Scrub || c.Biome == Geography.MapTerrain.Hills)) s += 12;
+                if (animal == Livestock.Pigs && c.Biome == Geography.MapTerrain.Forest) s += 12;
+                if (animal == Livestock.Cattle) s += Math.Max(-15, Math.Min(10, (c.Moisture - 50) / 3));
+            }
             return Clamp(s);
         }
 

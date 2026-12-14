@@ -92,5 +92,9 @@ namespace MarbleIron.Core
         public const ulong Deposits = 9;
         // 10 is claimed by food.
         public const ulong Forestry = 11;
+        /// <summary>The greater world map (D32). 16 leaves room for other subsystems' streams.</summary>
+        public const ulong WorldMap = 16;
+        /// <summary>Settlements and realms on the world map (D35).</summary>
+        public const ulong WorldPolitics = 17;
     }
 }

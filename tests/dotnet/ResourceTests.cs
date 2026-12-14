@@ -27,7 +27,7 @@ namespace MarbleIron.Tests
                 Assert.Equal(WorldFactory.Create(seed).Deposits.ComputeHash(), WorldFactory.Create(seed).Deposits.ComputeHash(), "seed " + seed);
             Assert.That(WorldFactory.Create(1).Deposits.ComputeHash() != WorldFactory.Create(2).Deposits.ComputeHash(), "different seeds differ");
             // Deposits are a separate layer: the terrain's pinned hash still holds.
-            Assert.Equal(TerrainTests.PinnedHashSeed42, WorldFactory.Create(42).Terrain.ComputeHash(), "terrain hash");
+            Assert.Equal(TerrainTests.PinnedHashSeed42, new World(42, TerrainGenerator.Generate(42)).Terrain.ComputeHash(), "terrain hash");
         }
 
         /// <summary>Pins deposit generator version 1. After an intentional change, bump DepositGenerator.Version and the hash.</summary>

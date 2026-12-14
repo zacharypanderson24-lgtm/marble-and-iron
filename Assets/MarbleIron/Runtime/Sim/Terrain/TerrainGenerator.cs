@@ -24,17 +24,24 @@ namespace MarbleIron.Sim.Terrain
 
         private const int SeaFloor = -2, RiverBed = -1;
 
-        public static TerrainMap Generate(ulong seed, TerrainSettings settings = null)
+        /// <summary>The layout <see cref="Generate"/> will pick for this seed, without generating the map.</summary>
+        public static TerrainLayout LayoutFor(ulong seed) => LayoutFromRoll(new Pcg32(seed, RandomStreams.WorldGen).NextInt(100));
+
+        private static TerrainLayout LayoutFromRoll(int roll) =>
+            roll < 35 ? TerrainLayout.River : roll < 75 ? TerrainLayout.River | TerrainLayout.Coast : TerrainLayout.Coast;
+
+        /// <param name="climate">The settlement's climate from the world map (D32), or null for the plain generator.
+        /// It changes only soil, forest and stone, never the shape of the land.</param>
+        public static TerrainMap Generate(ulong seed, TerrainSettings settings = null, Geography.LocalClimate climate = null)
         {
             settings ??= new TerrainSettings();
             int s = settings.Size;
-            var map = new TerrainMap(s, s);
+            var map = new TerrainMap(s, s) { Climate = climate };
             ulong gen = StableHash.Combine(seed, RandomStreams.WorldGen);
             var rng = new Pcg32(seed, RandomStreams.WorldGen);
 
             // 1. Layout: 35% river only, 40% river reaching the sea, 25% coast only. Rotation picks the coast's side.
-            int roll = rng.NextInt(100);
-            map.Layout = roll < 35 ? TerrainLayout.River : roll < 75 ? TerrainLayout.River | TerrainLayout.Coast : TerrainLayout.Coast;
+            map.Layout = LayoutFromRoll(rng.NextInt(100));
             int rotation = rng.NextInt(4);
             int coastBase = 12 + rng.NextInt(9);           // 12–20 tiles of sea at the coast
             int riverBaseV = s * 3 / 10 + rng.NextInt(s * 4 / 10);
@@ -83,15 +90,18 @@ namespace MarbleIron.Sim.Terrain
                     if (seaDist[k] <= 2) fert -= 10;
                     fert -= map.Spread(x, y) * 10;
                     if (map.Level4(x, y) >= 12) fert -= 15;
+                    if (climate != null) fert += climate.FertilityOffset;
                     map.SetFertility(x, y, fert);
 
                     int trees = (Fractal(Sub(gen, 21), x, y, 12, 3) - 34000) * 6 / (65536 - 34000);
                     if (map.Level4(x, y) >= 8) trees++;
+                    if (climate != null) trees = climate.AdjustTrees(trees, freshDist[k]);
                     map.SetTrees(x, y, trees);
 
                     int stoneNoise = Fractal(Sub(gen, 22), x, y, 10, 2);
                     if (NextToMountain(map, x, y) && stoneNoise > 30000) map.SetStone(x, y, 40 + (stoneNoise * 40 >> 16));
                     else if (map.Level4(x, y) >= 10 && stoneNoise > 45000) map.SetStone(x, y, 20 + (stoneNoise * 40 >> 16));
+                    else if (climate != null && climate.Stony && stoneNoise > 47000) map.SetStone(x, y, 15 + (stoneNoise * 30 >> 16)); // stony ground of dry or hilly land
                 }
 
             map.StartSite = ChooseStartSite(map, freshDist);

@@ -39,6 +39,7 @@ namespace MarbleIron.Sim
             Tech.Research.Register(this);
             Buildings.WallMap.Register(this);
             Military.Army.Register(this);       // after food, so pay day sees last month's hunger
+            Geography.WorldPolitics.Register(this);
         }
 
         /// <summary>

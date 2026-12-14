@@ -126,8 +126,28 @@ namespace MarbleIron.Presentation
             float shade = 1f + 0.07f * gx - 0.07f * gy;
             float high = Mathf.Clamp01((map.VertexHeight(a, b) - TerrainMap.MountainLevel) / 4f);
             shade *= 1f + 0.12f * high;
-            byte v = Scale(255, shade * ShadeScale);
-            return new Color32(v, v, v, 255);
+            var tint = BiomeTint(map.Climate);
+            float v = shade * ShadeScale * 255f;
+            return new Color32(Scale(1, v * tint.r), Scale(1, v * tint.g), Scale(1, v * tint.b), 255);
+        }
+
+        /// <summary>
+        /// A colour over the ground textures for the settlement's biome on the world map (D32): sandy in desert,
+        /// sun-bleached in scrub, straw on grassland, deeper green in forest and wetland. White without a world map.
+        /// </summary>
+        public static Color BiomeTint(MarbleIron.Sim.Geography.LocalClimate climate)
+        {
+            if (climate == null) return Color.white;
+            switch (climate.Biome)
+            {
+                case MarbleIron.Sim.Geography.MapTerrain.Desert: return new Color(1.10f, 0.98f, 0.74f);
+                case MarbleIron.Sim.Geography.MapTerrain.Scrub: return new Color(1.06f, 0.98f, 0.82f);
+                case MarbleIron.Sim.Geography.MapTerrain.Grassland: return new Color(1.04f, 1.00f, 0.86f);
+                case MarbleIron.Sim.Geography.MapTerrain.Hills: return new Color(1.02f, 0.98f, 0.92f);
+                case MarbleIron.Sim.Geography.MapTerrain.Forest: return new Color(0.90f, 1.00f, 0.90f);
+                case MarbleIron.Sim.Geography.MapTerrain.Wetland: return new Color(0.90f, 1.00f, 0.95f);
+                default: return Color.white;
+            }
         }
 
         /// <summary>Water and the suggested start site keep a flat colour.</summary>
