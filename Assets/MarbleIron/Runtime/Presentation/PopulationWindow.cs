@@ -135,8 +135,8 @@ namespace MarbleIron.Presentation
                 DemandBar(new Rect(x + 290, y + 3, Mathf.Max(60f, iw - 290), 16), pop.Demand(sc));
                 y += 22;
                 string note = pop.NeedsZoning(sc) ? $"Wants homes: zone level {c + 1} houses or apartments by a road"
+                    : !pop.FoodForMoreHomes && pop.Target(sc) >= pop.Capacity(sc) ? "No demand: not enough food for more homes (farms, herds, fishing, granaries)"
                     : pop.Demand(sc) > 0 ? "Homes are being built on its zones"
-                    : pop.FoodLimited && pop.Count(sc) >= pop.Target(sc) ? "No demand: not enough food production (farms, herds, fishing)"
                     : pop.Target(sc) == 0 ? NoTargetReason(sc)
                     : "Enough homes";
                 GUI.Label(new Rect(x + 20, y, iw - 20, 18), note, _small);

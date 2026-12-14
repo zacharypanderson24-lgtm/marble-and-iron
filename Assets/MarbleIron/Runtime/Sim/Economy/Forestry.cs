@@ -69,6 +69,7 @@ namespace MarbleIron.Sim.Economy
             foreach (var yard in _world.Buildings.All)
             {
                 if (!IsWorking(yard)) continue;
+                if (_world.Stockpile.Room(ResourceKind.Lumber) < LumberPerTree) break;   // woodyards full (D38)
                 if (_world.Army != null && !_world.Army.Works(yard.Id, day / DaysPerTree)) continue;   // men away under arms (D33)
                 // Nearest tree to the yard's centre; ties go to the first in row order, so felling is deterministic.
                 int cx2 = yard.Origin.X * 2 + yard.Footprint, cy2 = yard.Origin.Y * 2 + yard.Footprint;

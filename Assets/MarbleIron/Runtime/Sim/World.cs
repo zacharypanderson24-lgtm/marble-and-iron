@@ -80,6 +80,9 @@ namespace MarbleIron.Sim
         /// <summary>Settlements and realms on the world map (D35). Null when there is no world map.</summary>
         public Geography.WorldPolitics Politics { get; }
 
+        /// <summary>How much of each kind of resource the settlement can keep (D38). Null only in bare test worlds without terrain.</summary>
+        public Storage Storage { get; }
+
         /// <summary>The settlement's stores of every resource. Never null.</summary>
         public Stockpile Stockpile { get; } = new Stockpile();
 
@@ -104,6 +107,7 @@ namespace MarbleIron.Sim
                 Extraction = new Extraction(this);
                 Forestry = new Forestry(this);
                 Workshops = new Workshops(this);
+                Storage = new Storage(this);
                 Food = new Food.FoodSupply(this);
                 Research = new Tech.Research(this);
                 Army = new Military.Army(this);

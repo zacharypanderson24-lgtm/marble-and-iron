@@ -89,8 +89,15 @@ namespace MarbleIron.Sim.Buildings
             int t = _target[(int)c], cap = _capacity[(int)c];
             if (t == 0 && cap == 0) return 0;
             int d = (t - cap) * 100 / Math.Max(1, Math.Max(t, cap));
+            if (d > 0 && !FoodForMoreHomes) d = 0;   // the homes there are already hold all the food can feed
             return d < -100 ? -100 : d > 100 ? 100 : d;
         }
+
+        /// <summary>
+        /// False when the beds in all homes already reach what the food can feed: then no class has housing
+        /// demand and no home is built, whatever jobs there are (owner, 2026-12-14).
+        /// </summary>
+        public bool FoodForMoreHomes => (long)_capacity[0] + _capacity[1] + _capacity[2] + _capacity[3] < (long)Food + ExtraTarget[0] + ExtraTarget[1] + ExtraTarget[2] + ExtraTarget[3];
 
         /// <summary>Monthly records, oldest first, starting on day 0.</summary>
         public IReadOnlyList<PopulationRecord> History => _history;
@@ -135,7 +142,7 @@ namespace MarbleIron.Sim.Buildings
         /// common = 40 + 1.5 per common job; working = 1.5 per skilled job + 1 per 6 common;
         /// merchants = 1 per 12 common and working (1 per 8 with a civic building); aristocracy = 1 per 30 of
         /// everyone else, and only with a civic building. Then everyone together is held to the food supply
-        /// (<see cref="Food"/>: what farms, herds and food buildings produce), cutting the lower classes last.
+        /// (<see cref="Food"/>: what farms, herds and food buildings produce), every class cut by the same share.
         /// </summary>
         private void ComputeTargets()
         {
@@ -163,15 +170,13 @@ namespace MarbleIron.Sim.Buildings
             int merchants = (_count[0] + _count[1]) / (civic ? 8 : 12);
             int aristocracy = civic ? (_count[0] + _count[1] + _count[2]) / 30 : 0;
 
-            // Food: the top classes give way first, then the common people.
-            int food = Food;
+            // Food: when it can't feed everyone the economy would draw, every class is cut by the same share,
+            // so a hungry town keeps its mix of classes.
             int[] t4 = { common, working, merchants, aristocracy };
-            FoodLimited = common + working + merchants + aristocracy > food;
-            for (int c = 0; c < ClassCount; c++)
-            {
-                if (t4[c] > food) t4[c] = food;
-                food -= t4[c];
-            }
+            long wanted = (long)common + working + merchants + aristocracy;
+            FoodLimited = wanted > Food;
+            if (FoodLimited)
+                for (int c = 0; c < ClassCount; c++) t4[c] = (int)(t4[c] * (long)Food / wanted);
             for (int c = 0; c < ClassCount; c++) _target[c] = t4[c] + ExtraTarget[c];
         }
 
@@ -237,7 +242,7 @@ namespace MarbleIron.Sim.Buildings
         private void BuildForDemand()
         {
             for (int c = 0; c < ClassCount; c++)
-                _noRoom[c] = _target[c] > _capacity[c] && !_world.Housing.GrowOne(c + 1);
+                _noRoom[c] = FoodForMoreHomes && _target[c] > _capacity[c] && !_world.Housing.GrowOne(c + 1);
         }
 
         /// <summary>True when the class wants homes but no empty land zoned for its level lies by a road.</summary>

@@ -19,6 +19,7 @@ namespace MarbleIron.Tests
             var world = WorldFactory.Create(42);
             world.BuildingTypes.Register(new BuildingType(Army.HeadquartersId, 3, "defence"));
             world.BuildingTypes.Register(new BuildingType("ind_2x2_Bloomery", 2, "industrial"));
+            world.BuildingTypes.Register(new BuildingType("ind_2x2_Strongroom", 2, "industrial"));
             world.Army.PeopleOverride = people;
             return new Simulation(world);
         }
@@ -119,6 +120,7 @@ namespace MarbleIron.Tests
                     Appoint(sim, c, Post.Council(Seat.Steward));
                 }
                 WoodTests.Place(sim, "ind_2x2_Bloomery");
+                WoodTests.Place(sim, "ind_2x2_Strongroom");   // room for the ore and metal (D38)
                 w.Stockpile.Add(ResourceKind.Iron, 1000);
                 sim.RunDays(100);
                 return w.Stockpile.Amount(ResourceKind.IronMetal);

@@ -119,6 +119,7 @@ namespace MarbleIron.Tests
         {
             var sim = NewGame();
             var w = sim.World;
+            w.Stockpile.RoomFor = null;   // unlimited storage: this test is about digging; StorageTests covers full stores (D38)
             var at = PlaceSite(sim, Mine, k => k.IsOre());
             var mine = w.Buildings.At(at.X, at.Y);
             var output = w.Extraction.SiteOutput(mine);

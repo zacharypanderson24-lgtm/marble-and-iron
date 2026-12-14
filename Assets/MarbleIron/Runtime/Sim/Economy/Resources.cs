@@ -108,13 +108,25 @@ namespace MarbleIron.Sim.Economy
 
         public int Amount(ResourceKind kind) => _amount[(int)kind];
 
-        public void Add(ResourceKind kind, int units)
+        /// <summary>
+        /// Room left for a kind (D38), set by <see cref="Storage"/> on worlds with a map. Null means no limit
+        /// (bare stockpiles and test worlds).
+        /// </summary>
+        public Func<ResourceKind, int> RoomFor { get; set; }
+
+        /// <summary>Units of a kind that still fit; <see cref="int.MaxValue"/> without a limit.</summary>
+        public int Room(ResourceKind kind) => RoomFor == null ? int.MaxValue : Math.Max(0, RoomFor(kind));
+
+        /// <summary>Stores as many of the units as there is room for and returns how many; the rest is lost (D38).</summary>
+        public int Add(ResourceKind kind, int units)
         {
             if (units < 0) throw new ArgumentOutOfRangeException(nameof(units));
             if (kind == ResourceKind.None) throw new ArgumentException("No resource kind", nameof(kind));
-            if (units == 0) return;
+            units = Math.Min(units, Room(kind));
+            if (units == 0) return 0;
             _amount[(int)kind] = checked(_amount[(int)kind] + units);
             Revision++;
+            return units;
         }
 
         /// <summary>Takes all the units or none of them.</summary>

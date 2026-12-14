@@ -388,67 +388,223 @@ def sawmill(rng):
 
 # ---------------------------------------------------------------- bloomery 2x2 (no ground plate)
 def bloomery(rng):
-    """Clay shaft furnace with tuyere and two leather bellows under an open-sided roof; charcoal, ore and slag heaps;
-    anvil on a stump with a glowing bloom; quench trough."""
+    """Ironworks: a tall stone-footed clay shaft furnace with straw-bound bands, a charging platform and ladder, a
+    glowing tapping arch and mouth with smoke; paired bellows on a frame; behind it a stone smithy with a tiled
+    roof, chimney and an open forge front (hearth, anvil, quench trough); charcoal, ore and slag heaps, and a rack
+    of finished iron bars."""
     r.meshes.clear()
     import build_defences as bd
-    CLAYF = 'B7411F'; FIRE = 'F17334'; CHAR = '4A4540'
-    fx, fy = -.35, .1
-    # Furnace: stone footing, tapered clay shaft with a glowing mouth and a tapping arch facing +y.
-    revolve(fx, fy, 0, [[0, 0], [.26, 0], [.26, .06], [0, .06]], 'DEAE82', 14)
-    revolve(fx, fy, .06, [[0, 0], [.2, 0], [.18, .2], [.13, .5], [.11, .6], [.07, .6], [0, .6]], CLAYF, 14)
-    for k in range(6):
-        a = k * math.tau / 6 + .3; RK(fx + .19 * math.cos(a), fy + .19 * math.sin(a), .12 + (k % 3) * .12, .03, .02, 'C74C25')
-    C(fx, fy, .655, .075, .01, D); RK(fx, fy, .665, .05, .02, FIRE)
-    B(fx, fy + .19, .14, .1, .04, .14, D); RK(fx, fy + .2, .11, .04, .03, FIRE)
-    B(fx, fy + .21, .22, .14, .03, .03, 'DEAE82')
-    for k in range(4): RK(fx + rng.uniform(-.08, .08), fy + .3 + rng.uniform(0, .08), .015, .03, .015, CHAR)   # tapped slag
-    # Tuyere and bellows on the +x side.
-    rod((fx + .16, fy, .18), (fx + .42, fy, .2), .022, CLAYF)
-    for s in [-1, 1]:
-        by = fy + s * .1
-        rod((fx + .42, fy, .2), (fx + .5, by, .12), .012, wood)
-        ell = tm.creation.icosphere(subdivisions=1, radius=1); ell.apply_scale((.11, .07, .05)); ell.apply_translation((fx + .6, by, .1)); r.add(ell, bronze)
-        B(fx + .6, by, .155, .22, .13, .015, plank); B(fx + .6, by, .045, .22, .13, .015, plank)
-        rod((fx + .7, by, .16), (fx + .72, by, .42), .01, light)
-    rod((fx + .72, fy - .1, .42), (fx + .72, fy + .1, .42), .012, light)
-    # Open-sided work roof over the bellows and anvil (furnace stands clear of it).
-    rx, ry, rw, rd, rh = .45, -.05, .78, .9, .58
+    CLAYF = 'B7411F'; FIRE = 'F17334'; GLOW = 'E26632'; CHAR = '4A4540'; SMOKE = 'ECBC90'
+    # ---- smithy along the back (-y), stone lower walls, plaster upper, tiled roof, chimney with smoke
+    hx, hy, hw, hd, hh = .25, -.62, 1.2, .62, .62
+    B(hx, hy, .04, hw + .04, hd + .04, .08, 'D3A57E')
+    B(hx, hy - hd / 2 + .04, hh / 2, hw, .08, hh, W)                         # back wall
+    for sgn in [-1, 1]: B(hx + sgn * (hw / 2 - .04), hy, hh / 2, .08, hd, hh, W)
+    B(hx, hy - hd / 2 + .04, .14, hw + .02, .1, .2, 'DEAE82')                 # stone socle
+    for sgn in [-1, 1]: B(hx + sgn * (hw / 2 - .04), hy, .14, .1, hd + .02, .2, 'DEAE82')
+    for x in [hx - .3, hx + .3]: B(x, hy + hd / 2 - .04, hh / 2, .08, .08, hh, 'DEAE82')   # open front on piers
+    B(hx, hy + hd / 2 - .04, hh - .04, hw, .1, .08, light)                    # lintel beam
+    B(hx, hy, hh + .015, hw + .04, hd + .04, .03, 'ECBC90')
+    roof(hx, hy, hw + .1, hd + .1, hh + .03, .2, 'x', False)
+    cx, cy = hx + .38, hy - .08
+    B(cx, cy, (hh + .55) / 2 + .1, .16, .16, hh + .45, 'DEAE82'); B(cx, cy, hh + .55 + .1, .2, .2, .04, 'ECBC90')
+    C(cx, cy, hh + .58 + .1, .05, .02, D)
+    # forge hearth inside the open front, glowing, with anvil and trough in front
+    B(cx, hy + .02, .14, .3, .3, .22, 'DEAE82'); B(cx, hy + .02, .255, .22, .22, .02, D); RK(cx, hy + .02, .27, .08, .03, FIRE)
+    ax, ay = hx - .05, hy + .42
+    C(ax, ay, .1, .075, .2, wood)
+    B(ax, ay, .23, .13, .07, .05, CHAR); B(ax, ay, .265, .17, .08, .025, CHAR)
+    m = tm.creation.cone(radius=.033, height=.08, sections=6); m.apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [0, 1, 0])); m.apply_translation((ax + .085, ay, .265)); r.add(m, CHAR)
+    RK(ax - .02, ay, .295, .03, .02, FIRE)
+    rod((ax + .02, ay + .06, .28), (ax + .1, ay + .16, .04), .007, CHAR); B(ax + .1, ay + .16, .04, .045, .028, .03, wood)
+    B(hx - .4, hy + .38, .07, .26, .12, .1, plank); B(hx - .4, hy + .38, .115, .22, .08, .006, BLUE)
+    # tool rack on the side wall
+    for k in range(4): rod((hx - hw / 2 - .02, hy - .15 + k * .08, .25), (hx - hw / 2 - .02, hy - .15 + k * .08, .5), .007, light if k % 2 else CHAR)
+    # ---- shaft furnace, front left, on a stone footing, with straw bands, glow and smoke
+    fx, fy, fh = -.5, .25, .82
+    revolve(fx, fy, 0, [[0, 0], [.3, 0], [.3, .08], [.24, .1], [0, .1]], 'DEAE82', 16)
+    revolve(fx, fy, .1, [[0, 0], [.22, 0], [.2, .25], [.15, .6], [.12, fh - .1], [.08, fh - .1], [0, fh - .1]], CLAYF, 16)
+    for zz, rr in [(.3, .21), (.5, .18), (.72, .14)]:
+        ring(fx, fy, zz, rr - .01, rr + .012, .03, straw, 16)
+    C(fx, fy, fh + .005, .085, .012, D); RK(fx, fy, fh + .02, .065, .025, FIRE)
+    B(fx, fy + .2, .2, .13, .06, .18, D); RK(fx, fy + .22, .17, .055, .04, FIRE); RK(fx, fy + .26, .1, .045, .02, GLOW)
+    B(fx, fy + .22, .3, .19, .05, .035, 'DEAE82')
+    for k in range(5): RK(fx + rng.uniform(-.1, .1), fy + .34 + rng.uniform(0, .1), .02, .035, .018, rng.choice([CHAR, D]))
+    # charging platform and ladder on the -x/-y side
+    px, py = fx - .05, fy - .32
     for a in [-1, 1]:
-        for b in [-1, 1]:
-            px, py = rx + a * (rw / 2 - .03), ry + b * (rd / 2 - .03)
-            B(px, py, .03, .08, .08, .06, 'DEAE82'); rod((px, py, 0), (px, py, rh), .022, wood)
-    for b in [-1, 1]: B(rx, ry + b * (rd / 2 - .03), rh + .02, rw, .05, .04, light)
-    bd.shingle_roof(rx, ry, rw + .12, rd + .12, rh + .04, .2, rng)
-    # Anvil on a stump with a glowing bloom, hammer and tongs; quench trough.
-    ax, ay = .5, .2
-    C(ax, ay, .1, .08, .2, wood); C(ax, ay, .202, .07, .004, 'E5CFA0')
-    B(ax, ay, .23, .14, .07, .05, CHAR); B(ax, ay, .265, .18, .08, .025, CHAR)
-    m = tm.creation.cone(radius=.035, height=.08, sections=6); m.apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [0, 1, 0])); m.apply_translation((ax + .09, ay, .265)); r.add(m, CHAR)
-    RK(ax - .02, ay, .3, .035, .025, FIRE)
-    rod((ax + .02, ay - .08, .28), (ax + .12, ay - .2, .06), .007, CHAR); B(ax + .12, ay - .2, .05, .05, .03, .03, wood)
-    rod((ax - .06, ay - .02, .285), (ax - .22, ay - .12, .1), .006, CHAR)
-    B(.6, -.35, .07, .3, .13, .1, plank); B(.6, -.35, .115, .26, .09, .006, BLUE)
-    # Heaps: charcoal (black), ore (red-brown), slag (dark grey glassy lumps), plus baskets.
-    revolve(-.62, -.55, 0, [[0, 0], [.26, 0], [.12, .14], [0, .18]], CHAR, 12)
-    for k in range(10): RK(-.62 + rng.uniform(-.18, .18), -.55 + rng.uniform(-.18, .18), .05 + rng.uniform(0, .08), .035, .025, D)
-    for k in range(18):
-        RK(-.05 + rng.uniform(-.17, .17), -.62 + rng.uniform(-.15, .15), .03 + rng.uniform(0, .08) * (1 - abs(rng.uniform(-1, 1))), .045, .035, rng.choice([RED, 'C74C25', '91704D']))
+        for bb in [-1, 1]: rod((px + a * .14, py + bb * .1, 0), (px + a * .14, py + bb * .1, .62), .016, wood)
+    B(px, py, .63, .34, .26, .03, plank)
+    for a in [-1, 1]: rod((px + a * .16, py - .12, .63), (px + a * .16, py - .12, .8), .01, light)
+    rod((px - .16, py - .12, .78), (px + .16, py - .12, .78), .008, light)
+    for a in [-.06, .06]: rod((px + a, py - .45, 0), (px + a, py - .13, .63), .01, light)
+    for k in range(7):
+        t = (k + .5) / 7; rod((px - .06, py - .45 + .32 * t, .63 * t), (px + .06, py - .45 + .32 * t, .63 * t), .006, wood)
+    revolve(px + .08, py + .04, .645, [[0, 0], [.045, 0], [.055, .06], [0, .06]], straw, 8)
+    for k in range(3): RK(px + .08 + rng.uniform(-.02, .02), py + .04, .71, .016, .012, CHAR)
+    # paired bellows on a frame at the +x side, piping into a clay tuyere
+    bx, by = fx + .42, fy
+    rod((fx + .2, fy, .24), (bx - .1, by, .2), .022, CLAYF)
+    for sgn in [-1, 1]:
+        yy = by + sgn * .1
+        e = tm.creation.icosphere(subdivisions=1, radius=1); e.apply_scale((.11, .07, .055)); e.apply_translation((bx + .05, yy, .19)); r.add(e, bronze)
+        B(bx + .05, yy, .25, .22, .13, .015, plank); B(bx + .05, yy, .13, .22, .13, .015, plank)
+        rod((bx - .06, yy, .19), (bx - .1, by, .2), .012, wood)
+        rod((bx + .15, yy, .25), (bx + .17, yy, .48), .01, light)
+    B(bx + .05, by, .06, .3, .3, .12, light)
+    rod((bx + .17, by - .1, .48), (bx + .17, by + .1, .48), .012, light)
+    for sgn in [-1, 1]: rod((bx + .25, by + sgn * .17, 0), (bx + .25, by + sgn * .17, .5), .014, wood)
+    rod((bx + .25, by - .17, .5), (bx + .25, by + .17, .5), .012, wood)
+    # heaps: charcoal clamp (turfed mound), ore, slag; iron bars on a rack
+    revolve(.62, .55, 0, [[0, 0], [.28, 0], [.16, .14], [0, .19]], CHAR, 14)
+    for k in range(8): RK(.62 + rng.uniform(-.2, .2), .55 + rng.uniform(-.2, .2), .05 + rng.uniform(0, .08), .04, .025, D)
+    for k in range(16):
+        RK(.12 + rng.uniform(-.16, .16), .72 + rng.uniform(-.12, .12), .03 + rng.uniform(0, .06), .045, .035, rng.choice([RED, 'C74C25', '91704D']))
     for k in range(14):
-        RK(-.55 + rng.uniform(-.15, .15), .62 + rng.uniform(-.13, .13), .025 + rng.uniform(0, .05), .04, .03, rng.choice([DARK, CHAR, D]))
-    for (x, y, c) in [(-.3, -.3, CHAR), (.15, -.35, RED)]:
-        revolve(x, y, 0, [[0, 0], [.05, 0], [.065, .08], [0, .08]], straw, 8)
-        for k in range(3): RK(x + rng.uniform(-.03, .03), y + rng.uniform(-.03, .03), .085, .018, .014, c)
-    rod((.85, .7, 0), (.82, .66, .32), .012, light); rod((.8, .75, 0), (.83, .7, .3), .012, light)   # spare poles
+        RK(-.75 + rng.uniform(-.14, .14), .72 + rng.uniform(-.12, .12), .025 + rng.uniform(0, .05), .04, .03, rng.choice([DARK, CHAR, D]))
+    for sgn in [-1, 1]: B(.88 + 0 * sgn, .05 + sgn * .14, .06, .06, .04, .12, wood)
+    for k in range(5): B(.88, .05, .13 + (k // 3) * .025, .07, .3, .02, CHAR) if False else B(.86 + (k % 3) * .025 - .025, .05, .13 + (k // 3) * .022, .02, .32, .018, CHAR)
+    return 2
+
+
+# ---------------------------------------------------------------- storage yards (2x2, no ground plate)
+FRESH = 'D8B35C'
+
+
+def _logx(x0, x1, y, z, rad, c=None):
+    c = c or wood
+    m = tm.creation.cylinder(radius=rad, height=x1 - x0, sections=10); m.apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
+    m.apply_translation(((x0 + x1) / 2, y, z)); r.add(m, c)
+    for xe in (x0 - .003, x1 + .003):
+        e = tm.creation.cylinder(radius=rad * .86, height=.006, sections=10); e.apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [0, 1, 0]))
+        e.apply_translation((xe, y, z)); r.add(e, FRESH)
+
+
+def woodyard(rng):
+    """Long open-sided timber rack shed: logs stacked in bays on one side, stickered planks on the other."""
+    r.meshes.clear(); plank3 = 'AC541C'
+    sx, sy, sw, sd, sh = 0, -.1, 1.72, 1.2, .66
+    for a in [-1, -1 / 3, 1 / 3, 1]:
+        for b in [-1, 1]:
+            px, py = sx + a * (sw / 2 - .04), sy + b * (sd / 2 - .04)
+            B(px, py, .04, .09, .09, .08, 'DEAE82'); B(px, py, sh / 2 + .04, .06, .06, sh - .02, wood)
+            rod((px, py, sh - .12), (px, py - b * .12, sh + .01), .014, light)
+    for b in [-1, 1]: B(sx, sy + b * (sd / 2 - .04), sh + .03, sw, .07, .06, light)
+    roof(sx, sy, sw + .1, sd + .1, sh + .06, .22, 'x', False)
+    # log bays (left two thirds of the rack), chocked by posts
+    for bay in range(2):
+        x0 = sx - sw / 2 + .08 + bay * (sw / 3); x1 = x0 + sw / 3 - .16
+        for j in range(4):
+            for i in range(6 - j):
+                _logx(x0, x1, sy - sd / 2 + .14 + i * .15 + j * .075, .07 + j * .125, .068, wood if (i + j) % 3 else plank)
+    # stickered plank stack (right third)
+    px = sx + sw / 3; w = sd - .2
+    for s2 in [-1, 1]: B(px + s2 * .17, sy, .02, .05, w, .04, wood)
+    for k in range(10):
+        z = .055 + k * .045
+        for q in range(4): B(px - .15 + q * .1, sy, z, .085, w, .022, FRESH if (k + q) % 2 else 'E0BC6A')
+        for s2 in [-1, 0, 1]: B(px, sy + s2 * (w / 2 - .04), z + .02, .44, .025, .016, wood)
+    # yard in front: a log on rollers, a cart with planks, axe in a block
+    for x in [-.55, -.15]: rod((x, .62, .03), (x, .9, .03), .03, light)
+    _logx(-.75, .05, .76, .1, .075)
+    cart(.55, .40, 'crates', rng)
+    C(.05, .9, .06, .07, .12, wood); B(.05, .9, .125, .1, .1, .006, FRESH)
+    return 2
+
+
+def stoneyard(rng):
+    """Fenced yard: dressed limestone blocks, white marble slabs, clay and brick stacks, a lifting tripod."""
+    r.meshes.clear()
+    import build_defences as bd
+    # low post-and-rail fence with a gate gap on the +y side
+    e = .94
+    def fence(x0, y0, x1, y1):
+        L = math.hypot(x1 - x0, y1 - y0); n = max(2, round(L / .2) + 1)
+        for k in range(n):
+            t = k / (n - 1); rod((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 0), (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, .2), .012, wood)
+        for zz in [.09, .18]: rod((x0, y0, zz), (x1, y1, zz), .008, light)
+    fence(-e, -e, e, -e); fence(-e, -e, -e, e); fence(e, -e, e, e); fence(-e, e, -.25, e); fence(.25, e, e, e)
+    # dressed limestone blocks, stacked in a stepped pile
+    for j in range(3):
+        for i in range(4 - j):
+            for q in range(2):
+                B(-.6 + i * .19 + j * .095, -.62 + q * .2, .07 + j * .14, .17, .18, .13, rng.choice(['DEAE82', 'ECBC90', 'D3A57E']))
+    # marble slabs leaning on an A-frame and lying flat on bearers
+    for s2 in [-1, 1]: rod((.55, -.6 + s2 * .2, 0), (.55, -.6, .45), .014, wood)
+    for k in range(4): B(.48 - k * .035, -.6, .22, .02, .34, .42, M)
+    for k in range(3): B(.55 + k * 0, -.18, .05 + k * .035, .42, .26, .03, M)
+    for s2 in [-1, 1]: B(.55 + s2 * .15, -.18, .015, .04, .3, .03, wood)
+    # brick stacks on pallets and clay in baskets
+    for (bx, by) in [(-.6, .2), (-.3, .2)]:
+        B(bx, by, .02, .24, .24, .04, wood)
+        for k in range(5):
+            for q in range(3): B(bx - .07 + q * .07, by, .055 + k * .035, .06, .22 if k % 2 else .1, .03, 'C74C25')
+    for (x, y) in [(-.65, .6), (-.5, .7), (-.7, .78)]:
+        revolve(x, y, 0, [[0, 0], [.05, 0], [.065, .09], [0, .09]], straw, 8); RK(x, y, .09, .045, .02, '91704D')
+    # lifting tripod (shear legs) with a pulley and a block hanging
+    tx, ty = .15, .25
+    for k in range(3):
+        a = k * math.tau / 3 + .4; rod((tx + .3 * math.cos(a), ty + .3 * math.sin(a), 0), (tx, ty, 1.0), .02, wood)
+    C(tx, ty, .97, .035, .03, light)
+    rod((tx, ty, .95), (tx, ty, .42), .005, straw); B(tx, ty, .34, .2, .16, .14, 'ECBC90')
+    rod((tx, ty, .5), (tx + .32, ty - .3, .02), .005, straw)
+    # windlass at the foot of the tripod
+    for s2 in [-1, 1]: B(tx + .38, ty - .3 + s2 * .1, .1, .04, .04, .2, wood)
+    rod((tx + .38, ty - .42, .18), (tx + .38, ty - .18, .18), .025, light)
+    # mason's bench with tools and chippings
+    B(.55, .55, .14, .3, .14, .03, plank); B(.43, .55, .07, .03, .12, .12, wood); B(.67, .55, .07, .03, .12, .12, wood)
+    B(.5, .55, .17, .12, .08, .06, 'ECBC90')
+    for _ in range(12): RK(.45 + rng.uniform(-.2, .2), .7 + rng.uniform(-.08, .08), .008, .012, .006, rng.choice(['ECBC90', 'DEAE82', M]))
+    return 2
+
+
+def strongroom(rng):
+    """Small solid stone storehouse with a heavy barred door; ore baskets outside, bars and ingots in the doorway."""
+    r.meshes.clear()
+    x, y, w, d, h = -.05, -.22, 1.1, .95, .78
+    B(x, y, .05, w + .08, d + .08, .1, 'D3A57E')
+    B(x, y, h / 2 + .05, w, d, h, 'DEAE82')
+    for a in [-1, 1]:
+        for b in [-1, 1]: B(x + a * (w / 2), y + b * (d / 2), h / 2 + .05, .1, .1, h + .02, 'ECBC90')     # quoins
+    for zz in [.3, .55]: B(x, y, zz, w + .02, d + .02, .025, 'D3A57E')
+    B(x, y, h + .065, w + .06, d + .06, .03, 'ECBC90')
+    roof(x, y, w + .1, d + .1, h + .08, .18, 'x', False)
+    f = y + d / 2
+    # deep stone door frame, heavy plank door with iron straps and studs, crossbar in brackets
+    for s2 in [-1, 1]: B(x + s2 * .17, f + .03, .32, .08, .08, .5, 'ECBC90')
+    B(x, f + .03, .6, .44, .09, .08, 'ECBC90')
+    B(x, f + .005, .31, .26, .02, .46, D)
+    B(x, f + .02, .31, .24, .015, .44, plank)
+    for zz in [.15, .31, .47]: B(x, f + .03, zz, .24, .008, .03, iron)
+    for zz in [.15, .31, .47]:
+        for q in [-.08, 0, .08]: RK(x + q, f + .036, zz, .007, .007, iron)
+    B(x, f + .055, .34, .34, .025, .03, iron)
+    for s2 in [-1, 1]: B(x + s2 * .19, f + .05, .34, .03, .04, .06, iron)
+    RK(x + .07, f + .04, .26, .02, .02, 'C7A76A')               # lock plate
+    # barred slit windows
+    for s2 in [-1, 1]:
+        B(x + s2 * .35, f + .004, .55, .07, .02, .1, D)
+        for q in [-.015, .015]: B(x + s2 * .35 + q, f + .012, .55, .008, .008, .1, iron)
+        B(x + w / 2 + .004, y + s2 * .22, .55, .02, .07, .1, D)
+    # outside: ore baskets, ingots stacked on a pallet, a scale, and a guard's bench
+    for (bx, by, c) in [(.55, .55, RED), (.7, .4, '91704D'), (.42, .72, RED)]:
+        revolve(bx, by, 0, [[0, 0], [.06, 0], [.075, .1], [0, .1]], straw, 8)
+        for k in range(4): RK(bx + rng.uniform(-.03, .03), by + rng.uniform(-.03, .03), .1, .025, .02, c)
+    B(-.45, .55, .02, .3, .22, .04, wood)
+    for k in range(4):
+        for q in range(4 - k): B(-.55 + q * .07 + k * .035, .55, .055 + k * .03, .06, .18, .028, '4A4540' if (q + k) % 3 else 'C7A76A')
+    rod((.1, .6, 0), (.1, .6, .42), .015, wood); rod((.0, .6, .42), (.2, .6, .42), .01, wood)
+    for s2 in [-1, 1]: rod((.1 + s2 * .1, .6, .42), (.1 + s2 * .1, .6, .3), .003, straw); C(.1 + s2 * .1, .6, .29, .045, .01, bronze)
+    B(-.55, f + .08, .12, .3, .1, .03, plank); B(-.66, f + .08, .06, .04, .08, .1, wood); B(-.44, f + .08, .06, .04, .08, .1, wood)
     return 2
 
 
 CIVIC = {'well', 'temple'}  # forum roof clay; storage buildings keep the farm/lumberyard clay
-BUILDERS = {'bloomery': bloomery, 'sawmill': sawmill, 'well': well, 'granary': granary, 'warehouse': warehouse, 'temple': temple}
+BUILDERS = {'woodyard': woodyard, 'stoneyard': stoneyard, 'strongroom': strongroom, 'bloomery': bloomery, 'sawmill': sawmill, 'well': well, 'granary': granary, 'warehouse': warehouse, 'temple': temple}
 
 
 def build(kind):
-    rng = random.Random({'bloomery': 61, 'sawmill': 53, 'well': 11, 'granary': 23, 'warehouse': 37, 'temple': 41}[kind])
+    rng = random.Random({'woodyard': 71, 'stoneyard': 73, 'strongroom': 79, 'bloomery': 61, 'sawmill': 53, 'well': 11, 'granary': 23, 'warehouse': 37, 'temple': 41}[kind])
     n = BUILDERS[kind](rng)
     V = np.concatenate([m.vertices for m in r.meshes]); assert np.abs(V[:, :2]).max() <= n / 2 + 1e-5, (kind, V.min(0), V.max(0))
     zscale = math.sqrt(8192 - 2 * 41.5 ** 2); off = []

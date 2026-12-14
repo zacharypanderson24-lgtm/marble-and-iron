@@ -38,7 +38,7 @@ def ident(rel):
             if p[2]=='herd': return f"agr_herd_{title(p[3][5:])}"
             if p[2] in ('vineyard','olivegrove'): return f"agr_{p[3]}"
             return {'livestock_farm':'agr_2x2_LivestockFarm','fishing_hut':'agr_2x2_FishingHut','hunting_lodge':'agr_2x2_HuntingLodge','gatherer_hut':'agr_1x1_GathererHut'}[p[2]]
-        return {'bloomery':'ind_2x2_Bloomery','sawmill':'ind_2x2_Sawmill','well':'civ_1x1_Well','temple':'civ_2x2_Temple','granary':'ind_2x2_Granary','warehouse':'ind_2x2_Warehouse'}[p[1]]
+        return {'bloomery':'ind_2x2_Bloomery','woodyard':'ind_2x2_Woodyard','stoneyard':'ind_2x2_Stoneyard','strongroom':'ind_2x2_Strongroom','sawmill':'ind_2x2_Sawmill','well':'civ_1x1_Well','temple':'civ_2x2_Temple','granary':'ind_2x2_Granary','warehouse':'ind_2x2_Warehouse'}[p[1]]
 def jobs():
     pats=['town_work/residential/*/*/merchant_house_textured.glb','town_work/apartments/*/*/merchant_house_textured.glb',
           'insula_washcourt/E_washcourt/*.glb','civic/3x3/forum/*.glb','industrial_3x3/quarry/*.glb','industrial_3x3/lumberyard/*.glb',
