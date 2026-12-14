@@ -32,6 +32,8 @@ Milestones follow master brief §66–76. Work packages for Milestone One are in
 
 ## Characters, first slice (ahead of Milestone 3)
 - [ ] Council, governors and generals (D42; 2026-12-14, awaiting a run in Unity): a pool of important people with five archetypes and five skills, generator portraits that change clothes with the post, a five-seat council, governors for settlements of your realm, generals for formations, each with real effects; ageing, death, new arrivals, skill from years in office; Court window. Still to do: loyalty, ambition, wealth and influence politics (brief §27), salaries, government forms (§25), provincial priorities (§26), save/load (1.9), hair greying (D10).
+## Trade, first slice (ahead of Milestones 2 and 8)
+- [ ] Land and maritime trade (D40, D41; 2026-12-14, awaiting a run in Unity): markets on every world-map settlement with prices from their land, gluts and shortages; market, caravanserai, harbour and shipyard on a new Trade tab; caravans of the army's pack animals and carts, ships built at the shipyard; standing trade routes by land or sea with tariffs, bandits, pirates, storms and a closed winter sea; Trade window (routes, new route, markets, fleet, ledger) and routes drawn on the world map. Still to do: AI merchants visiting your market, river barges, blockades and war closing routes, piracy as an actual enemy fleet, naval warfare (milestone 8), markets inside the city distributing goods to homes (milestone 2).
 
 ## Later
 2 Economy & urban development · 3 Characters & government · 4 Local defence & combat · 5 Siege warfare · 6 Regional world · 7 Diplomacy & campaigns · 8 Naval · 9 Civilization depth · 10 Balancing & release
