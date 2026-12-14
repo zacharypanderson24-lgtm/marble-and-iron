@@ -118,7 +118,7 @@ namespace MarbleIron.Presentation
             GUI.color = TotalColor;
             GUI.DrawTexture(new Rect(x, y + 6, 14, 4), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUI.Label(new Rect(x + 20, y, iw, 20), $"Total {pop.Total:N0}   ·   food for {pop.Food:N0}   ·   jobs {pop.CommonJobs:N0} common, {pop.SkilledJobs:N0} skilled", _small);
+            GUI.Label(new Rect(x + 20, y, iw, 20), $"Total {pop.Total:N0}   ·   food production feeds {pop.Food:N0}   ·   jobs {pop.CommonJobs:N0} common, {pop.SkilledJobs:N0} skilled", _small);
             y += 24;
             GUI.Label(new Rect(x + 20, y, 170, 18), "Class (housing level)", _small);
             GUI.Label(new Rect(x + 190, y, 90, 18), "People / beds", _small);
@@ -136,13 +136,14 @@ namespace MarbleIron.Presentation
                 y += 22;
                 string note = pop.NeedsZoning(sc) ? $"Wants homes: zone level {c + 1} houses or apartments by a road"
                     : pop.Demand(sc) > 0 ? "Homes are being built on its zones"
+                    : pop.FoodLimited && pop.Count(sc) >= pop.Target(sc) ? "No demand: not enough food production (farms, herds, fishing)"
                     : pop.Target(sc) == 0 ? NoTargetReason(sc)
                     : "Enough homes";
                 GUI.Label(new Rect(x + 20, y, iw - 20, 18), note, _small);
                 y += 24;
             }
             GUI.Label(new Rect(x, y + 2, iw, 34),
-                "Commons come with jobs, working citizens with skilled work and the commons, merchants with trade, aristocrats with a civic building. Everyone needs food.", _small);
+                "Commons come with jobs, working citizens with skilled work and the commons, merchants with trade, aristocrats with a civic building. Growth stops where food production stops.", _small);
         }
 
         private static string ShortDate(int day)

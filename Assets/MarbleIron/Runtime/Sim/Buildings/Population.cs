@@ -43,8 +43,8 @@ namespace MarbleIron.Sim.Buildings
 
         /// <summary>Settlers the land supports with no buildings at all (foraging, the founding families).</summary>
         public const int BaseCommon = 40;
-        /// <summary>People fed by each field, and by the land with no fields.</summary>
-        public const int FoodPerField = 12, BaseFood = 60;
+        /// <summary>Stand-in for worlds without a food system (bare tests): people fed with no fields, and by each field.</summary>
+        public const int BaseFood = 60, FoodPerField = 12;
 
         private readonly World _world;
         private readonly int[] _count = new int[ClassCount], _capacity = new int[ClassCount], _target = new int[ClassCount];
@@ -68,8 +68,14 @@ namespace MarbleIron.Sim.Buildings
         public int Capacity(SocialClass c) => _capacity[(int)c];
         /// <summary>How many people of this class the settlement supports now.</summary>
         public int Target(SocialClass c) => _target[(int)c];
-        /// <summary>Food the settlement produces, in people fed.</summary>
+        /// <summary>
+        /// People the settlement's food can keep fed until the next harvest and beyond (see FoodSupported):
+        /// production from fields, herds, fishing, hunting and gathering, and the store. No class has housing
+        /// demand beyond this, and people leave when it falls below the population.
+        /// </summary>
         public int Food { get; private set; }
+        /// <summary>True when food, not jobs or homes, is what stops the town growing.</summary>
+        public bool FoodLimited { get; private set; }
         /// <summary>Jobs for common and for skilled workers (PROVISIONAL stand-ins until 1.7).</summary>
         public int CommonJobs { get; private set; }
         public int SkilledJobs { get; private set; }
@@ -129,7 +135,7 @@ namespace MarbleIron.Sim.Buildings
         /// common = 40 + 1.5 per common job; working = 1.5 per skilled job + 1 per 6 common;
         /// merchants = 1 per 12 common and working (1 per 8 with a civic building); aristocracy = 1 per 30 of
         /// everyone else, and only with a civic building. Then everyone together is held to the food supply
-        /// (60 + 12 per field), cutting the lower classes last.
+        /// (<see cref="Food"/>: what farms, herds and food buildings produce), cutting the lower classes last.
         /// </summary>
         private void ComputeTargets()
         {
@@ -139,7 +145,7 @@ namespace MarbleIron.Sim.Buildings
             {
                 var t = b.Type;
                 if (t.IsHousing) continue;
-                if (Farmland.IsField(t)) { fields++; commonJobs += 1; continue; }
+                if (Farmland.IsField(t) || Farmland.IsPasture(t)) { fields++; commonJobs += 1; continue; }
                 switch (t.Category)
                 {
                     case "agriculture": commonJobs += 6; break;                       // farmhouse
@@ -150,7 +156,7 @@ namespace MarbleIron.Sim.Buildings
             }
             CommonJobs = commonJobs;
             SkilledJobs = skilledJobs;
-            Food = BaseFood + FoodPerField * fields;
+            Food = FoodSupported(fields);
 
             int common = BaseCommon + commonJobs * 3 / 2;
             int working = skilledJobs * 3 / 2 + _count[0] / 6;
@@ -160,12 +166,35 @@ namespace MarbleIron.Sim.Buildings
             // Food: the top classes give way first, then the common people.
             int food = Food;
             int[] t4 = { common, working, merchants, aristocracy };
+            FoodLimited = common + working + merchants + aristocracy > food;
             for (int c = 0; c < ClassCount; c++)
             {
                 if (t4[c] > food) t4[c] = food;
                 food -= t4[c];
             }
             for (int c = 0; c < ClassCount; c++) _target[c] = t4[c] + ExtraTarget[c];
+        }
+
+        /// <summary>
+        /// People the food can keep fed from now on, so growth never outruns it. Field crops all come in at the
+        /// harvest (the year's last day) and herds, fishing, hunting and gathering a little every month, so:
+        /// what comes in monthly, plus the store shared over the months left to the next harvest; and never more
+        /// than a year's production (or a year's store, while a store outlasts production) spread over the year.
+        /// When anyone went hungry last month, only those who ate are supported.
+        /// </summary>
+        private int FoodSupported(int fields)
+        {
+            var supply = _world.Food;
+            if (supply == null) return BaseFood + FoodPerField * fields;   // bare test worlds
+            int months = GameDate.MonthsPerYear;
+            int monthly = (supply.ForecastYear - supply.FieldForecastYear) / months;
+            int dayOfYear = _world.Date.Day % GameDate.DaysPerYear;
+            int monthsToHarvest = Math.Max(1, (GameDate.DaysPerYear - 1 - dayOfYear + GameDate.DaysPerMonth - 1) / GameDate.DaysPerMonth);
+            int untilHarvest = monthly + supply.Total / monthsToHarvest;
+            int sustained = Math.Max(supply.ForecastYear, supply.Total) / months;
+            int fed = Math.Min(untilHarvest, sustained);
+            if (supply.ShortLastMonth > 0) fed = Math.Min(fed, Math.Max(0, Total - supply.ShortLastMonth));
+            return fed;
         }
 
         /// <summary>People move into free beds of their class, up to the target, or leave homes above it.</summary>

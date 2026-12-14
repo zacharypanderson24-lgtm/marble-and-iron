@@ -57,6 +57,8 @@ namespace MarbleIron.Sim.Food
 
         /// <summary>Food units a year the current fields, herds and food buildings are expected to give.</summary>
         public int ForecastYear { get; private set; }
+        /// <summary>The part of <see cref="ForecastYear"/> that comes from fields, all of it at the harvest; the rest comes in month by month.</summary>
+        public int FieldForecastYear { get; private set; }
 
         /// <summary>
         /// How many people the settlement can feed (read by Population): the larger of a year's expected food
@@ -129,14 +131,14 @@ namespace MarbleIron.Sim.Food
 
         private int Forecast()
         {
-            int food = 0;
+            int food = 0, fields = 0;
             int bonus = FieldBonus();
             foreach (var b in _world.Buildings.All)
             {
                 if (Farmland.IsField(b.Type))
                 {
                     var crop = _world.Farmland.CropAt(b.Origin.X, b.Origin.Y);
-                    if (Agriculture.IsFood(Agriculture.Produce(crop))) food += FieldYield(crop, b.Origin.X, b.Origin.Y, bonus);
+                    if (Agriculture.IsFood(Agriculture.Produce(crop))) fields += FieldYield(crop, b.Origin.X, b.Origin.Y, bonus);
                 }
                 else if (Farmland.IsPasture(b.Type))
                 {
@@ -147,7 +149,8 @@ namespace MarbleIron.Sim.Food
                 else if (FoodBuildings.Gathers(b.Type) != ResourceKind.None)
                     food += FoodBuildings.MonthlyCatch(_world, b) * GameDate.MonthsPerYear;
             }
-            return food;
+            FieldForecastYear = fields;
+            return food + fields;
         }
 
         // ---- Harvest ----

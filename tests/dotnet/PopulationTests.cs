@@ -34,8 +34,8 @@ namespace MarbleIron.Tests
             var p = sim.World.Population;
             var at = HousingTests.FlatSquare(sim.World, 9);
             HousingTests.Street(sim, at, 9, ZoneKind.LowDensityHousing, 1);
-            sim.RunDays(240);
-            Assert.Equal(Population.BaseCommon, p.Target(SocialClass.Common), "no jobs: only the founding families");
+            sim.RunDays(120);
+            Assert.Equal(System.Math.Min(Population.BaseCommon, p.Food), p.Target(SocialClass.Common), "no jobs: only the founding families, if the store feeds them");
             Assert.Equal(p.Target(SocialClass.Common), p.Count(SocialClass.Common), "the common people moved in");
             Assert.That(p.Capacity(SocialClass.Common) >= p.Count(SocialClass.Common), "everyone has a bed");
             Assert.That(p.Capacity(SocialClass.Common) < p.Target(SocialClass.Common) + 3 * 6 * 2, "homes stop when demand is met: " + p.Capacity(SocialClass.Common));
@@ -60,7 +60,7 @@ namespace MarbleIron.Tests
             sim.Tick();
             var c = HousingTests.FlatSquare(sim.World, 9);
             HousingTests.Street(sim, c, 9, ZoneKind.LowDensityHousing, 4);
-            sim.RunDays(240);
+            sim.RunDays(GameDate.DaysPerYear + 30);   // past the first harvest
             Assert.That(Homes(sim, 1) > 0 && Homes(sim, 2) > 0, "commons and working citizens have homes");
             Assert.Equal(0, Homes(sim, 4), "no aristocrats, no level-4 homes");
             Assert.That(p.Count(SocialClass.Working) > 0, "working citizens moved in");
@@ -68,7 +68,7 @@ namespace MarbleIron.Tests
             var f = HousingTests.FlatSquare(sim.World, 3);
             Assert.That(sim.Submit(new PlaceBuildingCommand("civ_3x3_Forum", f)).Accepted, "forum");
             sim.RunDays(240);
-            Assert.That(p.Food > Population.BaseFood, "the fields feed people");
+            Assert.That(p.Food > Population.BaseFood, "the harvest feeds people");
             Assert.That(p.Target(SocialClass.Aristocracy) > 0, "a forum draws an aristocracy");
             Assert.That(Homes(sim, 4) > 0, "and their homes are built on level-4 land");
             Assert.That(p.Total <= p.Food, $"everyone is fed: {p.Total} of {p.Food}");
@@ -88,11 +88,52 @@ namespace MarbleIron.Tests
                 sim.Tick();
             }
             sim.RunDays(120);
-            Assert.Equal(Population.BaseFood, p.Food, "no fields");
+            Assert.That(p.Food <= Population.BaseFood, "no fields: only the starting store, a year for 60");
             int sum = 0;
             for (int c = 0; c < Population.ClassCount; c++) sum += p.Target((SocialClass)c);
             Assert.That(sum <= p.Food, $"targets fit the food: {sum} of {p.Food}");
-            Assert.That(p.Total <= p.Food, "and so do the people");
+            Assert.That(p.Total <= p.Food + 5, $"and so do the people, give or take those leaving as the store runs down: {p.Total} of {p.Food}");
+            Assert.Equal(0, sim.World.Food.ShortLastMonth, "nobody went hungry");
+        }
+
+        [Test]
+        public static void NoFoodProductionNoGrowth()
+        {
+            var sim = HousingTests.NewGame(demand: false);
+            var p = sim.World.Population;
+            var at = HousingTests.FlatSquare(sim.World, 9);
+            HousingTests.Street(sim, at, 9, ZoneKind.DenseHousing, 1);
+            var f = HousingTests.FlatSquare(sim.World, 3);
+            Assert.That(sim.Submit(new PlaceBuildingCommand("civ_3x3_Forum", f)).Accepted, "forum: plenty of jobs");
+            sim.RunDays(60);
+            Assert.That(p.Total <= Population.BaseFood && p.Total > 0, "the starting store feeds the founders: " + p.Total);
+            Assert.That(p.FoodLimited, "jobs want more people than the food allows");
+            int homes = sim.World.Buildings.All.Count(b => b.Type.IsHousing);
+            int peak = p.Total;
+            sim.RunDays(GameDate.DaysPerYear);
+            Assert.Equal(0, sim.World.Food.ForecastYear, "no production");
+            for (int c = 0; c < Population.ClassCount; c++) Assert.That(p.Demand((SocialClass)c) <= 0, $"no demand for class {c} without food production");
+            Assert.Equal(homes, sim.World.Buildings.All.Count(b => b.Type.IsHousing), "no new homes");
+            Assert.That(p.Total < peak, $"people leave as the store runs down: {peak} -> {p.Total}");
+        }
+
+        [Test]
+        public static void GrowthWaitsForTheHarvest()
+        {
+            var sim = HousingTests.NewGame(demand: false);
+            var p = sim.World.Population;
+            Farm(sim);
+            var at = HousingTests.FlatSquare(sim.World, 9);
+            HousingTests.Street(sim, at, 9, ZoneKind.DenseHousing, 1);
+            var f = HousingTests.FlatSquare(sim.World, 3);
+            Assert.That(sim.Submit(new PlaceBuildingCommand("civ_3x3_Forum", f)).Accepted, "forum");
+            sim.RunDays(300);
+            Assert.That(sim.World.Food.FieldForecastYear > 0, "fields growing");
+            Assert.That(p.Total <= Population.BaseFood + 5, "before the first harvest the store limits the town: " + p.Total);
+            Assert.Equal(0, sim.World.Food.ShortLastMonth, "nobody went hungry");
+            sim.RunDays(150);
+            Assert.That(p.Total > Population.BaseFood + 20, "after the harvest it grows: " + p.Total);
+            Assert.Equal(0, sim.World.Food.ShortLastMonth, "still nobody hungry");
         }
 
         [Test]
