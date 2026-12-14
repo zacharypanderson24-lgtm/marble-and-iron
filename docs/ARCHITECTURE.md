@@ -12,9 +12,9 @@ Full rationale: the [Milestone Zero doc](https://claude.ai/artifact/3txVvUca3ggS
 | `MI.Portraits.Core` | Core | V63 composer, rules, generator. **No UnityEngine.** | done |
 | `MI.Persistence` | Sim | Versioned saves, migrations, atomic writes, autosave | Milestone 1 |
 | `MI.Portraits.Unity` | Portraits.Core | Sprite loading, portrait texture cache, `PortraitImage` | done |
-| `MI.Presentation` | Sim (read-only) | `GameBootstrap` (drives ticks from real time), dev overlay, `IsoCamera`, chunked `TerrainView`; later pooled sprites, touch camera | started |
+| `MI.Presentation` | Sim (read-only) | `GameBootstrap` (drives ticks from real time), dev overlay, `IsoCamera` projection, `CameraController` (pan, pinch, four views), chunked `TerrainView`; later building views | started |
 | `MI.UI` | Sim, Presentation | UI Toolkit screens, touch input, safe areas | Milestone 1 |
-| `MI.Editor` | all | Import rules, Portrait Lab, dev tools | started |
+| `MI.Editor` | all | Import rules, Portrait Lab, `.mimesh` building importer, Building Gallery, dev tools | started |
 
 ## Rules
 

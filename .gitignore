@@ -37,3 +37,11 @@ sysinfo.txt
 
 # Node tooling
 node_modules/
+
+# Secrets: never commit signing keys or env files
+*.keystore
+*.jks
+*.p12
+*.pem
+.env
+.env.*

@@ -22,9 +22,28 @@ Material:
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
-    m_TexEnvs: []
+    m_TexEnvs:
+    - _Grass:
+        m_Texture: {fileID: 2800000, guid: 29c7893772db465584a4c7b36aa7ae8c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Meadow:
+        m_Texture: {fileID: 2800000, guid: c88bbdb33a1c4a18a46ef4679f54b7eb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Rock:
+        m_Texture: {fileID: 2800000, guid: 96c06fbcbf134bc79edc9cb2e4b68fc3, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Stony:
+        m_Texture: {fileID: 2800000, guid: ffc526303a13438cb5c15d6db558caab, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
-    m_Colors: []
+    m_Floats:
+    - _HeightBlend: 0.18
+    - _TilesPerTexture: 4
+    m_Colors:
+    - _ForestColor: {r: 0.149, g: 0.322, b: 0.173, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

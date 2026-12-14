@@ -1,0 +1,5337 @@
+{
+ "version": 1,
+ "atlas": "BuildingAtlas.png",
+ "models": [
+  {
+   "id": "agr_1x1_GathererHut",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 812,
+   "vertices": 2082,
+   "trianglesOriginal": 4260,
+   "source": "public_works_v1/food/gatherer_hut/gatherer_hut.glb",
+   "boundsMin": [
+    -0.4837,
+    -0.006,
+    -0.4431
+   ],
+   "boundsMax": [
+    0.4316,
+    0.56,
+    0.4938
+   ]
+  },
+  {
+   "id": "agr_2x2_Farmhouse",
+   "category": "agriculture",
+   "footprint": 2,
+   "triangles": 4310,
+   "vertices": 8773,
+   "trianglesOriginal": 9606,
+   "source": "farm_revision_v4/farmhouse_revised_nodirt.glb",
+   "boundsMin": [
+    -0.8525,
+    0.0,
+    -0.8955
+   ],
+   "boundsMax": [
+    0.9775,
+    0.9671,
+    0.93
+   ]
+  },
+  {
+   "id": "agr_2x2_FishingHut",
+   "category": "agriculture",
+   "footprint": 2,
+   "triangles": 1752,
+   "vertices": 3451,
+   "trianglesOriginal": 2896,
+   "source": "public_works_v1/food/fishing_hut/fishing_hut.glb",
+   "boundsMin": [
+    -0.7351,
+    -0.2,
+    -0.912
+   ],
+   "boundsMax": [
+    0.76,
+    0.7,
+    0.93
+   ]
+  },
+  {
+   "id": "agr_2x2_HuntingLodge",
+   "category": "agriculture",
+   "footprint": 2,
+   "triangles": 1707,
+   "vertices": 3995,
+   "trianglesOriginal": 10736,
+   "source": "public_works_v1/food/hunting_lodge/hunting_lodge.glb",
+   "boundsMin": [
+    -0.95,
+    -0.0296,
+    -0.9687
+   ],
+   "boundsMax": [
+    0.9741,
+    0.809,
+    0.9622
+   ]
+  },
+  {
+   "id": "agr_2x2_LivestockFarm",
+   "category": "agriculture",
+   "footprint": 2,
+   "triangles": 3069,
+   "vertices": 6619,
+   "trianglesOriginal": 8024,
+   "source": "public_works_v1/food/livestock_farm/livestock_farm.glb",
+   "boundsMin": [
+    -0.9104,
+    0.0,
+    -0.9
+   ],
+   "boundsMax": [
+    0.9555,
+    0.9371,
+    0.917
+   ]
+  },
+  {
+   "id": "agr_field_growing_00",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4280,
+   "vertices": 7074,
+   "trianglesOriginal": 5536,
+   "source": "agriculture/1x1/field_growing/mask_00/field_growing_00_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_01",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4476,
+   "vertices": 7765,
+   "trianglesOriginal": 5776,
+   "source": "agriculture/1x1/field_growing/mask_01/field_growing_01_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_02",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4288,
+   "vertices": 7362,
+   "trianglesOriginal": 5680,
+   "source": "agriculture/1x1/field_growing/mask_02/field_growing_02_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_03",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4496,
+   "vertices": 8106,
+   "trianglesOriginal": 5944,
+   "source": "agriculture/1x1/field_growing/mask_03/field_growing_03_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_04",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4476,
+   "vertices": 7765,
+   "trianglesOriginal": 5776,
+   "source": "agriculture/1x1/field_growing/mask_04/field_growing_04_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_05",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4672,
+   "vertices": 8456,
+   "trianglesOriginal": 6016,
+   "source": "agriculture/1x1/field_growing/mask_05/field_growing_05_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_06",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4496,
+   "vertices": 8106,
+   "trianglesOriginal": 5944,
+   "source": "agriculture/1x1/field_growing/mask_06/field_growing_06_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_07",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4704,
+   "vertices": 8850,
+   "trianglesOriginal": 6208,
+   "source": "agriculture/1x1/field_growing/mask_07/field_growing_07_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_08",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4288,
+   "vertices": 7362,
+   "trianglesOriginal": 5680,
+   "source": "agriculture/1x1/field_growing/mask_08/field_growing_08_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_09",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4496,
+   "vertices": 8106,
+   "trianglesOriginal": 5944,
+   "source": "agriculture/1x1/field_growing/mask_09/field_growing_09_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_10",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4300,
+   "vertices": 7652,
+   "trianglesOriginal": 5824,
+   "source": "agriculture/1x1/field_growing/mask_10/field_growing_10_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_11",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4518,
+   "vertices": 8448,
+   "trianglesOriginal": 6112,
+   "source": "agriculture/1x1/field_growing/mask_11/field_growing_11_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_12",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4496,
+   "vertices": 8106,
+   "trianglesOriginal": 5944,
+   "source": "agriculture/1x1/field_growing/mask_12/field_growing_12_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_13",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4704,
+   "vertices": 8850,
+   "trianglesOriginal": 6208,
+   "source": "agriculture/1x1/field_growing/mask_13/field_growing_13_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_14",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4518,
+   "vertices": 8448,
+   "trianglesOriginal": 6112,
+   "source": "agriculture/1x1/field_growing/mask_14/field_growing_14_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_growing_15",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 4736,
+   "vertices": 9244,
+   "trianglesOriginal": 6400,
+   "source": "agriculture/1x1/field_growing/mask_15/field_growing_15_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1048,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_00",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2840,
+   "vertices": 2758,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_00/field_ploughed_00_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_01",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2796,
+   "vertices": 2729,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_01/field_ploughed_01_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_02",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2704,
+   "vertices": 2614,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_02/field_ploughed_02_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_03",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2648,
+   "vertices": 2566,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_03/field_ploughed_03_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_04",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2796,
+   "vertices": 2729,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_04/field_ploughed_04_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_05",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2752,
+   "vertices": 2700,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_05/field_ploughed_05_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_06",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2648,
+   "vertices": 2566,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_06/field_ploughed_06_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_07",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2592,
+   "vertices": 2518,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_07/field_ploughed_07_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_08",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2704,
+   "vertices": 2614,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_08/field_ploughed_08_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_09",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2648,
+   "vertices": 2566,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_09/field_ploughed_09_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_10",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2572,
+   "vertices": 2472,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_10/field_ploughed_10_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_11",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2502,
+   "vertices": 2404,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_11/field_ploughed_11_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_12",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2648,
+   "vertices": 2566,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_12/field_ploughed_12_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_13",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2592,
+   "vertices": 2518,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_13/field_ploughed_13_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_14",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2502,
+   "vertices": 2404,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_14/field_ploughed_14_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ploughed_15",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2432,
+   "vertices": 2336,
+   "trianglesOriginal": 4096,
+   "source": "agriculture/1x1/field_ploughed/mask_15/field_ploughed_15_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.0,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_00",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 7640,
+   "vertices": 17128,
+   "trianglesOriginal": 18976,
+   "source": "agriculture/1x1/field_ripe/mask_00/field_ripe_00_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_01",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 8396,
+   "vertices": 19497,
+   "trianglesOriginal": 21456,
+   "source": "agriculture/1x1/field_ripe/mask_01/field_ripe_01_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_02",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 7984,
+   "vertices": 18422,
+   "trianglesOriginal": 20464,
+   "source": "agriculture/1x1/field_ripe/mask_02/field_ripe_02_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_03",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 8808,
+   "vertices": 21012,
+   "trianglesOriginal": 23192,
+   "source": "agriculture/1x1/field_ripe/mask_03/field_ripe_03_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_04",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 8396,
+   "vertices": 19495,
+   "trianglesOriginal": 21456,
+   "source": "agriculture/1x1/field_ripe/mask_04/field_ripe_04_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_05",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 9152,
+   "vertices": 21864,
+   "trianglesOriginal": 23936,
+   "source": "agriculture/1x1/field_ripe/mask_05/field_ripe_05_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_06",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 8808,
+   "vertices": 21008,
+   "trianglesOriginal": 23192,
+   "source": "agriculture/1x1/field_ripe/mask_06/field_ripe_06_textured.glb",
+   "boundsMin": [
+    -0.5038,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_07",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 9632,
+   "vertices": 23598,
+   "trianglesOriginal": 25920,
+   "source": "agriculture/1x1/field_ripe/mask_07/field_ripe_07_textured.glb",
+   "boundsMin": [
+    -0.5038,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_08",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 7984,
+   "vertices": 18416,
+   "trianglesOriginal": 20464,
+   "source": "agriculture/1x1/field_ripe/mask_08/field_ripe_08_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_09",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 8808,
+   "vertices": 21006,
+   "trianglesOriginal": 23192,
+   "source": "agriculture/1x1/field_ripe/mask_09/field_ripe_09_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_10",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 8332,
+   "vertices": 19712,
+   "trianglesOriginal": 21952,
+   "source": "agriculture/1x1/field_ripe/mask_10/field_ripe_10_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_11",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 9222,
+   "vertices": 22522,
+   "trianglesOriginal": 24928,
+   "source": "agriculture/1x1/field_ripe/mask_11/field_ripe_11_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_12",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 8808,
+   "vertices": 21004,
+   "trianglesOriginal": 23192,
+   "source": "agriculture/1x1/field_ripe/mask_12/field_ripe_12_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_13",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 9632,
+   "vertices": 23594,
+   "trianglesOriginal": 25920,
+   "source": "agriculture/1x1/field_ripe/mask_13/field_ripe_13_textured.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_14",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 9222,
+   "vertices": 22518,
+   "trianglesOriginal": 24928,
+   "source": "agriculture/1x1/field_ripe/mask_14/field_ripe_14_textured.glb",
+   "boundsMin": [
+    -0.5038,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_field_ripe_15",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 10112,
+   "vertices": 25328,
+   "trianglesOriginal": 27904,
+   "source": "agriculture/1x1/field_ripe/mask_15/field_ripe_15_textured.glb",
+   "boundsMin": [
+    -0.5038,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2182,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_herd_Cattle",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 386,
+   "vertices": 862,
+   "trianglesOriginal": 1032,
+   "source": "public_works_v1/food/herd/herd_cattle/herd_cattle.glb",
+   "boundsMin": [
+    -0.196,
+    0.0,
+    -0.4
+   ],
+   "boundsMax": [
+    0.355,
+    0.2346,
+    0.0149
+   ]
+  },
+  {
+   "id": "agr_herd_Chickens",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 870,
+   "vertices": 2136,
+   "trianglesOriginal": 2812,
+   "source": "public_works_v1/food/herd/herd_chickens/herd_chickens.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.36
+   ],
+   "boundsMax": [
+    0.2273,
+    0.23,
+    0.2715
+   ]
+  },
+  {
+   "id": "agr_herd_Horses",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 316,
+   "vertices": 676,
+   "trianglesOriginal": 792,
+   "source": "public_works_v1/food/herd/herd_horses/herd_horses.glb",
+   "boundsMin": [
+    -0.2087,
+    0.0,
+    -0.4
+   ],
+   "boundsMax": [
+    0.355,
+    0.3378,
+    0.0063
+   ]
+  },
+  {
+   "id": "agr_herd_Pigs",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 462,
+   "vertices": 1170,
+   "trianglesOriginal": 1584,
+   "source": "public_works_v1/food/herd/herd_pigs/herd_pigs.glb",
+   "boundsMin": [
+    -0.2418,
+    0.0,
+    -0.2829
+   ],
+   "boundsMax": [
+    0.249,
+    0.1269,
+    0.3483
+   ]
+  },
+  {
+   "id": "agr_herd_Sheep",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 374,
+   "vertices": 886,
+   "trianglesOriginal": 1128,
+   "source": "public_works_v1/food/herd/herd_sheep/herd_sheep.glb",
+   "boundsMin": [
+    -0.0904,
+    0.0,
+    -0.4
+   ],
+   "boundsMax": [
+    0.355,
+    0.154,
+    0.2967
+   ]
+  },
+  {
+   "id": "agr_olivegrove_growing",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 528,
+   "vertices": 1480,
+   "trianglesOriginal": 4624,
+   "source": "public_works_v1/food/olivegrove/olivegrove_growing/olivegrove_growing.glb",
+   "boundsMin": [
+    -0.3993,
+    -0.0026,
+    -0.4567
+   ],
+   "boundsMax": [
+    0.4523,
+    0.3192,
+    0.4475
+   ]
+  },
+  {
+   "id": "agr_olivegrove_ripe",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 1078,
+   "vertices": 2972,
+   "trianglesOriginal": 6620,
+   "source": "public_works_v1/food/olivegrove/olivegrove_ripe/olivegrove_ripe.glb",
+   "boundsMin": [
+    -0.4115,
+    -0.0031,
+    -0.4567
+   ],
+   "boundsMax": [
+    0.4523,
+    0.3809,
+    0.4475
+   ]
+  },
+  {
+   "id": "agr_olivegrove_young",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 536,
+   "vertices": 1528,
+   "trianglesOriginal": 4624,
+   "source": "public_works_v1/food/olivegrove/olivegrove_young/olivegrove_young.glb",
+   "boundsMin": [
+    -0.3993,
+    -0.0017,
+    -0.4567
+   ],
+   "boundsMax": [
+    0.4523,
+    0.2066,
+    0.4475
+   ]
+  },
+  {
+   "id": "agr_pasture_00",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 620,
+   "vertices": 1204,
+   "trianglesOriginal": 2464,
+   "source": "public_works_v1/food/pasture/pasture_00/pasture_00.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_01",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 536,
+   "vertices": 1080,
+   "trianglesOriginal": 2208,
+   "source": "public_works_v1/food/pasture/pasture_01/pasture_01.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_02",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 516,
+   "vertices": 1020,
+   "trianglesOriginal": 2208,
+   "source": "public_works_v1/food/pasture/pasture_02/pasture_02.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_03",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 380,
+   "vertices": 776,
+   "trianglesOriginal": 1952,
+   "source": "public_works_v1/food/pasture/pasture_03/pasture_03.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_04",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 524,
+   "vertices": 1044,
+   "trianglesOriginal": 2208,
+   "source": "public_works_v1/food/pasture/pasture_04/pasture_04.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_05",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 364,
+   "vertices": 796,
+   "trianglesOriginal": 1952,
+   "source": "public_works_v1/food/pasture/pasture_05/pasture_05.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.4849
+   ]
+  },
+  {
+   "id": "agr_pasture_06",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 404,
+   "vertices": 848,
+   "trianglesOriginal": 1952,
+   "source": "public_works_v1/food/pasture/pasture_06/pasture_06.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_07",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 220,
+   "vertices": 512,
+   "trianglesOriginal": 1696,
+   "source": "public_works_v1/food/pasture/pasture_07/pasture_07.glb",
+   "boundsMin": [
+    -0.4584,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_08",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 520,
+   "vertices": 1032,
+   "trianglesOriginal": 2208,
+   "source": "public_works_v1/food/pasture/pasture_08/pasture_08.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_09",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 388,
+   "vertices": 800,
+   "trianglesOriginal": 1952,
+   "source": "public_works_v1/food/pasture/pasture_09/pasture_09.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_10",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 360,
+   "vertices": 784,
+   "trianglesOriginal": 1952,
+   "source": "public_works_v1/food/pasture/pasture_10/pasture_10.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_11",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 220,
+   "vertices": 512,
+   "trianglesOriginal": 1696,
+   "source": "public_works_v1/food/pasture/pasture_11/pasture_11.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.4082
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_12",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 388,
+   "vertices": 800,
+   "trianglesOriginal": 1952,
+   "source": "public_works_v1/food/pasture/pasture_12/pasture_12.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_13",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 224,
+   "vertices": 524,
+   "trianglesOriginal": 1696,
+   "source": "public_works_v1/food/pasture/pasture_13/pasture_13.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4391,
+    0.18,
+    0.482
+   ]
+  },
+  {
+   "id": "agr_pasture_14",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 228,
+   "vertices": 536,
+   "trianglesOriginal": 1696,
+   "source": "public_works_v1/food/pasture/pasture_14/pasture_14.glb",
+   "boundsMin": [
+    -0.4804,
+    -0.0014,
+    -0.482
+   ],
+   "boundsMax": [
+    0.4804,
+    0.18,
+    0.4684
+   ]
+  },
+  {
+   "id": "agr_pasture_15",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 108,
+   "vertices": 324,
+   "trianglesOriginal": 1440,
+   "source": "public_works_v1/food/pasture/pasture_15/pasture_15.glb",
+   "boundsMin": [
+    -0.45,
+    -0.0014,
+    -0.326
+   ],
+   "boundsMax": [
+    0.437,
+    0.0254,
+    0.439
+   ]
+  },
+  {
+   "id": "agr_vineyard_growing",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 1874,
+   "vertices": 4764,
+   "trianglesOriginal": 12668,
+   "source": "public_works_v1/food/vineyard/vineyard_growing/vineyard_growing.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.2591,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_vineyard_ripe",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 2882,
+   "vertices": 7788,
+   "trianglesOriginal": 17148,
+   "source": "public_works_v1/food/vineyard/vineyard_ripe/vineyard_ripe.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.258,
+    0.5
+   ]
+  },
+  {
+   "id": "agr_vineyard_young",
+   "category": "agriculture",
+   "footprint": 1,
+   "triangles": 970,
+   "vertices": 2052,
+   "trianglesOriginal": 3708,
+   "source": "public_works_v1/food/vineyard/vineyard_young/vineyard_young.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.24,
+    0.5
+   ]
+  },
+  {
+   "id": "apt_setA_L1_A_Workers",
+   "category": "apartment",
+   "footprint": 2,
+   "triangles": 6323,
+   "vertices": 12551,
+   "trianglesOriginal": 11888,
+   "source": "town_work/apartments/2x2_level_I/A_workers/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.9065,
+    -0.005,
+    -0.912
+   ],
+   "boundsMax": [
+    0.8905,
+    2.473,
+    0.9165
+   ]
+  },
+  {
+   "id": "apt_setA_L1_B_Split",
+   "category": "apartment",
+   "footprint": 2,
+   "triangles": 7798,
+   "vertices": 15394,
+   "trianglesOriginal": 16068,
+   "source": "town_work/apartments/2x2_level_I/B_split/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.9065,
+    -0.005,
+    -0.912
+   ],
+   "boundsMax": [
+    0.9005,
+    2.4283,
+    0.9165
+   ]
+  },
+  {
+   "id": "apt_setA_L1_C_Setback",
+   "category": "apartment",
+   "footprint": 2,
+   "triangles": 6158,
+   "vertices": 12212,
+   "trianglesOriginal": 11132,
+   "source": "town_work/apartments/2x2_level_I/C_setback/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.9065,
+    -0.005,
+    -0.912
+   ],
+   "boundsMax": [
+    0.8855,
+    2.5063,
+    0.9165
+   ]
+  },
+  {
+   "id": "apt_setA_L1_D_Court",
+   "category": "apartment",
+   "footprint": 2,
+   "triangles": 10648,
+   "vertices": 21457,
+   "trianglesOriginal": 19732,
+   "source": "town_work/apartments/2x2_level_I/D_court/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.8205,
+    0.0,
+    -0.8605
+   ],
+   "boundsMax": [
+    0.9005,
+    2.4094,
+    0.8605
+   ]
+  },
+  {
+   "id": "apt_setA_L1_E_Washcourt",
+   "category": "apartment",
+   "footprint": 2,
+   "triangles": 8245,
+   "vertices": 16724,
+   "trianglesOriginal": 14648,
+   "source": "insula_washcourt/E_washcourt/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.902,
+    0.0,
+    -0.912
+   ],
+   "boundsMax": [
+    0.8905,
+    2.4306,
+    0.8705
+   ]
+  },
+  {
+   "id": "apt_setB_L1_A_Workers",
+   "category": "apartment",
+   "footprint": 2,
+   "triangles": 6086,
+   "vertices": 12159,
+   "trianglesOriginal": 16332,
+   "source": "town_work/apartments/levels_I_II_III/A_I_workers/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.88,
+    0.0,
+    -0.905
+   ],
+   "boundsMax": [
+    0.8305,
+    2.5249,
+    0.905
+   ]
+  },
+  {
+   "id": "apt_setB_L1_B_Split",
+   "category": "apartment",
+   "footprint": 3,
+   "triangles": 14500,
+   "vertices": 29430,
+   "trianglesOriginal": 34396,
+   "source": "town_work/apartments/levels_I_II_III/B_I_split/merchant_house_textured.glb",
+   "boundsMin": [
+    -1.38,
+    0.0,
+    -1.405
+   ],
+   "boundsMax": [
+    1.3155,
+    2.473,
+    1.405
+   ]
+  },
+  {
+   "id": "apt_setB_L2_C_Setback",
+   "category": "apartment",
+   "footprint": 2,
+   "triangles": 7131,
+   "vertices": 14793,
+   "trianglesOriginal": 21982,
+   "source": "town_work/apartments/levels_I_II_III/C_II_setback/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.88,
+    0.0,
+    -0.905
+   ],
+   "boundsMax": [
+    0.8905,
+    2.478,
+    0.905
+   ]
+  },
+  {
+   "id": "apt_setB_L2_D_Court",
+   "category": "apartment",
+   "footprint": 3,
+   "triangles": 13938,
+   "vertices": 29752,
+   "trianglesOriginal": 51292,
+   "source": "town_work/apartments/levels_I_II_III/D_II_court/merchant_house_textured.glb",
+   "boundsMin": [
+    -1.38,
+    0.0,
+    -1.405
+   ],
+   "boundsMax": [
+    1.3705,
+    2.4518,
+    1.405
+   ]
+  },
+  {
+   "id": "apt_setB_L3_E_Gallery",
+   "category": "apartment",
+   "footprint": 3,
+   "triangles": 23485,
+   "vertices": 54206,
+   "trianglesOriginal": 112384,
+   "source": "town_work/apartments/levels_I_II_III/E_III_gallery/merchant_house_textured.glb",
+   "boundsMin": [
+    -1.3884,
+    0.0,
+    -1.4011
+   ],
+   "boundsMax": [
+    1.2105,
+    3.3115,
+    1.4006
+   ]
+  },
+  {
+   "id": "apt_setB_L3_F_Terraces",
+   "category": "apartment",
+   "footprint": 3,
+   "triangles": 19404,
+   "vertices": 43931,
+   "trianglesOriginal": 84996,
+   "source": "town_work/apartments/levels_I_II_III/F_III_terraces/merchant_house_textured.glb",
+   "boundsMin": [
+    -1.3936,
+    0.0,
+    -1.4006
+   ],
+   "boundsMax": [
+    1.2805,
+    3.2583,
+    1.4012
+   ]
+  },
+  {
+   "id": "civ_1x1_Well",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 1904,
+   "vertices": 3843,
+   "trianglesOriginal": 4652,
+   "source": "public_works_v1/well/well.glb",
+   "boundsMin": [
+    -0.45,
+    0.01,
+    -0.4166
+   ],
+   "boundsMax": [
+    0.4099,
+    0.889,
+    0.3678
+   ]
+  },
+  {
+   "id": "civ_2x2_Temple",
+   "category": "civic",
+   "footprint": 2,
+   "triangles": 3654,
+   "vertices": 8183,
+   "trianglesOriginal": 14848,
+   "source": "public_works_v1/temple/temple.glb",
+   "boundsMin": [
+    -0.92,
+    0.0192,
+    -0.9021
+   ],
+   "boundsMax": [
+    0.92,
+    1.4726,
+    0.9002
+   ]
+  },
+  {
+   "id": "civ_3x3_Forum",
+   "category": "civic",
+   "footprint": 3,
+   "triangles": 16171,
+   "vertices": 32694,
+   "trianglesOriginal": 45292,
+   "source": "civic/3x3/forum/forum_textured.glb",
+   "boundsMin": [
+    -1.445,
+    0.0,
+    -1.445
+   ],
+   "boundsMax": [
+    1.445,
+    1.7376,
+    1.445
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_00",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 558,
+   "vertices": 1382,
+   "trianglesOriginal": 1268,
+   "source": "public_works_v1/military/ditch/mask_00/ditch_00.glb",
+   "boundsMin": [
+    -0.265,
+    -0.0147,
+    -0.5
+   ],
+   "boundsMax": [
+    0.265,
+    0.1347,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_01",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 346,
+   "vertices": 891,
+   "trianglesOriginal": 916,
+   "source": "public_works_v1/military/ditch/mask_01/ditch_01.glb",
+   "boundsMin": [
+    -0.265,
+    -0.0147,
+    -0.5
+   ],
+   "boundsMax": [
+    0.265,
+    0.1347,
+    0.265
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_02",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 346,
+   "vertices": 879,
+   "trianglesOriginal": 916,
+   "source": "public_works_v1/military/ditch/mask_02/ditch_02.glb",
+   "boundsMin": [
+    -0.5,
+    -0.015,
+    -0.265
+   ],
+   "boundsMax": [
+    0.265,
+    0.1347,
+    0.265
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_03",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 570,
+   "vertices": 1438,
+   "trianglesOriginal": 1292,
+   "source": "public_works_v1/military/ditch/mask_03/ditch_03.glb",
+   "boundsMin": [
+    -0.5,
+    -0.015,
+    -0.5
+   ],
+   "boundsMax": [
+    0.265,
+    0.1347,
+    0.265
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_04",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 346,
+   "vertices": 891,
+   "trianglesOriginal": 916,
+   "source": "public_works_v1/military/ditch/mask_04/ditch_04.glb",
+   "boundsMin": [
+    -0.265,
+    -0.0147,
+    -0.265
+   ],
+   "boundsMax": [
+    0.265,
+    0.1347,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_05",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 558,
+   "vertices": 1382,
+   "trianglesOriginal": 1268,
+   "source": "public_works_v1/military/ditch/mask_05/ditch_05.glb",
+   "boundsMin": [
+    -0.265,
+    -0.0147,
+    -0.5
+   ],
+   "boundsMax": [
+    0.265,
+    0.1347,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_06",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 570,
+   "vertices": 1438,
+   "trianglesOriginal": 1292,
+   "source": "public_works_v1/military/ditch/mask_06/ditch_06.glb",
+   "boundsMin": [
+    -0.5,
+    -0.015,
+    -0.265
+   ],
+   "boundsMax": [
+    0.265,
+    0.1347,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_07",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 788,
+   "vertices": 1991,
+   "trianglesOriginal": 1668,
+   "source": "public_works_v1/military/ditch/mask_07/ditch_07.glb",
+   "boundsMin": [
+    -0.5,
+    -0.015,
+    -0.5
+   ],
+   "boundsMax": [
+    0.265,
+    0.1347,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_08",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 346,
+   "vertices": 879,
+   "trianglesOriginal": 916,
+   "source": "public_works_v1/military/ditch/mask_08/ditch_08.glb",
+   "boundsMin": [
+    -0.265,
+    -0.015,
+    -0.265
+   ],
+   "boundsMax": [
+    0.5,
+    0.1347,
+    0.265
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_09",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 570,
+   "vertices": 1438,
+   "trianglesOriginal": 1292,
+   "source": "public_works_v1/military/ditch/mask_09/ditch_09.glb",
+   "boundsMin": [
+    -0.265,
+    -0.015,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1347,
+    0.265
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_10",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 558,
+   "vertices": 1358,
+   "trianglesOriginal": 1268,
+   "source": "public_works_v1/military/ditch/mask_10/ditch_10.glb",
+   "boundsMin": [
+    -0.5,
+    -0.015,
+    -0.265
+   ],
+   "boundsMax": [
+    0.5,
+    0.1347,
+    0.265
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_11",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 788,
+   "vertices": 1979,
+   "trianglesOriginal": 1668,
+   "source": "public_works_v1/military/ditch/mask_11/ditch_11.glb",
+   "boundsMin": [
+    -0.5,
+    -0.015,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1347,
+    0.265
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_12",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 570,
+   "vertices": 1438,
+   "trianglesOriginal": 1292,
+   "source": "public_works_v1/military/ditch/mask_12/ditch_12.glb",
+   "boundsMin": [
+    -0.265,
+    -0.015,
+    -0.265
+   ],
+   "boundsMax": [
+    0.5,
+    0.1347,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_13",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 788,
+   "vertices": 1991,
+   "trianglesOriginal": 1668,
+   "source": "public_works_v1/military/ditch/mask_13/ditch_13.glb",
+   "boundsMin": [
+    -0.265,
+    -0.015,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1347,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_14",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 788,
+   "vertices": 1979,
+   "trianglesOriginal": 1668,
+   "source": "public_works_v1/military/ditch/mask_14/ditch_14.glb",
+   "boundsMin": [
+    -0.5,
+    -0.015,
+    -0.265
+   ],
+   "boundsMax": [
+    0.5,
+    0.1347,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Ditch_15",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1018,
+   "vertices": 2548,
+   "trianglesOriginal": 2044,
+   "source": "public_works_v1/military/ditch/mask_15/ditch_15.glb",
+   "boundsMin": [
+    -0.5,
+    -0.015,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.1347,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Gatehouse",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 2576,
+   "vertices": 5182,
+   "trianglesOriginal": 4480,
+   "source": "public_works_v1/defences/gatehouse/gatehouse.glb",
+   "boundsMin": [
+    -0.21,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.21,
+    1.675,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_00",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 362,
+   "vertices": 804,
+   "trianglesOriginal": 716,
+   "source": "public_works_v1/defences/palisade/mask_00/palisade_00.glb",
+   "boundsMin": [
+    -0.08,
+    0.0,
+    -0.495
+   ],
+   "boundsMax": [
+    0.08,
+    0.941,
+    0.495
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_01",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 290,
+   "vertices": 606,
+   "trianglesOriginal": 540,
+   "source": "public_works_v1/defences/palisade/mask_01/palisade_01.glb",
+   "boundsMin": [
+    -0.1585,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.1585,
+    0.972,
+    0.06
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_02",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 290,
+   "vertices": 606,
+   "trianglesOriginal": 540,
+   "source": "public_works_v1/defences/palisade/mask_02/palisade_02.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.1592
+   ],
+   "boundsMax": [
+    0.06,
+    0.972,
+    0.1592
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_03",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 460,
+   "vertices": 992,
+   "trianglesOriginal": 904,
+   "source": "public_works_v1/defences/palisade/mask_03/palisade_03.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.08,
+    0.972,
+    0.08
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_04",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 290,
+   "vertices": 606,
+   "trianglesOriginal": 540,
+   "source": "public_works_v1/defences/palisade/mask_04/palisade_04.glb",
+   "boundsMin": [
+    -0.1585,
+    0.0,
+    -0.06
+   ],
+   "boundsMax": [
+    0.1585,
+    0.972,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_05",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 362,
+   "vertices": 804,
+   "trianglesOriginal": 716,
+   "source": "public_works_v1/defences/palisade/mask_05/palisade_05.glb",
+   "boundsMin": [
+    -0.08,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.08,
+    0.8613,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_06",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 460,
+   "vertices": 992,
+   "trianglesOriginal": 904,
+   "source": "public_works_v1/defences/palisade/mask_06/palisade_06.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.08
+   ],
+   "boundsMax": [
+    0.08,
+    0.972,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_07",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 706,
+   "vertices": 1438,
+   "trianglesOriginal": 1332,
+   "source": "public_works_v1/defences/palisade/mask_07/palisade_07.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.08,
+    0.972,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_08",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 290,
+   "vertices": 606,
+   "trianglesOriginal": 540,
+   "source": "public_works_v1/defences/palisade/mask_08/palisade_08.glb",
+   "boundsMin": [
+    -0.06,
+    0.0,
+    -0.1592
+   ],
+   "boundsMax": [
+    0.5,
+    0.972,
+    0.1592
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_09",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 460,
+   "vertices": 992,
+   "trianglesOriginal": 904,
+   "source": "public_works_v1/defences/palisade/mask_09/palisade_09.glb",
+   "boundsMin": [
+    -0.08,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.972,
+    0.08
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_10",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 362,
+   "vertices": 804,
+   "trianglesOriginal": 716,
+   "source": "public_works_v1/defences/palisade/mask_10/palisade_10.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.08
+   ],
+   "boundsMax": [
+    0.5,
+    0.8611,
+    0.08
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_11",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 706,
+   "vertices": 1438,
+   "trianglesOriginal": 1332,
+   "source": "public_works_v1/defences/palisade/mask_11/palisade_11.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.972,
+    0.08
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_12",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 460,
+   "vertices": 992,
+   "trianglesOriginal": 904,
+   "source": "public_works_v1/defences/palisade/mask_12/palisade_12.glb",
+   "boundsMin": [
+    -0.08,
+    0.0,
+    -0.08
+   ],
+   "boundsMax": [
+    0.5,
+    0.972,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_13",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 706,
+   "vertices": 1438,
+   "trianglesOriginal": 1332,
+   "source": "public_works_v1/defences/palisade/mask_13/palisade_13.glb",
+   "boundsMin": [
+    -0.08,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.972,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_14",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 706,
+   "vertices": 1438,
+   "trianglesOriginal": 1332,
+   "source": "public_works_v1/defences/palisade/mask_14/palisade_14.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.08
+   ],
+   "boundsMax": [
+    0.5,
+    0.972,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Palisade_15",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 944,
+   "vertices": 1876,
+   "trianglesOriginal": 1760,
+   "source": "public_works_v1/defences/palisade/mask_15/palisade_15.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.972,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_00",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 332,
+   "vertices": 650,
+   "trianglesOriginal": 1816,
+   "source": "public_works_v1/military/rampart/mask_00/rampart_00.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.37,
+    0.46,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_01",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 176,
+   "vertices": 385,
+   "trianglesOriginal": 1120,
+   "source": "public_works_v1/military/rampart/mask_01/rampart_01.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.37,
+    0.46,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_02",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 176,
+   "vertices": 385,
+   "trianglesOriginal": 1120,
+   "source": "public_works_v1/military/rampart/mask_02/rampart_02.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.37,
+    0.46,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_03",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 312,
+   "vertices": 670,
+   "trianglesOriginal": 1816,
+   "source": "public_works_v1/military/rampart/mask_03/rampart_03.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.37,
+    0.46,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_04",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 176,
+   "vertices": 385,
+   "trianglesOriginal": 1120,
+   "source": "public_works_v1/military/rampart/mask_04/rampart_04.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.37,
+    0.46,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_05",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 332,
+   "vertices": 650,
+   "trianglesOriginal": 1816,
+   "source": "public_works_v1/military/rampart/mask_05/rampart_05.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.37,
+    0.46,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_06",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 312,
+   "vertices": 670,
+   "trianglesOriginal": 1816,
+   "source": "public_works_v1/military/rampart/mask_06/rampart_06.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.37,
+    0.46,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_07",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 460,
+   "vertices": 921,
+   "trianglesOriginal": 2512,
+   "source": "public_works_v1/military/rampart/mask_07/rampart_07.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.37,
+    0.46,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_08",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 176,
+   "vertices": 385,
+   "trianglesOriginal": 1120,
+   "source": "public_works_v1/military/rampart/mask_08/rampart_08.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.5,
+    0.46,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_09",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 312,
+   "vertices": 670,
+   "trianglesOriginal": 1816,
+   "source": "public_works_v1/military/rampart/mask_09/rampart_09.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.46,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_10",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 332,
+   "vertices": 650,
+   "trianglesOriginal": 1816,
+   "source": "public_works_v1/military/rampart/mask_10/rampart_10.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.5,
+    0.46,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_11",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 460,
+   "vertices": 921,
+   "trianglesOriginal": 2512,
+   "source": "public_works_v1/military/rampart/mask_11/rampart_11.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.46,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_12",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 312,
+   "vertices": 670,
+   "trianglesOriginal": 1816,
+   "source": "public_works_v1/military/rampart/mask_12/rampart_12.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.5,
+    0.46,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_13",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 460,
+   "vertices": 921,
+   "trianglesOriginal": 2512,
+   "source": "public_works_v1/military/rampart/mask_13/rampart_13.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.46,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_14",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 460,
+   "vertices": 921,
+   "trianglesOriginal": 2512,
+   "source": "public_works_v1/military/rampart/mask_14/rampart_14.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.5,
+    0.46,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Rampart_15",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 616,
+   "vertices": 1192,
+   "trianglesOriginal": 3208,
+   "source": "public_works_v1/military/rampart/mask_15/rampart_15.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.46,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneGatehouse",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1601,
+   "vertices": 3309,
+   "trianglesOriginal": 3440,
+   "source": "public_works_v1/defences/stone_gatehouse/stone_gatehouse.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.37,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_00",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 668,
+   "vertices": 1306,
+   "trianglesOriginal": 932,
+   "source": "public_works_v1/defences/stone_tower/mask_00/stone_tower_00.glb",
+   "boundsMin": [
+    -0.31,
+    0.0,
+    -0.31
+   ],
+   "boundsMax": [
+    0.31,
+    1.5,
+    0.31
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_01",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 746,
+   "vertices": 1462,
+   "trianglesOriginal": 1040,
+   "source": "public_works_v1/defences/stone_tower/mask_01/stone_tower_01.glb",
+   "boundsMin": [
+    -0.31,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.31,
+    1.5,
+    0.31
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_02",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 746,
+   "vertices": 1462,
+   "trianglesOriginal": 1040,
+   "source": "public_works_v1/defences/stone_tower/mask_02/stone_tower_02.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.31
+   ],
+   "boundsMax": [
+    0.31,
+    1.5,
+    0.31
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_03",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 798,
+   "vertices": 1566,
+   "trianglesOriginal": 1148,
+   "source": "public_works_v1/defences/stone_tower/mask_03/stone_tower_03.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.31,
+    1.5,
+    0.31
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_04",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 744,
+   "vertices": 1458,
+   "trianglesOriginal": 1040,
+   "source": "public_works_v1/defences/stone_tower/mask_04/stone_tower_04.glb",
+   "boundsMin": [
+    -0.31,
+    0.0,
+    -0.31
+   ],
+   "boundsMax": [
+    0.31,
+    1.5,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_05",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 796,
+   "vertices": 1562,
+   "trianglesOriginal": 1148,
+   "source": "public_works_v1/defences/stone_tower/mask_05/stone_tower_05.glb",
+   "boundsMin": [
+    -0.31,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.31,
+    1.5,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_06",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 806,
+   "vertices": 1582,
+   "trianglesOriginal": 1148,
+   "source": "public_works_v1/defences/stone_tower/mask_06/stone_tower_06.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.31
+   ],
+   "boundsMax": [
+    0.31,
+    1.5,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_07",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 864,
+   "vertices": 1698,
+   "trianglesOriginal": 1256,
+   "source": "public_works_v1/defences/stone_tower/mask_07/stone_tower_07.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.31,
+    1.5,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_08",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 740,
+   "vertices": 1450,
+   "trianglesOriginal": 1040,
+   "source": "public_works_v1/defences/stone_tower/mask_08/stone_tower_08.glb",
+   "boundsMin": [
+    -0.31,
+    0.0,
+    -0.31
+   ],
+   "boundsMax": [
+    0.5,
+    1.5,
+    0.31
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_09",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 802,
+   "vertices": 1574,
+   "trianglesOriginal": 1148,
+   "source": "public_works_v1/defences/stone_tower/mask_09/stone_tower_09.glb",
+   "boundsMin": [
+    -0.31,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.5,
+    0.31
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_10",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 810,
+   "vertices": 1590,
+   "trianglesOriginal": 1148,
+   "source": "public_works_v1/defences/stone_tower/mask_10/stone_tower_10.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.31
+   ],
+   "boundsMax": [
+    0.5,
+    1.5,
+    0.31
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_11",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 884,
+   "vertices": 1738,
+   "trianglesOriginal": 1256,
+   "source": "public_works_v1/defences/stone_tower/mask_11/stone_tower_11.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.5,
+    0.31
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_12",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 802,
+   "vertices": 1574,
+   "trianglesOriginal": 1148,
+   "source": "public_works_v1/defences/stone_tower/mask_12/stone_tower_12.glb",
+   "boundsMin": [
+    -0.31,
+    0.0,
+    -0.31
+   ],
+   "boundsMax": [
+    0.5,
+    1.5,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_13",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 880,
+   "vertices": 1730,
+   "trianglesOriginal": 1256,
+   "source": "public_works_v1/defences/stone_tower/mask_13/stone_tower_13.glb",
+   "boundsMin": [
+    -0.31,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.5,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_14",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 864,
+   "vertices": 1698,
+   "trianglesOriginal": 1256,
+   "source": "public_works_v1/defences/stone_tower/mask_14/stone_tower_14.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.31
+   ],
+   "boundsMax": [
+    0.5,
+    1.5,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneTower_15",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 950,
+   "vertices": 1870,
+   "trianglesOriginal": 1364,
+   "source": "public_works_v1/defences/stone_tower/mask_15/stone_tower_15.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.5,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_00",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 190,
+   "vertices": 380,
+   "trianglesOriginal": 240,
+   "source": "public_works_v1/defences/stone_wall/mask_00/stone_wall_00.glb",
+   "boundsMin": [
+    -0.13,
+    0.0,
+    -0.4
+   ],
+   "boundsMax": [
+    0.13,
+    0.81,
+    0.4
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_01",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 176,
+   "vertices": 348,
+   "trianglesOriginal": 264,
+   "source": "public_works_v1/defences/stone_wall/mask_01/stone_wall_01.glb",
+   "boundsMin": [
+    -0.13,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.13,
+    0.81,
+    0.13
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_02",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 178,
+   "vertices": 352,
+   "trianglesOriginal": 264,
+   "source": "public_works_v1/defences/stone_wall/mask_02/stone_wall_02.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.13
+   ],
+   "boundsMax": [
+    0.13,
+    0.81,
+    0.13
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_03",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 256,
+   "vertices": 502,
+   "trianglesOriginal": 384,
+   "source": "public_works_v1/defences/stone_wall/mask_03/stone_wall_03.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.13,
+    0.81,
+    0.13
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_04",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 178,
+   "vertices": 352,
+   "trianglesOriginal": 264,
+   "source": "public_works_v1/defences/stone_wall/mask_04/stone_wall_04.glb",
+   "boundsMin": [
+    -0.13,
+    0.0,
+    -0.13
+   ],
+   "boundsMax": [
+    0.13,
+    0.81,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_05",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 246,
+   "vertices": 492,
+   "trianglesOriginal": 312,
+   "source": "public_works_v1/defences/stone_wall/mask_05/stone_wall_05.glb",
+   "boundsMin": [
+    -0.13,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.13,
+    0.81,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_06",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 256,
+   "vertices": 502,
+   "trianglesOriginal": 384,
+   "source": "public_works_v1/defences/stone_wall/mask_06/stone_wall_06.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.13
+   ],
+   "boundsMax": [
+    0.13,
+    0.81,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_07",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 334,
+   "vertices": 652,
+   "trianglesOriginal": 504,
+   "source": "public_works_v1/defences/stone_wall/mask_07/stone_wall_07.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.13,
+    0.81,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_08",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 178,
+   "vertices": 352,
+   "trianglesOriginal": 264,
+   "source": "public_works_v1/defences/stone_wall/mask_08/stone_wall_08.glb",
+   "boundsMin": [
+    -0.13,
+    0.0,
+    -0.13
+   ],
+   "boundsMax": [
+    0.5,
+    0.81,
+    0.13
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_09",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 256,
+   "vertices": 502,
+   "trianglesOriginal": 384,
+   "source": "public_works_v1/defences/stone_wall/mask_09/stone_wall_09.glb",
+   "boundsMin": [
+    -0.13,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.81,
+    0.13
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_10",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 246,
+   "vertices": 492,
+   "trianglesOriginal": 312,
+   "source": "public_works_v1/defences/stone_wall/mask_10/stone_wall_10.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.13
+   ],
+   "boundsMax": [
+    0.5,
+    0.81,
+    0.13
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_11",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 334,
+   "vertices": 652,
+   "trianglesOriginal": 504,
+   "source": "public_works_v1/defences/stone_wall/mask_11/stone_wall_11.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.81,
+    0.13
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_12",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 254,
+   "vertices": 498,
+   "trianglesOriginal": 384,
+   "source": "public_works_v1/defences/stone_wall/mask_12/stone_wall_12.glb",
+   "boundsMin": [
+    -0.13,
+    0.0,
+    -0.13
+   ],
+   "boundsMax": [
+    0.5,
+    0.81,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_13",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 334,
+   "vertices": 652,
+   "trianglesOriginal": 504,
+   "source": "public_works_v1/defences/stone_wall/mask_13/stone_wall_13.glb",
+   "boundsMin": [
+    -0.13,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.81,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_14",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 334,
+   "vertices": 652,
+   "trianglesOriginal": 504,
+   "source": "public_works_v1/defences/stone_wall/mask_14/stone_wall_14.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.13
+   ],
+   "boundsMax": [
+    0.5,
+    0.81,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_StoneWall_15",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 430,
+   "vertices": 860,
+   "trianglesOriginal": 624,
+   "source": "public_works_v1/defences/stone_wall/mask_15/stone_wall_15.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    0.81,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_00",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1438,
+   "vertices": 2868,
+   "trianglesOriginal": 2208,
+   "source": "public_works_v1/defences/tower/mask_00/tower_00.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.37,
+    1.675,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_01",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1584,
+   "vertices": 3168,
+   "trianglesOriginal": 2492,
+   "source": "public_works_v1/defences/tower/mask_01/tower_01.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.37,
+    1.675,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_02",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1584,
+   "vertices": 3168,
+   "trianglesOriginal": 2492,
+   "source": "public_works_v1/defences/tower/mask_02/tower_02.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.37,
+    1.675,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_03",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1722,
+   "vertices": 3456,
+   "trianglesOriginal": 2776,
+   "source": "public_works_v1/defences/tower/mask_03/tower_03.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.37,
+    1.675,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_04",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1584,
+   "vertices": 3168,
+   "trianglesOriginal": 2492,
+   "source": "public_works_v1/defences/tower/mask_04/tower_04.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.37,
+    1.675,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_05",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1730,
+   "vertices": 3468,
+   "trianglesOriginal": 2776,
+   "source": "public_works_v1/defences/tower/mask_05/tower_05.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.37,
+    1.675,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_06",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1730,
+   "vertices": 3468,
+   "trianglesOriginal": 2776,
+   "source": "public_works_v1/defences/tower/mask_06/tower_06.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.37,
+    1.675,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_07",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1868,
+   "vertices": 3756,
+   "trianglesOriginal": 3060,
+   "source": "public_works_v1/defences/tower/mask_07/tower_07.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.37,
+    1.675,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_08",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1584,
+   "vertices": 3168,
+   "trianglesOriginal": 2492,
+   "source": "public_works_v1/defences/tower/mask_08/tower_08.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.5,
+    1.675,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_09",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1730,
+   "vertices": 3468,
+   "trianglesOriginal": 2776,
+   "source": "public_works_v1/defences/tower/mask_09/tower_09.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.675,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_10",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1730,
+   "vertices": 3468,
+   "trianglesOriginal": 2776,
+   "source": "public_works_v1/defences/tower/mask_10/tower_10.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.5,
+    1.675,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_11",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1868,
+   "vertices": 3756,
+   "trianglesOriginal": 3060,
+   "source": "public_works_v1/defences/tower/mask_11/tower_11.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.675,
+    0.37
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_12",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1730,
+   "vertices": 3468,
+   "trianglesOriginal": 2776,
+   "source": "public_works_v1/defences/tower/mask_12/tower_12.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.5,
+    1.675,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_13",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1876,
+   "vertices": 3768,
+   "trianglesOriginal": 3060,
+   "source": "public_works_v1/defences/tower/mask_13/tower_13.glb",
+   "boundsMin": [
+    -0.37,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.675,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_14",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1876,
+   "vertices": 3768,
+   "trianglesOriginal": 3060,
+   "source": "public_works_v1/defences/tower/mask_14/tower_14.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.37
+   ],
+   "boundsMax": [
+    0.5,
+    1.675,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_WallTower_15",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 2014,
+   "vertices": 4056,
+   "trianglesOriginal": 3344,
+   "source": "public_works_v1/defences/tower/mask_15/tower_15.glb",
+   "boundsMin": [
+    -0.5,
+    0.0,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.675,
+    0.5
+   ]
+  },
+  {
+   "id": "def_1x1_Watchtower",
+   "category": "defence",
+   "footprint": 1,
+   "triangles": 1598,
+   "vertices": 2836,
+   "trianglesOriginal": 2280,
+   "source": "public_works_v1/defences/watchtower/watchtower.glb",
+   "boundsMin": [
+    -0.4312,
+    -0.0041,
+    -0.4
+   ],
+   "boundsMax": [
+    0.4,
+    2.165,
+    0.4
+   ]
+  },
+  {
+   "id": "def_2x2_Armory",
+   "category": "defence",
+   "footprint": 2,
+   "triangles": 2116,
+   "vertices": 4534,
+   "trianglesOriginal": 6264,
+   "source": "public_works_v1/military/armory/armory.glb",
+   "boundsMin": [
+    -0.929,
+    0.0,
+    -0.879
+   ],
+   "boundsMax": [
+    0.8488,
+    1.079,
+    0.913
+   ]
+  },
+  {
+   "id": "def_2x2_Ballista",
+   "category": "defence",
+   "footprint": 2,
+   "triangles": 1640,
+   "vertices": 3412,
+   "trianglesOriginal": 2976,
+   "source": "public_works_v1/military/ballista/ballista.glb",
+   "boundsMin": [
+    -0.83,
+    -0.0148,
+    -0.83
+   ],
+   "boundsMax": [
+    0.952,
+    1.0555,
+    0.83
+   ]
+  },
+  {
+   "id": "def_2x2_HarbourTower",
+   "category": "defence",
+   "footprint": 2,
+   "triangles": 2348,
+   "vertices": 5184,
+   "trianglesOriginal": 6344,
+   "source": "public_works_v1/military/harbour_tower/harbour_tower.glb",
+   "boundsMin": [
+    -0.995,
+    0.0,
+    -0.995
+   ],
+   "boundsMax": [
+    0.995,
+    2.0963,
+    0.995
+   ]
+  },
+  {
+   "id": "def_2x2_MilitaryGranary",
+   "category": "defence",
+   "footprint": 2,
+   "triangles": 4511,
+   "vertices": 10121,
+   "trianglesOriginal": 10992,
+   "source": "public_works_v1/military/mil_granary/mil_granary.glb",
+   "boundsMin": [
+    -0.87,
+    0.0,
+    -0.98
+   ],
+   "boundsMax": [
+    0.98,
+    1.199,
+    0.98
+   ]
+  },
+  {
+   "id": "def_3x3_Principia",
+   "category": "defence",
+   "footprint": 3,
+   "triangles": 12131,
+   "vertices": 25958,
+   "trianglesOriginal": 38844,
+   "source": "public_works_v1/military/principia/principia.glb",
+   "boundsMin": [
+    -1.4986,
+    0.002,
+    -1.4571
+   ],
+   "boundsMax": [
+    1.4464,
+    1.279,
+    1.4504
+   ]
+  },
+  {
+   "id": "ind_2x2_Granary",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 3409,
+   "vertices": 7511,
+   "trianglesOriginal": 9584,
+   "source": "public_works_v1/granary/granary.glb",
+   "boundsMin": [
+    -0.9475,
+    0.01,
+    -0.94
+   ],
+   "boundsMax": [
+    0.85,
+    1.339,
+    0.945
+   ]
+  },
+  {
+   "id": "ind_2x2_Warehouse",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 6193,
+   "vertices": 12541,
+   "trianglesOriginal": 12852,
+   "source": "public_works_v1/warehouse/warehouse.glb",
+   "boundsMin": [
+    -0.9767,
+    0.018,
+    -0.9903
+   ],
+   "boundsMax": [
+    0.9555,
+    1.109,
+    0.998
+   ]
+  },
+  {
+   "id": "ind_3x3_Lumberyard",
+   "category": "industrial",
+   "footprint": 3,
+   "triangles": 4720,
+   "vertices": 8921,
+   "trianglesOriginal": 13376,
+   "source": "industrial_3x3/lumberyard/lumberyard.glb",
+   "boundsMin": [
+    -1.335,
+    0.0,
+    -1.383
+   ],
+   "boundsMax": [
+    1.3572,
+    1.259,
+    1.3605
+   ]
+  },
+  {
+   "id": "ind_3x3_MineExterior",
+   "category": "industrial",
+   "footprint": 3,
+   "triangles": 2956,
+   "vertices": 6027,
+   "trianglesOriginal": 7568,
+   "source": "industrial_3x3/mine/mine_exterior.glb",
+   "boundsMin": [
+    -1.9545,
+    0.0,
+    -1.4305
+   ],
+   "boundsMax": [
+    -0.1127,
+    1.189,
+    1.38
+   ]
+  },
+  {
+   "id": "ind_3x3_Quarry",
+   "category": "industrial",
+   "footprint": 3,
+   "triangles": 2592,
+   "vertices": 5199,
+   "trianglesOriginal": 9072,
+   "source": "industrial_3x3/quarry/quarry.glb",
+   "boundsMin": [
+    -1.26,
+    0.0,
+    -1.383
+   ],
+   "boundsMax": [
+    1.3572,
+    1.4041,
+    1.3605
+   ]
+  },
+  {
+   "id": "ind_MinePatch_Slope1",
+   "category": "industrial",
+   "footprint": 3,
+   "triangles": 2841,
+   "vertices": 5882,
+   "trianglesOriginal": 7624,
+   "source": "industrial_3x3/mine/slope_1/mine_patch.glb",
+   "boundsMin": [
+    -1.189,
+    -1.9545,
+    -1.5
+   ],
+   "boundsMax": [
+    -0.0,
+    1.0,
+    1.5
+   ]
+  },
+  {
+   "id": "ind_MinePatch_Slope2",
+   "category": "industrial",
+   "footprint": 3,
+   "triangles": 2841,
+   "vertices": 5882,
+   "trianglesOriginal": 7624,
+   "source": "industrial_3x3/mine/slope_2/mine_patch.glb",
+   "boundsMin": [
+    -2.0,
+    -1.9545,
+    -1.5
+   ],
+   "boundsMax": [
+    -0.0,
+    1.0,
+    1.5
+   ]
+  },
+  {
+   "id": "res_1x1_L1_A_Gabled",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 2346,
+   "vertices": 4323,
+   "trianglesOriginal": 4752,
+   "source": "town_work/residential/1x1_levels_I_II/I_A_gabled/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.397,
+    0.0,
+    -0.4342
+   ],
+   "boundsMax": [
+    0.4905,
+    0.9428,
+    0.4765
+   ]
+  },
+  {
+   "id": "res_1x1_L1_B_Brick",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 2309,
+   "vertices": 4196,
+   "trianglesOriginal": 4300,
+   "source": "town_work/residential/1x1_levels_I_II/I_B_brick/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.414,
+    0.003,
+    -0.466
+   ],
+   "boundsMax": [
+    0.4905,
+    0.8853,
+    0.4905
+   ]
+  },
+  {
+   "id": "res_1x1_L1_C_LeanTo",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 2217,
+   "vertices": 3986,
+   "trianglesOriginal": 4912,
+   "source": "town_work/residential/1x1_levels_I_II/I_C_lean_to/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.3932,
+    0.0,
+    -0.433
+   ],
+   "boundsMax": [
+    0.4655,
+    0.8885,
+    0.4755
+   ]
+  },
+  {
+   "id": "res_1x1_L1_D_Narrow",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 2018,
+   "vertices": 3599,
+   "trianglesOriginal": 4172,
+   "source": "town_work/residential/1x1_levels_I_II/I_D_narrow/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.4632,
+    -0.005,
+    -0.4765
+   ],
+   "boundsMax": [
+    0.4805,
+    0.954,
+    0.453
+   ]
+  },
+  {
+   "id": "res_1x1_L1_E_Patched",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 2006,
+   "vertices": 3647,
+   "trianglesOriginal": 3868,
+   "source": "town_work/residential/1x1_levels_I_II/I_E_patched/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.414,
+    0.0,
+    -0.442
+   ],
+   "boundsMax": [
+    0.4955,
+    0.9144,
+    0.466
+   ]
+  },
+  {
+   "id": "res_1x1_L1_F_Yard",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 2194,
+   "vertices": 4163,
+   "trianglesOriginal": 4680,
+   "source": "town_work/residential/1x1_levels_I_II/I_F_yard/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.467,
+    0.0,
+    -0.4765
+   ],
+   "boundsMax": [
+    0.4655,
+    0.909,
+    0.4555
+   ]
+  },
+  {
+   "id": "res_1x1_L2_A_Maintained",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 2364,
+   "vertices": 4483,
+   "trianglesOriginal": 5272,
+   "source": "town_work/residential/1x1_levels_I_II/II_A_maintained/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.467,
+    -0.035,
+    -0.4542
+   ],
+   "boundsMax": [
+    0.4755,
+    1.0058,
+    0.453
+   ]
+  },
+  {
+   "id": "res_1x1_L2_B_Artisan",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 1678,
+   "vertices": 3148,
+   "trianglesOriginal": 3084,
+   "source": "town_work/residential/1x1_levels_I_II/II_B_artisan/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.46,
+    -0.035,
+    -0.47
+   ],
+   "boundsMax": [
+    0.4855,
+    0.9322,
+    0.4605
+   ]
+  },
+  {
+   "id": "res_1x1_L2_C_Covered",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 2328,
+   "vertices": 4385,
+   "trianglesOriginal": 4752,
+   "source": "town_work/residential/1x1_levels_I_II/II_C_covered/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.4165,
+    -0.035,
+    -0.4465
+   ],
+   "boundsMax": [
+    0.4655,
+    1.0067,
+    0.4342
+   ]
+  },
+  {
+   "id": "res_1x1_L2_D_TwoStory",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 2949,
+   "vertices": 5511,
+   "trianglesOriginal": 5312,
+   "source": "town_work/residential/1x1_levels_I_II/II_D_two_story/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.422,
+    -0.035,
+    -0.442
+   ],
+   "boundsMax": [
+    0.4955,
+    1.7582,
+    0.48
+   ]
+  },
+  {
+   "id": "res_1x1_L2_E_Balcony",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 3158,
+   "vertices": 6340,
+   "trianglesOriginal": 6632,
+   "source": "town_work/residential/1x1_levels_I_II/II_E_balcony/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.397,
+    -0.035,
+    -0.4365
+   ],
+   "boundsMax": [
+    0.4955,
+    1.7558,
+    0.4342
+   ]
+  },
+  {
+   "id": "res_1x1_L2_F_Garden",
+   "category": "residential",
+   "footprint": 1,
+   "triangles": 1907,
+   "vertices": 3439,
+   "trianglesOriginal": 4432,
+   "source": "town_work/residential/1x1_levels_I_II/II_F_garden/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.48,
+    -0.035,
+    -0.475
+   ],
+   "boundsMax": [
+    0.4755,
+    0.9362,
+    0.4655
+   ]
+  },
+  {
+   "id": "res_2x2_L2_A_Artisan",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 6181,
+   "vertices": 10810,
+   "trianglesOriginal": 12948,
+   "source": "town_work/residential/2x2_level_II/A_artisan/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.88,
+    -0.025,
+    -0.926
+   ],
+   "boundsMax": [
+    0.9205,
+    1.2895,
+    0.8755
+   ]
+  },
+  {
+   "id": "res_2x2_L2_B_Workshop",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 7033,
+   "vertices": 12164,
+   "trianglesOriginal": 14100,
+   "source": "town_work/residential/2x2_level_II/B_workshop/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.8665,
+    -0.025,
+    -0.936
+   ],
+   "boundsMax": [
+    0.9705,
+    1.1802,
+    0.9305
+   ]
+  },
+  {
+   "id": "res_2x2_L2_C_Courtyard",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 7559,
+   "vertices": 13294,
+   "trianglesOriginal": 15236,
+   "source": "town_work/residential/2x2_level_II/C_courtyard/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.8932,
+    -0.025,
+    -0.902
+   ],
+   "boundsMax": [
+    0.9305,
+    1.1317,
+    0.9065
+   ]
+  },
+  {
+   "id": "res_2x2_L2_D_SplitHeight",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 7776,
+   "vertices": 13639,
+   "trianglesOriginal": 14776,
+   "source": "town_work/residential/2x2_level_II/D_split_height/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.912,
+    -0.025,
+    -0.9065
+   ],
+   "boundsMax": [
+    0.9005,
+    1.792,
+    0.926
+   ]
+  },
+  {
+   "id": "res_2x2_L2_E_Terrace",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 4588,
+   "vertices": 8577,
+   "trianglesOriginal": 11252,
+   "source": "town_work/residential/2x2_level_II/E_terrace/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.88,
+    -0.025,
+    -0.902
+   ],
+   "boundsMax": [
+    0.8805,
+    1.8012,
+    0.85
+   ]
+  },
+  {
+   "id": "res_2x2_L2_F_Hipped",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 5567,
+   "vertices": 9864,
+   "trianglesOriginal": 10392,
+   "source": "town_work/residential/2x2_level_II/F_hipped/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.8932,
+    -0.025,
+    -0.902
+   ],
+   "boundsMax": [
+    0.9005,
+    1.2651,
+    0.926
+   ]
+  },
+  {
+   "id": "res_2x2_L2_G_TwinGable",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 6476,
+   "vertices": 11271,
+   "trianglesOriginal": 13292,
+   "source": "town_work/residential/2x2_level_II/G_twin_gable/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.912,
+    -0.025,
+    -0.9065
+   ],
+   "boundsMax": [
+    0.9105,
+    1.1971,
+    0.8942
+   ]
+  },
+  {
+   "id": "res_2x2_L2_H_Garden",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 4277,
+   "vertices": 8106,
+   "trianglesOriginal": 10428,
+   "source": "town_work/residential/2x2_level_II/H_garden/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.8665,
+    -0.025,
+    -0.936
+   ],
+   "boundsMax": [
+    0.9105,
+    1.1955,
+    0.9205
+   ]
+  },
+  {
+   "id": "res_2x2_L3_A_Compact",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 10374,
+   "vertices": 23043,
+   "trianglesOriginal": 42444,
+   "source": "town_work/residential/2x2_level_III/A_compact/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.99,
+    0.0,
+    -0.836
+   ],
+   "boundsMax": [
+    0.9775,
+    2.2005,
+    0.836
+   ]
+  },
+  {
+   "id": "res_2x2_L3_B_LCourt",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 8995,
+   "vertices": 21520,
+   "trianglesOriginal": 48460,
+   "source": "town_work/residential/2x2_level_III/B_L_court/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.94,
+    0.0,
+    -0.935
+   ],
+   "boundsMax": [
+    0.9105,
+    1.894,
+    0.9205
+   ]
+  },
+  {
+   "id": "res_2x2_L3_C_UGarden",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 8876,
+   "vertices": 20025,
+   "trianglesOriginal": 36000,
+   "source": "town_work/residential/2x2_level_III/C_U_garden/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.8553,
+    0.0,
+    -0.8805
+   ],
+   "boundsMax": [
+    0.9105,
+    1.7813,
+    0.8805
+   ]
+  },
+  {
+   "id": "res_2x2_L3_D_SplitWing",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 10909,
+   "vertices": 25660,
+   "trianglesOriginal": 52380,
+   "source": "town_work/residential/2x2_level_III/D_split_wing/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.8837,
+    0.0,
+    -0.8605
+   ],
+   "boundsMax": [
+    0.881,
+    1.8247,
+    0.8905
+   ]
+  },
+  {
+   "id": "res_2x2_L3_E_Terraced",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 8260,
+   "vertices": 19024,
+   "trianglesOriginal": 38664,
+   "source": "town_work/residential/2x2_level_III/E_terraced/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.94,
+    0.0,
+    -0.8705
+   ],
+   "boundsMax": [
+    0.8905,
+    1.9058,
+    0.8705
+   ]
+  },
+  {
+   "id": "res_2x2_L3_F_Loggia",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 8961,
+   "vertices": 21629,
+   "trianglesOriginal": 49436,
+   "source": "town_work/residential/2x2_level_III/F_loggia/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.94,
+    0.0,
+    -0.8547
+   ],
+   "boundsMax": [
+    0.9055,
+    1.8519,
+    0.8605
+   ]
+  },
+  {
+   "id": "res_2x2_L3_G_TwinGabled",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 10687,
+   "vertices": 25181,
+   "trianglesOriginal": 58336,
+   "source": "town_work/residential/2x2_level_III/G_twin_gabled/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.8719,
+    0.0,
+    -0.8633
+   ],
+   "boundsMax": [
+    0.8555,
+    1.8018,
+    0.8605
+   ]
+  },
+  {
+   "id": "res_2x2_L3_H_GardenHome",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 8963,
+   "vertices": 22628,
+   "trianglesOriginal": 56984,
+   "source": "town_work/residential/2x2_level_III/H_garden_home/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.94,
+    0.0,
+    -0.935
+   ],
+   "boundsMax": [
+    0.9405,
+    1.9859,
+    0.935
+   ]
+  },
+  {
+   "id": "res_2x2_L4_A_Compact",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 10952,
+   "vertices": 25262,
+   "trianglesOriginal": 49760,
+   "source": "town_work/residential/2x2_level_IV/A_compact/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.9233,
+    0.0,
+    -0.8055
+   ],
+   "boundsMax": [
+    0.9005,
+    1.9992,
+    0.9125
+   ]
+  },
+  {
+   "id": "res_2x2_L4_B_LCourt",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 11391,
+   "vertices": 26372,
+   "trianglesOriginal": 51908,
+   "source": "town_work/residential/2x2_level_IV/B_L_court/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.9993,
+    0.0,
+    -0.9625
+   ],
+   "boundsMax": [
+    0.9105,
+    1.894,
+    0.9205
+   ]
+  },
+  {
+   "id": "res_2x2_L4_C_UGarden",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 10752,
+   "vertices": 23769,
+   "trianglesOriginal": 43572,
+   "source": "town_work/residential/2x2_level_IV/C_U_garden/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.8553,
+    0.0,
+    -0.8805
+   ],
+   "boundsMax": [
+    0.9105,
+    1.7813,
+    0.8805
+   ]
+  },
+  {
+   "id": "res_2x2_L4_D_SplitWing",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 13505,
+   "vertices": 30917,
+   "trianglesOriginal": 58356,
+   "source": "town_work/residential/2x2_level_IV/D_split_wing/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.9993,
+    0.0,
+    -0.9325
+   ],
+   "boundsMax": [
+    0.9557,
+    1.8247,
+    0.915
+   ]
+  },
+  {
+   "id": "res_2x2_L4_E_Terraced",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 11653,
+   "vertices": 25796,
+   "trianglesOriginal": 44184,
+   "source": "town_work/residential/2x2_level_IV/E_terraced/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.9222,
+    0.0,
+    -0.8705
+   ],
+   "boundsMax": [
+    0.8905,
+    1.9058,
+    0.915
+   ]
+  },
+  {
+   "id": "res_2x2_L4_F_Loggia",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 12460,
+   "vertices": 29008,
+   "trianglesOriginal": 59436,
+   "source": "town_work/residential/2x2_level_IV/F_loggia/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.9332,
+    0.0,
+    -0.8455
+   ],
+   "boundsMax": [
+    0.9055,
+    1.8519,
+    0.9275
+   ]
+  },
+  {
+   "id": "res_2x2_L4_G_TwinGabled",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 13392,
+   "vertices": 30593,
+   "trianglesOriginal": 65228,
+   "source": "town_work/residential/2x2_level_IV/G_twin_gabled/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.9226,
+    0.0,
+    -0.8605
+   ],
+   "boundsMax": [
+    0.8555,
+    1.8018,
+    0.915
+   ]
+  },
+  {
+   "id": "res_2x2_L4_H_GardenHome",
+   "category": "residential",
+   "footprint": 2,
+   "triangles": 9066,
+   "vertices": 21107,
+   "trianglesOriginal": 42952,
+   "source": "town_work/residential/2x2_level_IV/H_garden_home/merchant_house_textured.glb",
+   "boundsMin": [
+    -0.9552,
+    0.0,
+    -0.9425
+   ],
+   "boundsMax": [
+    0.9405,
+    1.9859,
+    0.9205
+   ]
+  },
+  {
+   "id": "tree_AleppoPine11_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 932,
+   "vertices": 2399,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/aleppo_pine_11/LOD0.glb",
+   "boundsMin": [
+    -0.3871,
+    -0.0003,
+    -0.3832
+   ],
+   "boundsMax": [
+    0.3165,
+    1.5287,
+    0.321
+   ]
+  },
+  {
+   "id": "tree_AleppoPine11_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 815,
+   "vertices": 2148,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/aleppo_pine_11/LOD1.glb",
+   "boundsMin": [
+    -0.4111,
+    -0.0003,
+    -0.3922
+   ],
+   "boundsMax": [
+    0.3877,
+    1.5329,
+    0.3193
+   ]
+  },
+  {
+   "id": "tree_AleppoPine29_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 932,
+   "vertices": 2399,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/aleppo_pine_29/LOD0.glb",
+   "boundsMin": [
+    -0.3442,
+    -0.0006,
+    -0.3336
+   ],
+   "boundsMax": [
+    0.3631,
+    1.5594,
+    0.3603
+   ]
+  },
+  {
+   "id": "tree_AleppoPine29_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 821,
+   "vertices": 2166,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/aleppo_pine_29/LOD1.glb",
+   "boundsMin": [
+    -0.3911,
+    -0.0005,
+    -0.3266
+   ],
+   "boundsMax": [
+    0.3548,
+    1.5413,
+    0.3691
+   ]
+  },
+  {
+   "id": "tree_AleppoPine57_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 932,
+   "vertices": 2399,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/aleppo_pine_57/LOD0.glb",
+   "boundsMin": [
+    -0.307,
+    -0.0004,
+    -0.385
+   ],
+   "boundsMax": [
+    0.4052,
+    1.4586,
+    0.347
+   ]
+  },
+  {
+   "id": "tree_AleppoPine57_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 821,
+   "vertices": 2166,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/aleppo_pine_57/LOD1.glb",
+   "boundsMin": [
+    -0.3612,
+    -0.0004,
+    -0.3775
+   ],
+   "boundsMax": [
+    0.3703,
+    1.4561,
+    0.3227
+   ]
+  },
+  {
+   "id": "tree_Cypress11_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 776,
+   "vertices": 2211,
+   "trianglesOriginal": 3132,
+   "source": "forest_v5/cypress_11/LOD0.glb",
+   "boundsMin": [
+    -0.1496,
+    -0.0002,
+    -0.1559
+   ],
+   "boundsMax": [
+    0.1432,
+    1.87,
+    0.1537
+   ]
+  },
+  {
+   "id": "tree_Cypress11_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 476,
+   "vertices": 1283,
+   "trianglesOriginal": 540,
+   "source": "forest_v5/cypress_11/LOD1.glb",
+   "boundsMin": [
+    -0.1486,
+    -0.0002,
+    -0.1518
+   ],
+   "boundsMax": [
+    0.1546,
+    1.8688,
+    0.1536
+   ]
+  },
+  {
+   "id": "tree_Cypress29_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 776,
+   "vertices": 2211,
+   "trianglesOriginal": 3132,
+   "source": "forest_v5/cypress_29/LOD0.glb",
+   "boundsMin": [
+    -0.1608,
+    -0.0005,
+    -0.1573
+   ],
+   "boundsMax": [
+    0.1416,
+    1.9,
+    0.1647
+   ]
+  },
+  {
+   "id": "tree_Cypress29_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 478,
+   "vertices": 1289,
+   "trianglesOriginal": 540,
+   "source": "forest_v5/cypress_29/LOD1.glb",
+   "boundsMin": [
+    -0.1504,
+    -0.0004,
+    -0.1421
+   ],
+   "boundsMax": [
+    0.1543,
+    1.891,
+    0.17
+   ]
+  },
+  {
+   "id": "tree_Cypress57_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 776,
+   "vertices": 2211,
+   "trianglesOriginal": 3132,
+   "source": "forest_v5/cypress_57/LOD0.glb",
+   "boundsMin": [
+    -0.16,
+    -0.0003,
+    -0.1589
+   ],
+   "boundsMax": [
+    0.1538,
+    1.7849,
+    0.1383
+   ]
+  },
+  {
+   "id": "tree_Cypress57_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 477,
+   "vertices": 1286,
+   "trianglesOriginal": 540,
+   "source": "forest_v5/cypress_57/LOD1.glb",
+   "boundsMin": [
+    -0.1543,
+    -0.0003,
+    -0.1561
+   ],
+   "boundsMax": [
+    0.1535,
+    1.7815,
+    0.1532
+   ]
+  },
+  {
+   "id": "tree_DeciduousOak11_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 932,
+   "vertices": 2399,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/deciduous_oak_11/LOD0.glb",
+   "boundsMin": [
+    -0.4718,
+    -0.0003,
+    -0.4652
+   ],
+   "boundsMax": [
+    0.3857,
+    1.4928,
+    0.3931
+   ]
+  },
+  {
+   "id": "tree_DeciduousOak11_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 815,
+   "vertices": 2148,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/deciduous_oak_11/LOD1.glb",
+   "boundsMin": [
+    -0.501,
+    -0.0003,
+    -0.4762
+   ],
+   "boundsMax": [
+    0.4726,
+    1.4946,
+    0.391
+   ]
+  },
+  {
+   "id": "tree_DeciduousOak29_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 932,
+   "vertices": 2399,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/deciduous_oak_29/LOD0.glb",
+   "boundsMin": [
+    -0.4195,
+    -0.0006,
+    -0.4113
+   ],
+   "boundsMax": [
+    0.4425,
+    1.5229,
+    0.4344
+   ]
+  },
+  {
+   "id": "tree_DeciduousOak29_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 821,
+   "vertices": 2166,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/deciduous_oak_29/LOD1.glb",
+   "boundsMin": [
+    -0.4766,
+    -0.0006,
+    -0.4028
+   ],
+   "boundsMax": [
+    0.4324,
+    1.5012,
+    0.4452
+   ]
+  },
+  {
+   "id": "tree_DeciduousOak57_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 932,
+   "vertices": 2399,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/deciduous_oak_57/LOD0.glb",
+   "boundsMin": [
+    -0.3741,
+    -0.0004,
+    -0.4664
+   ],
+   "boundsMax": [
+    0.4938,
+    1.4221,
+    0.4256
+   ]
+  },
+  {
+   "id": "tree_DeciduousOak57_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 819,
+   "vertices": 2165,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/deciduous_oak_57/LOD1.glb",
+   "boundsMin": [
+    -0.4402,
+    -0.0004,
+    -0.4574
+   ],
+   "boundsMax": [
+    0.4513,
+    1.4208,
+    0.396
+   ]
+  },
+  {
+   "id": "tree_FallenBranch_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 20,
+   "vertices": 34,
+   "trianglesOriginal": 28,
+   "source": "forest_v5/fallen_branch/LOD0.glb",
+   "boundsMin": [
+    -0.0935,
+    0.0,
+    -0.1567
+   ],
+   "boundsMax": [
+    0.0335,
+    0.0665,
+    0.1567
+   ]
+  },
+  {
+   "id": "tree_HolmOak11_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 932,
+   "vertices": 2399,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/holm_oak_11/LOD0.glb",
+   "boundsMin": [
+    -0.4234,
+    -0.0003,
+    -0.4184
+   ],
+   "boundsMax": [
+    0.3462,
+    1.268,
+    0.3519
+   ]
+  },
+  {
+   "id": "tree_HolmOak11_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 813,
+   "vertices": 2147,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/holm_oak_11/LOD1.glb",
+   "boundsMin": [
+    -0.4496,
+    -0.0003,
+    -0.4282
+   ],
+   "boundsMax": [
+    0.4241,
+    1.2691,
+    0.35
+   ]
+  },
+  {
+   "id": "tree_HolmOak29_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 932,
+   "vertices": 2399,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/holm_oak_29/LOD0.glb",
+   "boundsMin": [
+    -0.3764,
+    -0.0008,
+    -0.3669
+   ],
+   "boundsMax": [
+    0.3972,
+    1.2935,
+    0.392
+   ]
+  },
+  {
+   "id": "tree_HolmOak29_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 819,
+   "vertices": 2168,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/holm_oak_29/LOD1.glb",
+   "boundsMin": [
+    -0.4278,
+    -0.0007,
+    -0.3593
+   ],
+   "boundsMax": [
+    0.3881,
+    1.2742,
+    0.4017
+   ]
+  },
+  {
+   "id": "tree_HolmOak57_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 932,
+   "vertices": 2404,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/holm_oak_57/LOD0.glb",
+   "boundsMin": [
+    -0.3357,
+    -0.0005,
+    -0.4199
+   ],
+   "boundsMax": [
+    0.4432,
+    1.2074,
+    0.3807
+   ]
+  },
+  {
+   "id": "tree_HolmOak57_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 819,
+   "vertices": 2165,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/holm_oak_57/LOD1.glb",
+   "boundsMin": [
+    -0.395,
+    -0.0005,
+    -0.4117
+   ],
+   "boundsMax": [
+    0.4051,
+    1.2065,
+    0.3541
+   ]
+  },
+  {
+   "id": "tree_Olive11_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 957,
+   "vertices": 2442,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/olive_11/LOD0.glb",
+   "boundsMin": [
+    -0.375,
+    -0.0007,
+    -0.3715
+   ],
+   "boundsMax": [
+    0.3066,
+    1.0045,
+    0.3107
+   ]
+  },
+  {
+   "id": "tree_Olive11_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 797,
+   "vertices": 2139,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/olive_11/LOD1.glb",
+   "boundsMin": [
+    -0.3982,
+    -0.0007,
+    -0.3802
+   ],
+   "boundsMax": [
+    0.3756,
+    1.0047,
+    0.309
+   ]
+  },
+  {
+   "id": "tree_Olive29_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 963,
+   "vertices": 2445,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/olive_29/LOD0.glb",
+   "boundsMin": [
+    -0.3334,
+    -0.0016,
+    -0.3225
+   ],
+   "boundsMax": [
+    0.3518,
+    1.0248,
+    0.3497
+   ]
+  },
+  {
+   "id": "tree_Olive29_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 803,
+   "vertices": 2157,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/olive_29/LOD1.glb",
+   "boundsMin": [
+    -0.3789,
+    -0.0014,
+    -0.3157
+   ],
+   "boundsMax": [
+    0.3437,
+    1.0078,
+    0.3583
+   ]
+  },
+  {
+   "id": "tree_Olive57_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 961,
+   "vertices": 2444,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/olive_57/LOD0.glb",
+   "boundsMin": [
+    -0.2974,
+    -0.001,
+    -0.3733
+   ],
+   "boundsMax": [
+    0.3925,
+    0.9556,
+    0.3357
+   ]
+  },
+  {
+   "id": "tree_Olive57_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 803,
+   "vertices": 2157,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/olive_57/LOD1.glb",
+   "boundsMin": [
+    -0.3499,
+    -0.001,
+    -0.3661
+   ],
+   "boundsMax": [
+    0.3588,
+    0.9553,
+    0.3122
+   ]
+  },
+  {
+   "id": "tree_Shrub_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 605,
+   "vertices": 1662,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/shrub/LOD0.glb",
+   "boundsMin": [
+    -0.1752,
+    -0.0003,
+    -0.1476
+   ],
+   "boundsMax": [
+    0.1582,
+    0.3144,
+    0.1952
+   ]
+  },
+  {
+   "id": "tree_StonePine11_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 796,
+   "vertices": 1991,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/stone_pine_11/LOD0.glb",
+   "boundsMin": [
+    -0.5202,
+    -0.0002,
+    -0.5121
+   ],
+   "boundsMax": [
+    0.4253,
+    1.6299,
+    0.4343
+   ]
+  },
+  {
+   "id": "tree_StonePine11_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 685,
+   "vertices": 1758,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/stone_pine_11/LOD1.glb",
+   "boundsMin": [
+    -0.5524,
+    -0.0002,
+    -0.5242
+   ],
+   "boundsMax": [
+    0.521,
+    1.6379,
+    0.4319
+   ]
+  },
+  {
+   "id": "tree_StonePine29_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 784,
+   "vertices": 1955,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/stone_pine_29/LOD0.glb",
+   "boundsMin": [
+    -0.4625,
+    -0.0006,
+    -0.4558
+   ],
+   "boundsMax": [
+    0.4879,
+    1.6626,
+    0.4767
+   ]
+  },
+  {
+   "id": "tree_StonePine29_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 707,
+   "vertices": 1824,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/stone_pine_29/LOD1.glb",
+   "boundsMin": [
+    -0.5255,
+    -0.0005,
+    -0.4463
+   ],
+   "boundsMax": [
+    0.4768,
+    1.6468,
+    0.4886
+   ]
+  },
+  {
+   "id": "tree_StonePine57_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 782,
+   "vertices": 1949,
+   "trianglesOriginal": 3180,
+   "source": "forest_v5/stone_pine_57/LOD0.glb",
+   "boundsMin": [
+    -0.4125,
+    -0.0004,
+    -0.513
+   ],
+   "boundsMax": [
+    0.5445,
+    1.5571,
+    0.4705
+   ]
+  },
+  {
+   "id": "tree_StonePine57_LOD1",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 699,
+   "vertices": 1800,
+   "trianglesOriginal": 960,
+   "source": "forest_v5/stone_pine_57/LOD1.glb",
+   "boundsMin": [
+    -0.4853,
+    -0.0004,
+    -0.503
+   ],
+   "boundsMax": [
+    0.4976,
+    1.5535,
+    0.4379
+   ]
+  },
+  {
+   "id": "tree_Stump_LOD0",
+   "category": "vegetation",
+   "footprint": 1,
+   "triangles": 16,
+   "vertices": 30,
+   "trianglesOriginal": 32,
+   "source": "forest_v5/stump/LOD0.glb",
+   "boundsMin": [
+    -0.065,
+    -0.0,
+    -0.075
+   ],
+   "boundsMax": [
+    0.065,
+    0.12,
+    0.075
+   ]
+  }
+ ],
+ "frame": "Unity: y up, origin at the footprint centre on the ground. Source z-up (x,y,z) -> Unity (-y, z, -x).",
+ "views": {
+  "0": "art view_1",
+  "1": "art view_4",
+  "2": "art view_3",
+  "3": "art view_2"
+ },
+ "budgetPerTile": {
+  "default": 4000,
+  "agr_field": 10500
+ }
+}

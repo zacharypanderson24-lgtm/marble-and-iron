@@ -14,6 +14,8 @@ namespace MarbleIron.Presentation
     {
         [Tooltip("World seed. 0 picks a new seed each run.")]
         [SerializeField] private long seed = 0;
+        [Tooltip("The imported models. Empty: loaded from Resources/BuildingCatalog.")]
+        [SerializeField] private BuildingCatalog catalog;
 
         public Simulation Simulation { get; private set; }
         public SimClock Clock { get; } = new SimClock();
@@ -25,18 +27,62 @@ namespace MarbleIron.Presentation
         /// <summary>Raised once the world exists, for views that are created before it.</summary>
         public event Action<Simulation> WorldReady;
 
+        /// <summary>Raised when <see cref="NewWorld"/> swaps in a new world.</summary>
+        public event Action<Simulation> WorldReplaced;
+
+        public ulong Seed => Simulation != null ? Simulation.World.Seed : 0;
+
         private readonly Stopwatch _watch = new Stopwatch();
 
         private void Awake()
         {
             Application.targetFrameRate = 60;
             QualitySettings.vSyncCount = 0;
-            ulong s = seed != 0 ? (ulong)seed : (ulong)DateTime.UtcNow.Ticks;
+            if (catalog == null) catalog = BuildingCatalog.Load();
+            if (catalog == null) UnityEngine.Debug.LogWarning("Marble & Iron: no building catalogue in Resources. Run Marble & Iron > Setup > Rebuild Building Catalog.");
+            CreateWorld(seed != 0 ? (ulong)seed : RandomSeed());
+            EnsureViews();
+        }
+
+        /// <summary>A fresh seed from the clock, kept positive so it fits the seed field and a typed seed.</summary>
+        public static ulong RandomSeed() => MarbleIron.Core.StableHash.Mix((ulong)DateTime.UtcNow.Ticks) & 0x7FFFFFFFFFFFFFFFUL;
+
+        private void CreateWorld(ulong s)
+        {
             Simulation = new Simulation(WorldFactory.Create(s));
-            UnityEngine.Debug.Log($"Marble & Iron: world seed {s}");
+            if (catalog != null) catalog.RegisterTypes(Simulation.World.BuildingTypes);
+            AverageTickMs = 0;
+            UnityEngine.Debug.Log($"Marble & Iron: world seed {s}, {Simulation.World.BuildingTypes.Count} building types");
+        }
+
+        /// <summary>Replaces the world with a new one (0: a random seed) and tells the views.</summary>
+        public void NewWorld(ulong newSeed = 0)
+        {
+            CreateWorld(newSeed != 0 ? newSeed : RandomSeed());
+            Clock.Speed = GameSpeed.Normal;
+            WorldReplaced?.Invoke(Simulation);
         }
 
         private void Start() => WorldReady?.Invoke(Simulation);
+
+        /// <summary>
+        /// Adds the world views a scene made before they existed is missing (as TerrainView does for the
+        /// camera), so an older Main scene still plays. ProjectSetup puts them in the scene properly.
+        /// </summary>
+        private void EnsureViews()
+        {
+            if (FindAnyObjectByType<BuildingsView>() == null) new GameObject("Buildings").AddComponent<BuildingsView>();
+            if (FindAnyObjectByType<TreesView>() == null) new GameObject("Trees").AddComponent<TreesView>();
+            if (FindAnyObjectByType<RoadsView>() == null) new GameObject("Roads").AddComponent<RoadsView>();
+            if (FindAnyObjectByType<ZonesView>() == null) new GameObject("Zones").AddComponent<ZonesView>();
+            if (FindAnyObjectByType<RoadTool>() == null) gameObject.AddComponent<RoadTool>();
+            if (FindAnyObjectByType<ZoneTool>() == null) gameObject.AddComponent<ZoneTool>();
+            if (FindAnyObjectByType<BuildTool>() == null) gameObject.AddComponent<BuildTool>();
+            if (FindAnyObjectByType<MainMenu>() == null) gameObject.AddComponent<MainMenu>();
+            if (FindAnyObjectByType<PopulationWindow>() == null) gameObject.AddComponent<PopulationWindow>();
+            if (FindAnyObjectByType<DepositsView>() == null) new GameObject("Deposits").AddComponent<DepositsView>();
+            if (FindAnyObjectByType<ResourceBar>() == null) gameObject.AddComponent<ResourceBar>();
+        }
 
         private void Update()
         {

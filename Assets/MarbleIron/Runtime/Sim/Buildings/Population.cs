@@ -1,0 +1,217 @@
+using System;
+using System.Collections.Generic;
+using MarbleIron.Core;
+
+namespace MarbleIron.Sim.Buildings
+{
+    /// <summary>The four broad economic classes of brief §17. Housing level n houses class n−1 (D26).</summary>
+    public enum SocialClass { Common = 0, Working = 1, Merchants = 2, Aristocracy = 3 }
+
+    /// <summary>One monthly record of the population, for the population graph.</summary>
+    public readonly struct PopulationRecord
+    {
+        public readonly int Day;
+        private readonly int _c0, _c1, _c2, _c3;
+
+        public PopulationRecord(int day, int[] byClass)
+        {
+            Day = day;
+            _c0 = byClass[0]; _c1 = byClass[1]; _c2 = byClass[2]; _c3 = byClass[3];
+        }
+
+        public int this[SocialClass c] => c == SocialClass.Common ? _c0 : c == SocialClass.Working ? _c1 : c == SocialClass.Merchants ? _c2 : _c3;
+        public int Total => _c0 + _c1 + _c2 + _c3;
+    }
+
+    /// <summary>
+    /// Aggregated population (brief §16: households, not individual agents), by class (D26).
+    /// Each day: work out how many people of each class the settlement can support (its <see cref="Target"/>,
+    /// from jobs, food and the other classes), let people move in to free homes of their class or leave when
+    /// there are more than that, and when a class has more demand than homes, build a home on that class's
+    /// zones. Housing level 1 is the common population, 2 working citizens, 3 merchants, 4 aristocracy, in
+    /// houses or apartments alike (apartments hold more people per tile).
+    /// All integer maths, so the result is the same on every device. Every number here is PROVISIONAL until
+    /// food (1.6), employment (1.7) and the economy replace the stand-ins.
+    /// </summary>
+    public sealed class Population
+    {
+        public const int ClassCount = 4;
+        public static readonly string[] ClassNames = { "Common", "Working citizens", "Merchants", "Aristocracy" };
+
+        /// <summary>People per tile of footprint, by housing level 1–4: houses (low density) and apartments (dense).</summary>
+        private static readonly int[] LowPerTile = { 6, 5, 4, 3 }, DensePerTile = { 16, 14, 12, 10 };
+
+        /// <summary>Settlers the land supports with no buildings at all (foraging, the founding families).</summary>
+        public const int BaseCommon = 40;
+        /// <summary>People fed by each field, and by the land with no fields.</summary>
+        public const int FoodPerField = 12, BaseFood = 60;
+
+        private readonly World _world;
+        private readonly int[] _count = new int[ClassCount], _capacity = new int[ClassCount], _target = new int[ClassCount];
+        /// <summary>Extra people of each class the settlement supports, on top of the economy. Tests use it to drive housing directly.</summary>
+        internal readonly int[] ExtraTarget = new int[ClassCount];
+        private readonly bool[] _noRoom = new bool[ClassCount];
+        private readonly List<PopulationRecord> _history = new List<PopulationRecord>();
+
+        public Population(World world) { _world = world ?? throw new ArgumentNullException(nameof(world)); }
+
+        public static void Register(Simulation sim)
+        {
+            if (sim.World.Population == null) return;
+            sim.Scheduler.Daily("population", w => w.Population.Daily());
+        }
+
+        /// <summary>People living in homes of this class.</summary>
+        public int Count(SocialClass c) => _count[(int)c];
+        public int Total => _count[0] + _count[1] + _count[2] + _count[3];
+        /// <summary>Beds in homes of this class.</summary>
+        public int Capacity(SocialClass c) => _capacity[(int)c];
+        /// <summary>How many people of this class the settlement supports now.</summary>
+        public int Target(SocialClass c) => _target[(int)c];
+        /// <summary>Food the settlement produces, in people fed.</summary>
+        public int Food { get; private set; }
+        /// <summary>Jobs for common and for skilled workers (PROVISIONAL stand-ins until 1.7).</summary>
+        public int CommonJobs { get; private set; }
+        public int SkilledJobs { get; private set; }
+
+        /// <summary>
+        /// Housing demand, −100…100: how far the class's supported number is above (+) or below (−) the beds it
+        /// has. Above 0, homes for it build on its zones.
+        /// </summary>
+        public int Demand(SocialClass c)
+        {
+            int t = _target[(int)c], cap = _capacity[(int)c];
+            if (t == 0 && cap == 0) return 0;
+            int d = (t - cap) * 100 / Math.Max(1, Math.Max(t, cap));
+            return d < -100 ? -100 : d > 100 ? 100 : d;
+        }
+
+        /// <summary>Monthly records, oldest first, starting on day 0.</summary>
+        public IReadOnlyList<PopulationRecord> History => _history;
+
+        public static SocialClass ClassOfLevel(int level) => (SocialClass)(Math.Max(1, Math.Min(4, level)) - 1);
+
+        /// <summary>Beds in a home: footprint tiles × people per tile for its kind and level.</summary>
+        public static int HomeCapacity(Building home)
+        {
+            if (!home.Type.IsHousing) return 0;
+            int level = Math.Max(1, Math.Min(4, home.Level));
+            int perTile = home.Type.Density == HousingDensity.Dense ? DensePerTile[level - 1] : LowPerTile[level - 1];
+            return home.Footprint * home.Footprint * perTile;
+        }
+
+        public void Daily()
+        {
+            Measure();
+            ComputeTargets();
+            MovePeople();
+            Measure();
+            BuildForDemand();
+            if (_world.Date.Day % GameDate.DaysPerMonth == 0) _history.Add(new PopulationRecord(_world.Date.Day, _count));
+        }
+
+        private void Measure()
+        {
+            Array.Clear(_count, 0, ClassCount);
+            Array.Clear(_capacity, 0, ClassCount);
+            foreach (var b in _world.Buildings.All)
+            {
+                if (!b.Type.IsHousing) continue;
+                int c = (int)ClassOfLevel(b.Level);
+                if (b.Residents > HomeCapacity(b)) b.Residents = HomeCapacity(b);
+                _count[c] += b.Residents;
+                _capacity[c] += HomeCapacity(b);
+            }
+        }
+
+        /// <summary>
+        /// PROVISIONAL stand-ins for the economy:
+        /// common = 40 + 1.5 per common job; working = 1.5 per skilled job + 1 per 6 common;
+        /// merchants = 1 per 12 common and working (1 per 8 with a civic building); aristocracy = 1 per 30 of
+        /// everyone else, and only with a civic building. Then everyone together is held to the food supply
+        /// (60 + 12 per field), cutting the lower classes last.
+        /// </summary>
+        private void ComputeTargets()
+        {
+            int commonJobs = 0, skilledJobs = 0, fields = 0;
+            bool civic = false;
+            foreach (var b in _world.Buildings.All)
+            {
+                var t = b.Type;
+                if (t.IsHousing) continue;
+                if (Farmland.IsField(t)) { fields++; commonJobs += 1; continue; }
+                switch (t.Category)
+                {
+                    case "agriculture": commonJobs += 6; break;                       // farmhouse
+                    case "industrial": commonJobs += 15; skilledJobs += 5; break;   // quarry, mine, lumberyard
+                    case "civic": commonJobs += 8; skilledJobs += 6; civic = true; break;
+                    case "defence": commonJobs += 4; break;
+                }
+            }
+            CommonJobs = commonJobs;
+            SkilledJobs = skilledJobs;
+            Food = BaseFood + FoodPerField * fields;
+
+            int common = BaseCommon + commonJobs * 3 / 2;
+            int working = skilledJobs * 3 / 2 + _count[0] / 6;
+            int merchants = (_count[0] + _count[1]) / (civic ? 8 : 12);
+            int aristocracy = civic ? (_count[0] + _count[1] + _count[2]) / 30 : 0;
+
+            // Food: the top classes give way first, then the common people.
+            int food = Food;
+            int[] t4 = { common, working, merchants, aristocracy };
+            for (int c = 0; c < ClassCount; c++)
+            {
+                if (t4[c] > food) t4[c] = food;
+                food -= t4[c];
+            }
+            for (int c = 0; c < ClassCount; c++) _target[c] = t4[c] + ExtraTarget[c];
+        }
+
+        /// <summary>People move into free beds of their class, up to the target, or leave homes above it.</summary>
+        private void MovePeople()
+        {
+            for (int c = 0; c < ClassCount; c++)
+            {
+                int gap = _target[c] - _count[c];
+                if (gap > 0)
+                {
+                    int arrivals = Math.Max(1, gap / 15);   // a fifteenth of the gap a day: a few months to fill
+                    foreach (var b in _world.Buildings.All)
+                    {
+                        if (arrivals == 0) break;
+                        if (!b.Type.IsHousing || (int)ClassOfLevel(b.Level) != c) continue;
+                        int room = HomeCapacity(b) - b.Residents;
+                        if (room <= 0) continue;
+                        int n = Math.Min(room, arrivals);
+                        b.Residents += n;
+                        arrivals -= n;
+                    }
+                }
+                else if (gap < 0)
+                {
+                    int leaving = Math.Max(1, -gap / 30);   // leaving is slower than arriving
+                    var all = _world.Buildings.All;
+                    for (int i = all.Count - 1; i >= 0 && leaving > 0; i--)
+                    {
+                        var b = all[i];
+                        if (!b.Type.IsHousing || (int)ClassOfLevel(b.Level) != c || b.Residents == 0) continue;
+                        int n = Math.Min(b.Residents, leaving);
+                        b.Residents -= n;
+                        leaving -= n;
+                    }
+                }
+            }
+        }
+
+        /// <summary>One new home a day for each class whose supported number is above its beds.</summary>
+        private void BuildForDemand()
+        {
+            for (int c = 0; c < ClassCount; c++)
+                _noRoom[c] = _target[c] > _capacity[c] && !_world.Housing.GrowOne(c + 1);
+        }
+
+        /// <summary>True when the class wants homes but no empty land zoned for its level lies by a road.</summary>
+        public bool NeedsZoning(SocialClass c) => _noRoom[(int)c];
+    }
+}

@@ -11,6 +11,7 @@ namespace MarbleIron.Presentation
     {
         [SerializeField] private GameBootstrap game;
         [SerializeField] private TerrainView terrain;
+        private CameraController _camera;
 
         private static readonly string[] SpeedLabels = { "||", ">", ">>", ">>>" };
         private GUIStyle _label, _button;
@@ -21,6 +22,8 @@ namespace MarbleIron.Presentation
             if (game == null) game = FindAnyObjectByType<GameBootstrap>();
             if (terrain == null) terrain = FindAnyObjectByType<TerrainView>();
         }
+
+        private void OnDisable() => PointerBlock.Clear(this);
 
         private void Update()
         {
@@ -41,8 +44,14 @@ namespace MarbleIron.Presentation
             var safe = Screen.safeArea;
             GUI.matrix = Matrix4x4.TRS(new Vector3(safe.x + 8, Screen.height - safe.yMax + 8, 0), Quaternion.identity, Vector3.one * scale);
 
+            if (_camera == null) _camera = FindAnyObjectByType<CameraController>();
+            float boxHeight = terrain != null ? (_camera != null ? 188 : 142) : 96;
+            // Tell the camera this area belongs to the buttons (Input coordinates: origin bottom left).
+            float top = Screen.height - safe.yMax + 8;
+            PointerBlock.Set(this, new Rect(safe.x + 8, Screen.height - top - boxHeight * scale, 260 * scale, boxHeight * scale));
+
             var world = game.Simulation.World;
-            GUI.Box(new Rect(0, 0, 260, terrain != null ? 142 : 96), GUIContent.none);
+            GUI.Box(new Rect(0, 0, 260, boxHeight), GUIContent.none);
             GUI.Label(new Rect(8, 4, 250, 22), world.Date.ToString(), _label);
             GUI.Label(new Rect(8, 24, 250, 22), $"{_fps:F0} fps · tick {game.AverageTickMs:F2} ms", _label);
             for (int i = 0; i < SpeedLabels.Length; i++)
@@ -55,9 +64,14 @@ namespace MarbleIron.Presentation
             GUI.color = Color.white;
             if (terrain != null && terrain.Map != null)
             {
-                // Camera shortcuts until pan and pinch arrive in work package 1.2.
                 if (GUI.Button(new Rect(8, 96, 118, 40), "Start site", _button)) terrain.FrameStartSite();
                 if (GUI.Button(new Rect(132, 96, 118, 40), "Whole map", _button)) terrain.FrameWholeMap();
+                if (_camera != null)
+                {
+                    // Four preset views (D5). Keyboard: Q and E.
+                    if (GUI.Button(new Rect(8, 142, 118, 40), "< Turn", _button)) _camera.Turn(-1);
+                    if (GUI.Button(new Rect(132, 142, 118, 40), "Turn >", _button)) _camera.Turn(1);
+                }
             }
         }
     }

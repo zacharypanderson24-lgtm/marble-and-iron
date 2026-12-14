@@ -20,10 +20,15 @@ namespace MarbleIron.Presentation
         private int[] _stamps;
 
         public TerrainMap Map => _map;
+        /// <summary>The vertex-colour terrain material (also used for overlays such as footprint outlines).</summary>
+        public Material Material => material;
         public int ChunkCount => _chunks?.Length ?? 0;
 
         private void Start()
         {
+            // The player camera (1.2). Added here as well as by ProjectSetup, so older scenes still get it.
+            if (viewCamera != null && viewCamera.GetComponent<CameraController>() == null)
+                viewCamera.gameObject.AddComponent<CameraController>();
             if (game != null && game.Simulation != null)
             {
                 Show(game.Simulation.World.Terrain);
@@ -47,14 +52,18 @@ namespace MarbleIron.Presentation
                     var mf = go.AddComponent<MeshFilter>();
                     var mr = go.AddComponent<MeshRenderer>();
                     mr.sharedMaterial = material;
-                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    mr.receiveShadows = false;
+                    mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;   // hills shade the ground
+                    mr.receiveShadows = true;                                            // buildings shade it too
                     int i = cy * map.ChunksX + cx;
                     mf.sharedMesh = TerrainMeshBuilder.BuildChunk(map, cx, cy);
                     _chunks[i] = mf;
                     _stamps[i] = map.ChunkStamp(cx, cy);
                 }
+            var controller = Controller;
+            if (controller != null) controller.SetMap(map);
         }
+
+        private CameraController Controller => viewCamera != null ? viewCamera.GetComponent<CameraController>() : null;
 
         private void LateUpdate()
         {
@@ -73,14 +82,21 @@ namespace MarbleIron.Presentation
         {
             if (_map == null || viewCamera == null) return;
             var s = _map.StartSite;
-            IsoCamera.Frame(viewCamera, TerrainMeshBuilder.TileCentre(_map, s.X, s.Y), 18f);
+            Frame(TerrainMeshBuilder.TileCentre(_map, s.X, s.Y), 18f);
         }
 
         public void FrameWholeMap()
         {
             if (_map == null || viewCamera == null) return;
             var centre = TerrainMeshBuilder.TileCentre(_map, _map.Width / 2, _map.Height / 2);
-            IsoCamera.Frame(viewCamera, centre, IsoCamera.FitMapSize(_map.Width, viewCamera.aspect));
+            Frame(centre, IsoCamera.FitMapSize(_map.Width, viewCamera.aspect));
+        }
+
+        private void Frame(Vector3 target, float size)
+        {
+            var controller = Controller;
+            if (controller != null) controller.JumpTo(target, size);   // keeps the player's current heading
+            else IsoCamera.Frame(viewCamera, target, size);           // editor previews: no controller
         }
 
         public void Clear()

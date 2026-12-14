@@ -20,6 +20,7 @@ namespace MarbleIron.Editor
         public static void Run()
         {
             ApplyPlayerSettings();
+            BuildingCatalogBuilder.Rebuild();
             CreateMainScene();
             AssetDatabase.SaveAssets();
             Debug.Log("Marble & Iron: project setup applied");
@@ -44,6 +45,37 @@ namespace MarbleIron.Editor
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+
+            // Real-time shadows from the sun (D21). The orthographic camera sits 200 units back, so the
+            // shadow distance has to reach past it. PROVISIONAL until the phone benchmark.
+            int level = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.shadowDistance = 350f;
+                QualitySettings.shadowProjection = ShadowProjection.StableFit;
+            }
+            QualitySettings.SetQualityLevel(level, false);
+        }
+
+        /// <summary>
+        /// The sun and ambient light. The sun comes from the same direction as in the art's reference renders,
+        /// and the sun/ambient balance matches their shading (about 0.7 ambient, 0.35 direct).
+        /// </summary>
+        public static Light AddLighting()
+        {
+            var go = new GameObject("Sun");
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = new Color(1f, 0.97f, 0.90f);
+            light.intensity = 0.45f;
+            light.shadows = LightShadows.Soft;
+            light.shadowStrength = 0.6f;
+            go.transform.rotation = Quaternion.LookRotation(new Vector3(0.63f, -0.73f, -0.27f));
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.70f, 0.70f, 0.72f);
+            RenderSettings.skybox = null;
+            return light;
         }
 
         public static void CreateMainScene()
@@ -58,6 +90,9 @@ namespace MarbleIron.Editor
             cam.nearClipPlane = -1000f;
             cam.farClipPlane = 1000f;
             IsoCamera.Frame(cam, Vector3.zero, 12f);
+            cameraGo.AddComponent<CameraController>();   // 1.2: pan, pinch, four preset views
+
+            AddLighting();
 
             var gameGo = new GameObject("Game");
             var game = gameGo.AddComponent<GameBootstrap>();
@@ -70,6 +105,46 @@ namespace MarbleIron.Editor
             SetRef(terrain, "material", TerrainMaterial());
             SetRef(terrain, "viewCamera", cam);
             SetRef(overlay, "terrain", terrain);
+
+            // 1.4: the town and the forest from the imported models, and the build bar.
+            var catalog = AssetDatabase.LoadAssetAtPath<BuildingCatalog>(BuildingCatalogBuilder.AssetPath);
+            if (catalog != null) SetRef(game, "catalog", catalog);
+            var buildings = new GameObject("Buildings").AddComponent<BuildingsView>();
+            SetRef(buildings, "game", game);
+            if (catalog != null) SetRef(buildings, "catalog", catalog);
+            var trees = new GameObject("Trees").AddComponent<TreesView>();
+            SetRef(trees, "game", game);
+            SetRef(trees, "viewCamera", cam);
+            if (catalog != null) SetRef(trees, "catalog", catalog);
+            // D23: zoned land and the zoning brush (the build bar's Zoning tab drives it).
+            var zones = new GameObject("Zones").AddComponent<ZonesView>();
+            SetRef(zones, "game", game);
+            SetRef(zones, "material", TerrainMaterial());
+            var zoneTool = gameGo.AddComponent<ZoneTool>();
+            SetRef(zoneTool, "game", game);
+            SetRef(zoneTool, "viewCamera", cam);
+            SetRef(zoneTool, "outlineMaterial", TerrainMaterial());
+            // 1.3: roads and the road brush (the build bar's Roads tab drives it).
+            var roads = new GameObject("Roads").AddComponent<RoadsView>();
+            SetRef(roads, "game", game);
+            SetRef(roads, "material", TerrainMaterial());
+            var roadTool = gameGo.AddComponent<RoadTool>();
+            SetRef(roadTool, "game", game);
+            SetRef(roadTool, "viewCamera", cam);
+            SetRef(roadTool, "outlineMaterial", TerrainMaterial());
+            var tool = gameGo.AddComponent<BuildTool>();
+            SetRef(tool, "zoneTool", zoneTool);
+            SetRef(tool, "roadTool", roadTool);
+            SetRef(tool, "game", game);
+            SetRef(tool, "viewCamera", cam);
+            SetRef(tool, "outlineMaterial", TerrainMaterial());
+            // The main menu: new world, typed seed, resume.
+            var menu = gameGo.AddComponent<MainMenu>();
+            SetRef(menu, "game", game);
+            // 1.5: the population window (graph, classes, housing demand).
+            var population = gameGo.AddComponent<PopulationWindow>();
+            SetRef(population, "game", game);
+            if (catalog != null) SetRef(tool, "catalog", catalog);
 
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(MainScene));
             EditorSceneManager.SaveScene(scene, MainScene);

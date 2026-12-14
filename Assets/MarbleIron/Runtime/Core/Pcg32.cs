@@ -87,5 +87,8 @@ namespace MarbleIron.Core
         public const ulong PortraitIdentity = 4;
         public const ulong PortraitWardrobe = 5;
         public const ulong Combat = 6;
+        public const ulong Housing = 7;
+        public const ulong Farming = 8;
+        public const ulong Deposits = 9;
     }
 }

@@ -29,6 +29,10 @@ namespace MarbleIron.Sim
         public Simulation(World world)
         {
             World = world ?? throw new ArgumentNullException(nameof(world));
+            Buildings.Housing.Register(this);
+            Buildings.Farmland.Register(this);
+            Buildings.Population.Register(this);
+            Economy.Extraction.Register(this);
         }
 
         /// <summary>
@@ -45,6 +49,7 @@ namespace MarbleIron.Sim
 
         public void Tick()
         {
+            if (World.Buildings != null) World.Buildings.Day = World.Date.Day;
             ApplyPendingCommands();
             Scheduler.RunDay(World, World.Date);
             World.Date = World.Date.Next;

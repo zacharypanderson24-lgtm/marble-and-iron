@@ -1,0 +1,1136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fb27b133e572e44dbd6c03bb553ae5a, type: 3}
+  m_Name: BuildingCatalog
+  m_EditorClassIdentifier: MI.Presentation::MarbleIron.Presentation.BuildingCatalog
+  entries:
+  - id: agr_1x1_GathererHut
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 6048436489160753011, guid: 59dcb04f960dc624a87d64c0c8b52ced, type: 3}
+  - id: agr_2x2_Farmhouse
+    category: agriculture
+    footprint: 2
+    prefab: {fileID: -943493030189611360, guid: e5a18f71821309f41a6a1c02cf0deb99, type: 3}
+  - id: agr_2x2_FishingHut
+    category: agriculture
+    footprint: 2
+    prefab: {fileID: -7166606405937943610, guid: 7812a8d4e66ecb841a66d7aee72b6c41, type: 3}
+  - id: agr_2x2_HuntingLodge
+    category: agriculture
+    footprint: 2
+    prefab: {fileID: 4956917447740935594, guid: 04c3cf0d8e42fa947aeed2b434658fd3, type: 3}
+  - id: agr_2x2_LivestockFarm
+    category: agriculture
+    footprint: 2
+    prefab: {fileID: 4473405136537442565, guid: 0acd95fd4721cbb45bdf3b8e0771dccc, type: 3}
+  - id: agr_field_growing_00
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -7988210320204411557, guid: f1e0a5c1b6e7e544ba6e65ce881780c5, type: 3}
+  - id: agr_field_growing_01
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -5887838667613458638, guid: 5df21e53d772b064e829302991158cf0, type: 3}
+  - id: agr_field_growing_02
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -5962561036990516523, guid: 5d5038f90ef773945968728e06ad2813, type: 3}
+  - id: agr_field_growing_03
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -1448791850661605329, guid: 382e7ee774bce574bb6979858e02c20f, type: 3}
+  - id: agr_field_growing_04
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -4899581167454396831, guid: 09381531b30ccfb4fbde47e3fcb49334, type: 3}
+  - id: agr_field_growing_05
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -608423991058901852, guid: 9b8c5c09045519342980e3cb1689576b, type: 3}
+  - id: agr_field_growing_06
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 966287704418865261, guid: 2d9364fdc7f2ce54092126f72feeefbd, type: 3}
+  - id: agr_field_growing_07
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -4826189679726293994, guid: c3c8183e87f026b459fcaa25dc47655c, type: 3}
+  - id: agr_field_growing_08
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 834407237995636349, guid: 102b19dca080e9842946fcb55d65d7c9, type: 3}
+  - id: agr_field_growing_09
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 1413166583811564014, guid: ea1a525ff5cacb04cb2b0cad5ca547dc, type: 3}
+  - id: agr_field_growing_10
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -4883637087847723540, guid: 66b02b38a2432ee40bbcb9fa6d7435a4, type: 3}
+  - id: agr_field_growing_11
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 1342484290415333703, guid: c185cd50d2e799243ab6b83e37d37c0d, type: 3}
+  - id: agr_field_growing_12
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -6364099175415035853, guid: 61cf8cf58d37e0d4b98b02ecac9ea1ef, type: 3}
+  - id: agr_field_growing_13
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 3745413557443483037, guid: 8c90173e3869ae14b91c158a14165ca2, type: 3}
+  - id: agr_field_growing_14
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 7336071850056855623, guid: 3d0a21b1ba1182c48933acea25927e66, type: 3}
+  - id: agr_field_growing_15
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 8642913268885705216, guid: faec15c1a5e50e345855fbeda2a60bc9, type: 3}
+  - id: agr_field_ploughed_00
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 1763673497506089968, guid: ab866aefc71a4fb41bbe11b5541f56b9, type: 3}
+  - id: agr_field_ploughed_01
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 4541876364133544245, guid: 2b3bab3e4f57b0846969b83ac18cc21c, type: 3}
+  - id: agr_field_ploughed_02
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -1321630836447057083, guid: ca6ee36bbbc0ff2488f2974344af7a0e, type: 3}
+  - id: agr_field_ploughed_03
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -1012737721785950327, guid: 48c8503ce7914104ab5891d21582b5fc, type: 3}
+  - id: agr_field_ploughed_04
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -3000437245802714938, guid: 994087f5be1327940804836e67e33dce, type: 3}
+  - id: agr_field_ploughed_05
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 7889178776167964349, guid: dcde56c19a61ea241b2ec54e49e902b0, type: 3}
+  - id: agr_field_ploughed_06
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 4046552518878381776, guid: 35aa2c8d69446f34387c262b5da3a01e, type: 3}
+  - id: agr_field_ploughed_07
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 3871488536122665873, guid: 8d77b6e628b0c2f41ab9ee17b4f4152c, type: 3}
+  - id: agr_field_ploughed_08
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 6510441797368356585, guid: 933af0efc79a2c440ac7a0bd622da754, type: 3}
+  - id: agr_field_ploughed_09
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -2071953941254669784, guid: 0d865424e5dccc5499714b0471d132b0, type: 3}
+  - id: agr_field_ploughed_10
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -5214454288854056410, guid: 7a807f7c49dda5e45812de091d01464e, type: 3}
+  - id: agr_field_ploughed_11
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -4049150701511955951, guid: cb7f09168d2784f46a652286b2ec1c50, type: 3}
+  - id: agr_field_ploughed_12
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -8383128552046665198, guid: b196d6e8db3984748b8208a3c7154433, type: 3}
+  - id: agr_field_ploughed_13
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -1923066755863864069, guid: 9d129d286634b064bb67ea3465fd125b, type: 3}
+  - id: agr_field_ploughed_14
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -2045338401940009668, guid: c1c0ef1ee408e824b8d9f754f7b2d054, type: 3}
+  - id: agr_field_ploughed_15
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -476256931980519428, guid: 8e1f96cb12d313841b13dcc410095d5a, type: 3}
+  - id: agr_field_ripe_00
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -5568943536397480867, guid: 615b5a3283d51e548b22e43031d33996, type: 3}
+  - id: agr_field_ripe_01
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -1030826982331340929, guid: a65a1b91567fb344c978816d5eecb8be, type: 3}
+  - id: agr_field_ripe_02
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 7311178459410479430, guid: 4726782cae6285546819d3eb51c81280, type: 3}
+  - id: agr_field_ripe_03
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -6870959845454177311, guid: 5b57ca6b35e6a8241afc5c4fdf5555df, type: 3}
+  - id: agr_field_ripe_04
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 4961120502976536374, guid: a517de2ed61bdd04288f1af60574b1d1, type: 3}
+  - id: agr_field_ripe_05
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 7781162803024437278, guid: 918c5931a9afb5a4e98c9f83d8ece334, type: 3}
+  - id: agr_field_ripe_06
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 3236796213818893488, guid: 631b87dbb96d2f643968c1c021f0f299, type: 3}
+  - id: agr_field_ripe_07
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -7615359821915102652, guid: 57d7022fd4f6d2643a0b9b135574eb5f, type: 3}
+  - id: agr_field_ripe_08
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -4471123038556453421, guid: 25cc0810502f58f4799798e8c274f8f6, type: 3}
+  - id: agr_field_ripe_09
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 7027087063344880509, guid: f4b2b0f1bf6cb264c8297bff7fe1fffb, type: 3}
+  - id: agr_field_ripe_10
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -2579060752507795653, guid: 23fa9dcdebb8ae749a3c0711c4f0e510, type: 3}
+  - id: agr_field_ripe_11
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -1559080177156463858, guid: ec8280a04a5d88b43820230e4587c1a2, type: 3}
+  - id: agr_field_ripe_12
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 294604737275146137, guid: 469ed9e3941b28748b45a4483458e850, type: 3}
+  - id: agr_field_ripe_13
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -6370351877344477590, guid: 26a75b8bd3650db42b25193aa3de3b54, type: 3}
+  - id: agr_field_ripe_14
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 7011281267834418609, guid: b34bfe4d7a74eca4eb220a4c950d4499, type: 3}
+  - id: agr_field_ripe_15
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -2046571279324953365, guid: 592c8c5245478a143b6ffb0e3c98c83d, type: 3}
+  - id: agr_herd_Cattle
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -6661201820066419930, guid: 600ab22dcf6acf54483a9e88a7722ff0, type: 3}
+  - id: agr_herd_Chickens
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 6261662629570653265, guid: c0d680aca04561b41b42057655fc35fd, type: 3}
+  - id: agr_herd_Horses
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 4900048998285677279, guid: d1222b73dfc915248a2ba94f3d089605, type: 3}
+  - id: agr_herd_Pigs
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -8642958253493219036, guid: 6f81b921e851e54469af4dfbbc52c758, type: 3}
+  - id: agr_herd_Sheep
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 1282515920397941763, guid: 0e166adab5924344c865dc72ddc11fb9, type: 3}
+  - id: agr_olivegrove_growing
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -135838331168925421, guid: 9eeb329a0f2b4774c929536a145bed93, type: 3}
+  - id: agr_olivegrove_ripe
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -5760222930525561552, guid: c66daa7cc2c7b8d43b3070db308122ac, type: 3}
+  - id: agr_olivegrove_young
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -7438271009328716131, guid: 8672d7442457258438c499058d97eb7c, type: 3}
+  - id: agr_pasture_00
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -2239069930767262553, guid: 58915476f41857a4399ff124d3313b3f, type: 3}
+  - id: agr_pasture_01
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 8265826522364999398, guid: 8413bf586e3961a4e96253bfd0f53c48, type: 3}
+  - id: agr_pasture_02
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -131177709498127604, guid: e7faf0f6ae36e734baa049b0b0e74dbf, type: 3}
+  - id: agr_pasture_03
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 5417378195028751815, guid: fb9178285024cc547b59a80e962d2e90, type: 3}
+  - id: agr_pasture_04
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -4188675325380861609, guid: 24ecfbb13a4aee44d82907b3a350c526, type: 3}
+  - id: agr_pasture_05
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -2662546924385760952, guid: 089b78663720062479041b211966b876, type: 3}
+  - id: agr_pasture_06
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -7809520640744803253, guid: e4dee37c8c06d3b4986faef588781c63, type: 3}
+  - id: agr_pasture_07
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -8822231388088062159, guid: e70953572a6781e4cb7e0aaa34fba70a, type: 3}
+  - id: agr_pasture_08
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 3734389494916830675, guid: 05a286a91450f814abbd95430f247911, type: 3}
+  - id: agr_pasture_09
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 4261013840425072846, guid: 5764271bbd5c180479f3ada9df41a275, type: 3}
+  - id: agr_pasture_10
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -8249508910805006393, guid: f7c310bdeef9daf48b8693a26d02ac47, type: 3}
+  - id: agr_pasture_11
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 2330563697154351308, guid: 633d3be51482d1e4a82655434f586c36, type: 3}
+  - id: agr_pasture_12
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -8030145210649006474, guid: 6c760520832deee4da926aae529d8581, type: 3}
+  - id: agr_pasture_13
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -4655722986834890861, guid: 6b27de571b252934095f698f36ae5209, type: 3}
+  - id: agr_pasture_14
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 7233998050890999530, guid: 2bdf34ea1d1546e479bd799834dda87c, type: 3}
+  - id: agr_pasture_15
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 5621234096804352401, guid: c7f0f8f005860dc418908e246590ca65, type: 3}
+  - id: agr_vineyard_growing
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -7191211258886173531, guid: 9b943ef9a5e0a9d4db9481222508bb3f, type: 3}
+  - id: agr_vineyard_ripe
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: 8313364204270420240, guid: 49f9f751d64092e42b4e23b1dbce6337, type: 3}
+  - id: agr_vineyard_young
+    category: agriculture
+    footprint: 1
+    prefab: {fileID: -6410793833211918236, guid: 0b80c836f371b6b40947b8b890a11eb6, type: 3}
+  - id: apt_setA_L1_A_Workers
+    category: apartment
+    footprint: 2
+    prefab: {fileID: -6791942551188550128, guid: a40e0f231c84cda4785bc184bb60b53b, type: 3}
+  - id: apt_setA_L1_B_Split
+    category: apartment
+    footprint: 2
+    prefab: {fileID: 4297546549083422592, guid: 57d5b870cdaec614fa0274e6bde746b1, type: 3}
+  - id: apt_setA_L1_C_Setback
+    category: apartment
+    footprint: 2
+    prefab: {fileID: -5319186214703469811, guid: 396f082348fcc0f44a94022017978e73, type: 3}
+  - id: apt_setA_L1_D_Court
+    category: apartment
+    footprint: 2
+    prefab: {fileID: -8324584835462478527, guid: dfc1695ece3766147935e3962efa6931, type: 3}
+  - id: apt_setA_L1_E_Washcourt
+    category: apartment
+    footprint: 2
+    prefab: {fileID: -3985605532950473373, guid: 2a7fae5fd4ce251448c8528fd1a9acd0, type: 3}
+  - id: apt_setB_L1_A_Workers
+    category: apartment
+    footprint: 2
+    prefab: {fileID: 313950145948712481, guid: 3ec9506a2e3642446b5fe7d550e0adff, type: 3}
+  - id: apt_setB_L1_B_Split
+    category: apartment
+    footprint: 3
+    prefab: {fileID: 7067136358744563593, guid: 670b3bd1839f60349a170e686a68fd9c, type: 3}
+  - id: apt_setB_L2_C_Setback
+    category: apartment
+    footprint: 2
+    prefab: {fileID: 5679508762137825093, guid: 038ad36cad00f3543b4daf0f6c73b7f1, type: 3}
+  - id: apt_setB_L2_D_Court
+    category: apartment
+    footprint: 3
+    prefab: {fileID: -2096841978530917378, guid: 4015e62b0788a094bae3722e5089cd87, type: 3}
+  - id: apt_setB_L3_E_Gallery
+    category: apartment
+    footprint: 3
+    prefab: {fileID: 4051030400738462341, guid: 21d0e202f9e9d254aaed2da98382a229, type: 3}
+  - id: apt_setB_L3_F_Terraces
+    category: apartment
+    footprint: 3
+    prefab: {fileID: -6412305614361746066, guid: bb0bfab599234fc428a8243bae605851, type: 3}
+  - id: civ_1x1_Well
+    category: civic
+    footprint: 1
+    prefab: {fileID: 6556653544012828380, guid: e71b66ebcf6f55242bf30442b8e64b2d, type: 3}
+  - id: civ_2x2_Temple
+    category: civic
+    footprint: 2
+    prefab: {fileID: -5515197885120471510, guid: 59663c61fa4bdbf498b4c42b065d4298, type: 3}
+  - id: civ_3x3_Forum
+    category: civic
+    footprint: 3
+    prefab: {fileID: 7834972899227236418, guid: 21a31e93522369048a2597edcbbb6111, type: 3}
+  - id: def_1x1_Ditch_00
+    category: defence
+    footprint: 1
+    prefab: {fileID: -6983345259574072344, guid: 610311e217ded694cb43a43bae7bbeed, type: 3}
+  - id: def_1x1_Ditch_01
+    category: defence
+    footprint: 1
+    prefab: {fileID: -9062819751098290051, guid: bf66c9a4334d94447a33091b63f01df4, type: 3}
+  - id: def_1x1_Ditch_02
+    category: defence
+    footprint: 1
+    prefab: {fileID: 6084189256087507092, guid: e7c5fb3e999c36e4ab80a65bca698ab7, type: 3}
+  - id: def_1x1_Ditch_03
+    category: defence
+    footprint: 1
+    prefab: {fileID: -2319649021292786818, guid: 868a60ad5d0136b4194392e75a72aece, type: 3}
+  - id: def_1x1_Ditch_04
+    category: defence
+    footprint: 1
+    prefab: {fileID: 8627669703506317355, guid: 6e52bb2eb1a407740a1381cb821b4db9, type: 3}
+  - id: def_1x1_Ditch_05
+    category: defence
+    footprint: 1
+    prefab: {fileID: 2380993549243767527, guid: 04017144cf782c541853b79df081b904, type: 3}
+  - id: def_1x1_Ditch_06
+    category: defence
+    footprint: 1
+    prefab: {fileID: 2652745374559066547, guid: 50b5de9a4038a0e4f9a0664b86cf9074, type: 3}
+  - id: def_1x1_Ditch_07
+    category: defence
+    footprint: 1
+    prefab: {fileID: -5269450415040644801, guid: 4611c83f43339f745a9fac8969b9b3f6, type: 3}
+  - id: def_1x1_Ditch_08
+    category: defence
+    footprint: 1
+    prefab: {fileID: 4333303467333223495, guid: 29bafd17b0ae45f478db323356c72bca, type: 3}
+  - id: def_1x1_Ditch_09
+    category: defence
+    footprint: 1
+    prefab: {fileID: -6297686178769689916, guid: 87044dc5b5ced2c43b8d9a0caaa411ba, type: 3}
+  - id: def_1x1_Ditch_10
+    category: defence
+    footprint: 1
+    prefab: {fileID: -5330650826402455187, guid: 56d10a75bafb6564daca4e622ed982c0, type: 3}
+  - id: def_1x1_Ditch_11
+    category: defence
+    footprint: 1
+    prefab: {fileID: 1079145160078260729, guid: e7f1e21d0bbd5e640bb51b446efde101, type: 3}
+  - id: def_1x1_Ditch_12
+    category: defence
+    footprint: 1
+    prefab: {fileID: -7378182299321597349, guid: 4a0c473bb3334154c97d0d08d4d673e6, type: 3}
+  - id: def_1x1_Ditch_13
+    category: defence
+    footprint: 1
+    prefab: {fileID: -7327288966745489233, guid: 12196feefd2c32e488789af66e94c7c6, type: 3}
+  - id: def_1x1_Ditch_14
+    category: defence
+    footprint: 1
+    prefab: {fileID: -8377936621826920718, guid: fc41ebde55a80c24cb92f4efb7c7c5b5, type: 3}
+  - id: def_1x1_Ditch_15
+    category: defence
+    footprint: 1
+    prefab: {fileID: -526027189104945440, guid: a0be99f795e98304eb80412fedf31668, type: 3}
+  - id: def_1x1_Gatehouse
+    category: defence
+    footprint: 1
+    prefab: {fileID: -4039527343350837293, guid: 6af5a2863280d954a93ccc38630c521e, type: 3}
+  - id: def_1x1_Palisade_00
+    category: defence
+    footprint: 1
+    prefab: {fileID: 6641092894213113481, guid: c4f64459a979d3a4eb4bdcdf533ee1d5, type: 3}
+  - id: def_1x1_Palisade_01
+    category: defence
+    footprint: 1
+    prefab: {fileID: -3518468556878810354, guid: 65ec7110c7ee5a64b812fcec5a90298f, type: 3}
+  - id: def_1x1_Palisade_02
+    category: defence
+    footprint: 1
+    prefab: {fileID: -7818931050346620552, guid: c9af8ae63668d83448279683f778540e, type: 3}
+  - id: def_1x1_Palisade_03
+    category: defence
+    footprint: 1
+    prefab: {fileID: 3752896829034622012, guid: 552932a307d0b5f4f9c002f267b6369c, type: 3}
+  - id: def_1x1_Palisade_04
+    category: defence
+    footprint: 1
+    prefab: {fileID: 4249461988303553058, guid: b62d21940e7a2134dab2d05ccf561dc9, type: 3}
+  - id: def_1x1_Palisade_05
+    category: defence
+    footprint: 1
+    prefab: {fileID: -5641322593102066255, guid: 331468073d8a1a94c8b1ce3da6bd58b2, type: 3}
+  - id: def_1x1_Palisade_06
+    category: defence
+    footprint: 1
+    prefab: {fileID: -6862384155305801768, guid: 35da24d50604a704bbaea290f00aee31, type: 3}
+  - id: def_1x1_Palisade_07
+    category: defence
+    footprint: 1
+    prefab: {fileID: -4677689548201246895, guid: 3419073b8aaba4e45886843f674afe54, type: 3}
+  - id: def_1x1_Palisade_08
+    category: defence
+    footprint: 1
+    prefab: {fileID: 8491636725591101279, guid: e90d3562fd29bb8439412bdabac1f7c5, type: 3}
+  - id: def_1x1_Palisade_09
+    category: defence
+    footprint: 1
+    prefab: {fileID: -5765968681420437801, guid: b90d66891f85f3f4ca86ac4f2643007c, type: 3}
+  - id: def_1x1_Palisade_10
+    category: defence
+    footprint: 1
+    prefab: {fileID: -3433435077727236439, guid: bbef881a06e6f9140bc91556986cdfd4, type: 3}
+  - id: def_1x1_Palisade_11
+    category: defence
+    footprint: 1
+    prefab: {fileID: -2671799155977286196, guid: 276861ae167bbc148998ae5c18381ad9, type: 3}
+  - id: def_1x1_Palisade_12
+    category: defence
+    footprint: 1
+    prefab: {fileID: -803294435383279398, guid: 636cea766039c1d48872fc59f72598d8, type: 3}
+  - id: def_1x1_Palisade_13
+    category: defence
+    footprint: 1
+    prefab: {fileID: 4523820662956394005, guid: 14352e669d78ac84a82a423506f957c3, type: 3}
+  - id: def_1x1_Palisade_14
+    category: defence
+    footprint: 1
+    prefab: {fileID: -7237357288992908632, guid: 2c5bb055bd3e151448192759a8b13a83, type: 3}
+  - id: def_1x1_Palisade_15
+    category: defence
+    footprint: 1
+    prefab: {fileID: 2343522743304447097, guid: 88a5e3b49ae461f4dafc46d9bff1c472, type: 3}
+  - id: def_1x1_Rampart_00
+    category: defence
+    footprint: 1
+    prefab: {fileID: -9143830541983866186, guid: c3abb4b075f90f646809438c2322d651, type: 3}
+  - id: def_1x1_Rampart_01
+    category: defence
+    footprint: 1
+    prefab: {fileID: 3221181028726846255, guid: 8e8848eeaf873c94b8bccec8f133e5b1, type: 3}
+  - id: def_1x1_Rampart_02
+    category: defence
+    footprint: 1
+    prefab: {fileID: 1834137336139625234, guid: dc77279404921ed48815801db2eb4c2f, type: 3}
+  - id: def_1x1_Rampart_03
+    category: defence
+    footprint: 1
+    prefab: {fileID: -3539707955982532515, guid: 565fdc4c1c63c4f4485027a4832eec6d, type: 3}
+  - id: def_1x1_Rampart_04
+    category: defence
+    footprint: 1
+    prefab: {fileID: -8910575203422848320, guid: 271f03a8a3ab4d74791e05a67fb2c31c, type: 3}
+  - id: def_1x1_Rampart_05
+    category: defence
+    footprint: 1
+    prefab: {fileID: -3662325105451423865, guid: 0e9d399dbf43e0b40be69ce328aa02dc, type: 3}
+  - id: def_1x1_Rampart_06
+    category: defence
+    footprint: 1
+    prefab: {fileID: 3205129525249835880, guid: acc926b8283107b4793fbb6486e8ad23, type: 3}
+  - id: def_1x1_Rampart_07
+    category: defence
+    footprint: 1
+    prefab: {fileID: 3095822210413303647, guid: eacfc018c4c6c7647960729846089bea, type: 3}
+  - id: def_1x1_Rampart_08
+    category: defence
+    footprint: 1
+    prefab: {fileID: -6278054101877112806, guid: 4f0a11b081e2cee45a5df027e15be454, type: 3}
+  - id: def_1x1_Rampart_09
+    category: defence
+    footprint: 1
+    prefab: {fileID: 3677956318494740414, guid: 5078a8ac49628b848ac3f40b7038124e, type: 3}
+  - id: def_1x1_Rampart_10
+    category: defence
+    footprint: 1
+    prefab: {fileID: 2934999012640646013, guid: cc9867b9da6e41f4f9e4086cf865ec05, type: 3}
+  - id: def_1x1_Rampart_11
+    category: defence
+    footprint: 1
+    prefab: {fileID: 4598590720130367247, guid: aade780e8176c9b4c86f25579b4a99ea, type: 3}
+  - id: def_1x1_Rampart_12
+    category: defence
+    footprint: 1
+    prefab: {fileID: 4969504064043960285, guid: 98e00e304cd63bd4dbe0c6969c1faa1f, type: 3}
+  - id: def_1x1_Rampart_13
+    category: defence
+    footprint: 1
+    prefab: {fileID: 1733591873436018118, guid: b11f369f4a43f1542887b9719dc42a1d, type: 3}
+  - id: def_1x1_Rampart_14
+    category: defence
+    footprint: 1
+    prefab: {fileID: -3272851217133755976, guid: 3b6927a6f32514f42b93141c062905c9, type: 3}
+  - id: def_1x1_Rampart_15
+    category: defence
+    footprint: 1
+    prefab: {fileID: 1776221313609676865, guid: f9d7c503fd9617e46971f2f6206f35dd, type: 3}
+  - id: def_1x1_StoneGatehouse
+    category: defence
+    footprint: 1
+    prefab: {fileID: 1166284086957159252, guid: 258b388fc5a9a274fbfceb52f3f389ac, type: 3}
+  - id: def_1x1_StoneTower_00
+    category: defence
+    footprint: 1
+    prefab: {fileID: 6202300817931744894, guid: 3af82d76ad6c0344c88a9e48bfdcc8b4, type: 3}
+  - id: def_1x1_StoneTower_01
+    category: defence
+    footprint: 1
+    prefab: {fileID: 684994119149153792, guid: c2a8bb1736f4afb4eb7cc492f0eabd98, type: 3}
+  - id: def_1x1_StoneTower_02
+    category: defence
+    footprint: 1
+    prefab: {fileID: -7874839590782728604, guid: 4f9410ec7e2500c48b2996387d02fb22, type: 3}
+  - id: def_1x1_StoneTower_03
+    category: defence
+    footprint: 1
+    prefab: {fileID: 4719454607382508399, guid: 26676bbcbbe77eb4d83f3e5b94d07918, type: 3}
+  - id: def_1x1_StoneTower_04
+    category: defence
+    footprint: 1
+    prefab: {fileID: 5513151080233503079, guid: a17421d9ff4bb5447b9c7b648670a71e, type: 3}
+  - id: def_1x1_StoneTower_05
+    category: defence
+    footprint: 1
+    prefab: {fileID: 5887265796219212087, guid: 319ae51f47f55b448980d64218bf6a0b, type: 3}
+  - id: def_1x1_StoneTower_06
+    category: defence
+    footprint: 1
+    prefab: {fileID: 9180043879434541166, guid: 379eed061b3081047aa7796bb978d3b3, type: 3}
+  - id: def_1x1_StoneTower_07
+    category: defence
+    footprint: 1
+    prefab: {fileID: -622586704005819682, guid: 128dc81fae01dbc428a404f16c2dc411, type: 3}
+  - id: def_1x1_StoneTower_08
+    category: defence
+    footprint: 1
+    prefab: {fileID: -4964806950445926836, guid: de53ad35470866f4a8e9b73145172e61, type: 3}
+  - id: def_1x1_StoneTower_09
+    category: defence
+    footprint: 1
+    prefab: {fileID: 1337104853859713667, guid: c8e6f5e3780ca2b41943fdc6131ab9fb, type: 3}
+  - id: def_1x1_StoneTower_10
+    category: defence
+    footprint: 1
+    prefab: {fileID: 2971737875586777398, guid: 7305127092f69a146b35cb5d09951357, type: 3}
+  - id: def_1x1_StoneTower_11
+    category: defence
+    footprint: 1
+    prefab: {fileID: 1742997859668489577, guid: ae4042a08507bcc4cabf7a7682b8e2cb, type: 3}
+  - id: def_1x1_StoneTower_12
+    category: defence
+    footprint: 1
+    prefab: {fileID: -4976880736569665342, guid: 74699161109c70d40a096136f5aaa42d, type: 3}
+  - id: def_1x1_StoneTower_13
+    category: defence
+    footprint: 1
+    prefab: {fileID: 8380468010852424636, guid: 774285f3ffc5e0746861943b727c9fd0, type: 3}
+  - id: def_1x1_StoneTower_14
+    category: defence
+    footprint: 1
+    prefab: {fileID: -4594347018343748127, guid: d2e45e5c4b3f75249b9e959d3256b7ff, type: 3}
+  - id: def_1x1_StoneTower_15
+    category: defence
+    footprint: 1
+    prefab: {fileID: 4002518667307462058, guid: 45564cbea40491c458821595dad0eac0, type: 3}
+  - id: def_1x1_StoneWall_00
+    category: defence
+    footprint: 1
+    prefab: {fileID: 3017836529575441914, guid: b85e9239a9cd5ea4280597e930b5e7c2, type: 3}
+  - id: def_1x1_StoneWall_01
+    category: defence
+    footprint: 1
+    prefab: {fileID: 126509957115471981, guid: 9788b5f49cb7d9e4397e53522b7539bc, type: 3}
+  - id: def_1x1_StoneWall_02
+    category: defence
+    footprint: 1
+    prefab: {fileID: 2329137664797574257, guid: c93ea42d65eba5b44b877fb16d637efd, type: 3}
+  - id: def_1x1_StoneWall_03
+    category: defence
+    footprint: 1
+    prefab: {fileID: 6784373664077939257, guid: 0becb02fbf1258a42a0befbd3496c192, type: 3}
+  - id: def_1x1_StoneWall_04
+    category: defence
+    footprint: 1
+    prefab: {fileID: 4493902348398544450, guid: bcb1570509b2e974db4154b9f59247ef, type: 3}
+  - id: def_1x1_StoneWall_05
+    category: defence
+    footprint: 1
+    prefab: {fileID: -657334363309740611, guid: 8df89d5153ae31a4d972cf83b6fe3804, type: 3}
+  - id: def_1x1_StoneWall_06
+    category: defence
+    footprint: 1
+    prefab: {fileID: -313099856506065805, guid: 731dcf729b5b0df4588d00e202250f17, type: 3}
+  - id: def_1x1_StoneWall_07
+    category: defence
+    footprint: 1
+    prefab: {fileID: -3955059775541281585, guid: 1845c78fa53bd4e4c9a62799f0a3e70c, type: 3}
+  - id: def_1x1_StoneWall_08
+    category: defence
+    footprint: 1
+    prefab: {fileID: 4344219505075405771, guid: 7fd19de2f190d4a49b190bce1a66a68c, type: 3}
+  - id: def_1x1_StoneWall_09
+    category: defence
+    footprint: 1
+    prefab: {fileID: 226280599508673686, guid: f3ba024684976314db4b6827de293402, type: 3}
+  - id: def_1x1_StoneWall_10
+    category: defence
+    footprint: 1
+    prefab: {fileID: -2735111501086762962, guid: 36e6063883fcfea4085fc50723238a0c, type: 3}
+  - id: def_1x1_StoneWall_11
+    category: defence
+    footprint: 1
+    prefab: {fileID: 7828500571119829958, guid: ffd0d8f5f959d5d43a8003098cf39bca, type: 3}
+  - id: def_1x1_StoneWall_12
+    category: defence
+    footprint: 1
+    prefab: {fileID: -2448795864039340685, guid: cca83aaf0c48712419e10d10792db228, type: 3}
+  - id: def_1x1_StoneWall_13
+    category: defence
+    footprint: 1
+    prefab: {fileID: -6504133535386566442, guid: 81ff061d9e702b44ebbb07064875ea5c, type: 3}
+  - id: def_1x1_StoneWall_14
+    category: defence
+    footprint: 1
+    prefab: {fileID: -1676990300970564677, guid: b9fbc6ad074e1494a95da7277f8ac73c, type: 3}
+  - id: def_1x1_StoneWall_15
+    category: defence
+    footprint: 1
+    prefab: {fileID: -5613254798579630425, guid: 778cf86e624f699439db9e56dfd7cb65, type: 3}
+  - id: def_1x1_WallTower_00
+    category: defence
+    footprint: 1
+    prefab: {fileID: 6564867909363297883, guid: bf5523d65218a90459155f1a54ae7e41, type: 3}
+  - id: def_1x1_WallTower_01
+    category: defence
+    footprint: 1
+    prefab: {fileID: -8644042967358112197, guid: 1346df928b565b64b95c273ab6bacdce, type: 3}
+  - id: def_1x1_WallTower_02
+    category: defence
+    footprint: 1
+    prefab: {fileID: 8540412176052808722, guid: 1a9385396f8212a45ab40ca80041d4cf, type: 3}
+  - id: def_1x1_WallTower_03
+    category: defence
+    footprint: 1
+    prefab: {fileID: -6228068855771892998, guid: 4576fa484ca135945b470a59ca851537, type: 3}
+  - id: def_1x1_WallTower_04
+    category: defence
+    footprint: 1
+    prefab: {fileID: 7134281400440971934, guid: a0decb295b5154a4b99a0b7f712a6587, type: 3}
+  - id: def_1x1_WallTower_05
+    category: defence
+    footprint: 1
+    prefab: {fileID: -5477437811682819561, guid: 5a32c6bcea40dab40b08bdc4a9b1067e, type: 3}
+  - id: def_1x1_WallTower_06
+    category: defence
+    footprint: 1
+    prefab: {fileID: -1102020462395304054, guid: f7b6f1572a02a6742bf654f3a333fdad, type: 3}
+  - id: def_1x1_WallTower_07
+    category: defence
+    footprint: 1
+    prefab: {fileID: -8122510120039367367, guid: 663ed33f8907bdc45a325a48ab950b2d, type: 3}
+  - id: def_1x1_WallTower_08
+    category: defence
+    footprint: 1
+    prefab: {fileID: 1980750006120045093, guid: 65f24b58ddabcef4fac3dfc0c6b35d07, type: 3}
+  - id: def_1x1_WallTower_09
+    category: defence
+    footprint: 1
+    prefab: {fileID: -1506705652102801529, guid: cae7ea4da2663b14483ce70a1b242834, type: 3}
+  - id: def_1x1_WallTower_10
+    category: defence
+    footprint: 1
+    prefab: {fileID: -4141869759833600315, guid: 5453b1c9b4f202c4ba80f47ff7978984, type: 3}
+  - id: def_1x1_WallTower_11
+    category: defence
+    footprint: 1
+    prefab: {fileID: -8834313517158423767, guid: fd6b56f6f69a8224a8d869203f799b2f, type: 3}
+  - id: def_1x1_WallTower_12
+    category: defence
+    footprint: 1
+    prefab: {fileID: 5590695152880510124, guid: 45cfa63c906528d4f8012d13fcb126a0, type: 3}
+  - id: def_1x1_WallTower_13
+    category: defence
+    footprint: 1
+    prefab: {fileID: 7758591822990073660, guid: 533f836045276224d93c9c7c505ccad8, type: 3}
+  - id: def_1x1_WallTower_14
+    category: defence
+    footprint: 1
+    prefab: {fileID: -7992506671184662514, guid: cb6b957c9b9415849b46c55b3a8815f1, type: 3}
+  - id: def_1x1_WallTower_15
+    category: defence
+    footprint: 1
+    prefab: {fileID: -3289611350681554933, guid: ca771552bf870b7449207584378b9ac5, type: 3}
+  - id: def_1x1_Watchtower
+    category: defence
+    footprint: 1
+    prefab: {fileID: 8207989203893732028, guid: 7efc1000d01bb4544840270a8add76ad, type: 3}
+  - id: def_2x2_Armory
+    category: defence
+    footprint: 2
+    prefab: {fileID: -1828066638181523027, guid: b3ce2d99075119f47b485931e95a76be, type: 3}
+  - id: def_2x2_Ballista
+    category: defence
+    footprint: 2
+    prefab: {fileID: -6282710185929322250, guid: a47f37481a2e82c448b500addfac77c2, type: 3}
+  - id: def_2x2_HarbourTower
+    category: defence
+    footprint: 2
+    prefab: {fileID: -1011484636841683725, guid: eb366af5cd0b2eb42b1df43055eb41c4, type: 3}
+  - id: def_2x2_MilitaryGranary
+    category: defence
+    footprint: 2
+    prefab: {fileID: -8077869118717495228, guid: 483bba0fbf8e00347a6f0fbe2b3c6cf6, type: 3}
+  - id: def_3x3_Principia
+    category: defence
+    footprint: 3
+    prefab: {fileID: 3157183043019427502, guid: 74af00caa2cf67f47b3d1b85bfbd47dd, type: 3}
+  - id: ind_2x2_Granary
+    category: industrial
+    footprint: 2
+    prefab: {fileID: 3372778898099695016, guid: 223404b1b0112df4fba78bcdbaa62d37, type: 3}
+  - id: ind_2x2_Warehouse
+    category: industrial
+    footprint: 2
+    prefab: {fileID: -7803095965476276372, guid: 48c84014e89dfdf4fa5f601b49d511b4, type: 3}
+  - id: ind_3x3_Lumberyard
+    category: industrial
+    footprint: 3
+    prefab: {fileID: -249700754172170446, guid: dc8bfa06243dd3042bfdb045fc0e49d9, type: 3}
+  - id: ind_3x3_MineExterior
+    category: industrial
+    footprint: 3
+    prefab: {fileID: 2503373858771447814, guid: ff8123fb5496e4942a1646f2e1039279, type: 3}
+  - id: ind_3x3_Quarry
+    category: industrial
+    footprint: 3
+    prefab: {fileID: 7254804508554188673, guid: 35659065a3d52a64a9d33194b4e730ae, type: 3}
+  - id: ind_MinePatch_Slope1
+    category: industrial
+    footprint: 3
+    prefab: {fileID: 7646367861620041405, guid: 68b2501e6c686754aaf2f174bd8c94c5, type: 3}
+  - id: ind_MinePatch_Slope2
+    category: industrial
+    footprint: 3
+    prefab: {fileID: 8079043861296395734, guid: f861de5873d298847be9425c060c6ca7, type: 3}
+  - id: res_1x1_L1_A_Gabled
+    category: residential
+    footprint: 1
+    prefab: {fileID: -1890674127378008333, guid: 84b8e7bbc99f60746a528828eb61000b, type: 3}
+  - id: res_1x1_L1_B_Brick
+    category: residential
+    footprint: 1
+    prefab: {fileID: 6683758369091706679, guid: e17ae2edbcdef7d4ab12601b6201fc74, type: 3}
+  - id: res_1x1_L1_C_LeanTo
+    category: residential
+    footprint: 1
+    prefab: {fileID: 4200273964681773526, guid: bcf9588a46eab3b4fbefd10c9bf08305, type: 3}
+  - id: res_1x1_L1_D_Narrow
+    category: residential
+    footprint: 1
+    prefab: {fileID: 5390331473083263073, guid: 9c84071ab58a9d647b4bdcdf104b7321, type: 3}
+  - id: res_1x1_L1_E_Patched
+    category: residential
+    footprint: 1
+    prefab: {fileID: 6405164527418592584, guid: 9d245d33ed6f5c6408fa26a0ae646118, type: 3}
+  - id: res_1x1_L1_F_Yard
+    category: residential
+    footprint: 1
+    prefab: {fileID: 8832481189215557455, guid: f5c1532951713384d839b9becb47792a, type: 3}
+  - id: res_1x1_L2_A_Maintained
+    category: residential
+    footprint: 1
+    prefab: {fileID: 4986805801059757907, guid: 5467abbaf53e40e4d88182ae4a6ffde6, type: 3}
+  - id: res_1x1_L2_B_Artisan
+    category: residential
+    footprint: 1
+    prefab: {fileID: -5520646588986090822, guid: 81d8b59dcab687d46878d659a3a3afb0, type: 3}
+  - id: res_1x1_L2_C_Covered
+    category: residential
+    footprint: 1
+    prefab: {fileID: 8271240131982215235, guid: 96718e2bca2896d4a8f0d43cd233cd7a, type: 3}
+  - id: res_1x1_L2_D_TwoStory
+    category: residential
+    footprint: 1
+    prefab: {fileID: -7275062409576215244, guid: d13c9f2516e72924f83c0c1cd89ceb44, type: 3}
+  - id: res_1x1_L2_E_Balcony
+    category: residential
+    footprint: 1
+    prefab: {fileID: -2624460712802230914, guid: 5430873f6753e7c448772c4356aab8f0, type: 3}
+  - id: res_1x1_L2_F_Garden
+    category: residential
+    footprint: 1
+    prefab: {fileID: -3274112096646786289, guid: f4e72be7c401632499821559b98f7e00, type: 3}
+  - id: res_2x2_L2_A_Artisan
+    category: residential
+    footprint: 2
+    prefab: {fileID: 3020729211141230142, guid: 9314958300f83474591f728acc4c0f51, type: 3}
+  - id: res_2x2_L2_B_Workshop
+    category: residential
+    footprint: 2
+    prefab: {fileID: 6553631426314106188, guid: c4a7b7a52abffab44988da351a4fed5e, type: 3}
+  - id: res_2x2_L2_C_Courtyard
+    category: residential
+    footprint: 2
+    prefab: {fileID: -8423758974487597428, guid: f6dc3f111609a2b4c8a210cfac3ae096, type: 3}
+  - id: res_2x2_L2_D_SplitHeight
+    category: residential
+    footprint: 2
+    prefab: {fileID: -8327617638512249312, guid: fac6edacb96db254ead8359ee030691f, type: 3}
+  - id: res_2x2_L2_E_Terrace
+    category: residential
+    footprint: 2
+    prefab: {fileID: 7614864915132407648, guid: 72cf9de1935711f4b98e0b1d8b22cf30, type: 3}
+  - id: res_2x2_L2_F_Hipped
+    category: residential
+    footprint: 2
+    prefab: {fileID: -272138011457932587, guid: b7a3ab4e6b6e11b459222bdb65833695, type: 3}
+  - id: res_2x2_L2_G_TwinGable
+    category: residential
+    footprint: 2
+    prefab: {fileID: 7553156520169821691, guid: acbe6c999b31afa4eac768de2a393b2c, type: 3}
+  - id: res_2x2_L2_H_Garden
+    category: residential
+    footprint: 2
+    prefab: {fileID: 662623553536486316, guid: 77741826b0250ad4da6e5c362d9277d8, type: 3}
+  - id: res_2x2_L3_A_Compact
+    category: residential
+    footprint: 2
+    prefab: {fileID: -7894758147846011525, guid: b21b334ef98ee7c4c91f2b32c0c9e066, type: 3}
+  - id: res_2x2_L3_B_LCourt
+    category: residential
+    footprint: 2
+    prefab: {fileID: 3994182294572618478, guid: b92de3ec5cb0aac4c9f5be105adf4dee, type: 3}
+  - id: res_2x2_L3_C_UGarden
+    category: residential
+    footprint: 2
+    prefab: {fileID: -1697148139321354770, guid: 9fd6d4e27eda6824096870108258e3b2, type: 3}
+  - id: res_2x2_L3_D_SplitWing
+    category: residential
+    footprint: 2
+    prefab: {fileID: 7800425093659397318, guid: 2bb29f4519aa3c44d97b87efca4d0c17, type: 3}
+  - id: res_2x2_L3_E_Terraced
+    category: residential
+    footprint: 2
+    prefab: {fileID: -6212146954193254307, guid: a5e7cb79cfdc49f47ac9a853dd4f991f, type: 3}
+  - id: res_2x2_L3_F_Loggia
+    category: residential
+    footprint: 2
+    prefab: {fileID: 1045547017680197993, guid: 932d682b70e8b0845843bf3809626dda, type: 3}
+  - id: res_2x2_L3_G_TwinGabled
+    category: residential
+    footprint: 2
+    prefab: {fileID: -4576783879029160652, guid: 76fb3de4252f90c41a0905ab7c4aaee4, type: 3}
+  - id: res_2x2_L3_H_GardenHome
+    category: residential
+    footprint: 2
+    prefab: {fileID: -1446209794502940759, guid: 7c6592760184cf7439bf0e279cc3247b, type: 3}
+  - id: res_2x2_L4_A_Compact
+    category: residential
+    footprint: 2
+    prefab: {fileID: -1010024986522355835, guid: 593236f281425fc49804a466d7cc0029, type: 3}
+  - id: res_2x2_L4_B_LCourt
+    category: residential
+    footprint: 2
+    prefab: {fileID: -7533607858904643320, guid: 1b9dd3d8a313b3d47a1e86f5ce2f12d1, type: 3}
+  - id: res_2x2_L4_C_UGarden
+    category: residential
+    footprint: 2
+    prefab: {fileID: -5188343818706655271, guid: e5c0402a44f445a418a5be2d4cc7f91e, type: 3}
+  - id: res_2x2_L4_D_SplitWing
+    category: residential
+    footprint: 2
+    prefab: {fileID: -5442496575504524516, guid: d249b951bae34c54386c7db44561a86e, type: 3}
+  - id: res_2x2_L4_E_Terraced
+    category: residential
+    footprint: 2
+    prefab: {fileID: -985507347999384344, guid: c83851e9cabc1804dbb25d8a889191f9, type: 3}
+  - id: res_2x2_L4_F_Loggia
+    category: residential
+    footprint: 2
+    prefab: {fileID: 7693305267843548874, guid: 3ae3cef56bb82ee448ab280504da95cc, type: 3}
+  - id: res_2x2_L4_G_TwinGabled
+    category: residential
+    footprint: 2
+    prefab: {fileID: -8634020756420704298, guid: 25d0237d0f8c04e46958bc6927e2a71b, type: 3}
+  - id: res_2x2_L4_H_GardenHome
+    category: residential
+    footprint: 2
+    prefab: {fileID: 9183083485330575631, guid: bf9ff481fb51bb947a7381dcd6ba9168, type: 3}
+  - id: tree_AleppoPine11_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 1540814619318977680, guid: ee7f54ddab8f96f45940e78a5fad2785, type: 3}
+  - id: tree_AleppoPine11_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -1149664375884436799, guid: 97911ccb42b84ff48a095aca041daaef, type: 3}
+  - id: tree_AleppoPine29_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -3530226109462803102, guid: 5e59a46326a19504aa319d9ce5546446, type: 3}
+  - id: tree_AleppoPine29_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -1688237533337680265, guid: 9a33cd09762273e4f99766796a7c8214, type: 3}
+  - id: tree_AleppoPine57_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -7716345470714831765, guid: 41eecb3d021512b4b9089132103a101d, type: 3}
+  - id: tree_AleppoPine57_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 775217216091208900, guid: 1717585da584f3446811b1c612586c8e, type: 3}
+  - id: tree_Cypress11_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 4116843830424626383, guid: f5a492b6649c7e6468c3d34fbb11a1e2, type: 3}
+  - id: tree_Cypress11_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -8827120135044188526, guid: 027a97c157aa4474aaf6c7cb281b60cd, type: 3}
+  - id: tree_Cypress29_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -4127968976144183860, guid: 683e2ce1f41765a4e99c3a5b476fdd8b, type: 3}
+  - id: tree_Cypress29_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -9892418621262414, guid: d64c52bad1ce40542b88388267989500, type: 3}
+  - id: tree_Cypress57_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 312052650036279459, guid: c8f6f0834a0d08a40b6ef63e9d3f7090, type: 3}
+  - id: tree_Cypress57_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -9137640818516132973, guid: 0c7e35912a352b042a18521e58669716, type: 3}
+  - id: tree_DeciduousOak11_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -2043503766208844585, guid: 2a5514685667ea349a19219117bdd292, type: 3}
+  - id: tree_DeciduousOak11_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -863341098039997065, guid: d63726a375b2c4640b91d2f243b6e205, type: 3}
+  - id: tree_DeciduousOak29_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 2816202870478525728, guid: 7b7e5e63748b7b6468dd0ce51a288ee3, type: 3}
+  - id: tree_DeciduousOak29_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 7749763493419661553, guid: 70ea4c01be683d2488c04307327a19b1, type: 3}
+  - id: tree_DeciduousOak57_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -7853549050598746713, guid: 86cb6fa271b2e0d43814476d4797db44, type: 3}
+  - id: tree_DeciduousOak57_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 8846200027608445714, guid: 2d1df5ccece0dcd4c87c21cf467d1faf, type: 3}
+  - id: tree_FallenBranch_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 7692730377582449864, guid: f9e4ad86c5f7b3f4fb193907591f9f2e, type: 3}
+  - id: tree_HolmOak11_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 8635224558147567251, guid: 6bee3aebcb5a2fe41ad7257d79109dec, type: 3}
+  - id: tree_HolmOak11_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -2490409686737763648, guid: b372c7ded0335924fb4723902004fd01, type: 3}
+  - id: tree_HolmOak29_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 4415650264450144590, guid: 779900381f4cdd849901205b3309a993, type: 3}
+  - id: tree_HolmOak29_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -586831770385860012, guid: 55c003d1d0ad01c49b4134eed6d5d6b2, type: 3}
+  - id: tree_HolmOak57_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -464706096760853217, guid: a00718af2bc45274081ea5f5f4928aa3, type: 3}
+  - id: tree_HolmOak57_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 3381685664401412653, guid: 670bb36fb2022a345b0e5fce6cfcccb3, type: 3}
+  - id: tree_Olive11_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 3836647469501661911, guid: 989d92e2772b88247ba44845ec9daeed, type: 3}
+  - id: tree_Olive11_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 861640645063888980, guid: bd45fcc9e3e20c241b9dbbc17bbf0646, type: 3}
+  - id: tree_Olive29_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -739570542646032452, guid: f358bf1a510806342b9a51e5a80891b8, type: 3}
+  - id: tree_Olive29_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 2828755118612659502, guid: 8abdfd31ff7b5224f8383c12878e3a27, type: 3}
+  - id: tree_Olive57_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -4280244894838573952, guid: 83ceea7c03ef8cb41a6906e9f2894330, type: 3}
+  - id: tree_Olive57_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -2814710692167677768, guid: 0ad47243427dba641a40be4cea5bf5ee, type: 3}
+  - id: tree_Shrub_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 4919861302473004675, guid: 996d03d76fd91c041ab25a359ce345f1, type: 3}
+  - id: tree_StonePine11_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -3242486832476340799, guid: aff912462ff3e05418f1ad6b5644a08c, type: 3}
+  - id: tree_StonePine11_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 6762789265632165150, guid: 49e78e5c47fe52748a1e632ca9efb0f4, type: 3}
+  - id: tree_StonePine29_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 528687956494399400, guid: 7d65b1f9a5e9c7a48b59481c42365ec5, type: 3}
+  - id: tree_StonePine29_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -714307932678668974, guid: 57cdc27bd5c93df4699145231ea53d52, type: 3}
+  - id: tree_StonePine57_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: -1333747908278226915, guid: d29fecc89d2fc7d40ad79ba62a5a07a6, type: 3}
+  - id: tree_StonePine57_LOD1
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 2577751118641531389, guid: f6579fdc5c0a053499041cf59e417d01, type: 3}
+  - id: tree_Stump_LOD0
+    category: vegetation
+    footprint: 1
+    prefab: {fileID: 318451378315152681, guid: 930222c9abddfce4db55f3c5533c82bb, type: 3}
+  material: {fileID: 2100000, guid: dd56cc9b815341b3b647ad069e6cdd53, type: 2}

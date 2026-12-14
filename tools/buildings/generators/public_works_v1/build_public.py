@@ -1,0 +1,347 @@
+"""Marble & Iron public works, batch 1: well (1x1), granary (2x2), warehouse (2x2), temple (2x2).
+Same method as the forum, farm and industrial sets: trimesh primitives coloured with the shared palette,
+materials assigned by colour and UV-projected by render_base.render, which writes the textured GLB and the
+four 128x83-tile views. Units are tile widths, z up, footprint centred on the origin; the front faces +y.
+Run:  python build_public.py [well granary warehouse temple]"""
+from pathlib import Path
+import math, random, sys, json
+import numpy as np, trimesh as tm
+from PIL import Image
+import render_base as r
+import luxury as lux
+from build_forum import roof, slabs, col
+P = Path(__file__).resolve().parent
+B = r.box; C = r.cyl; RK = r.rock
+M = 'FFF4DE'; W = 'F2C59D'; D = '371D0F'; GOLD = 'C49A50'; RED = '8B4436'; BLUE = '487D86'; DARK = '454D59'
+wood = '57280E'; light = '92765D'; plank = '7F3A13'; iron = '4A4540'; straw = 'B99452'; soil = '91704D'
+clay = 'B7411F'; bronze = '82643D'; stone = r.stone; LEAF = ['43600D', '60712C', '99AA0C']; FLOWER = ['B94F69', 'D56D72', 'EF92A4']
+
+
+def rod(a, b, rad, c): lux.segment(a, b, rad, c)
+
+
+def revolve(x, y, z, profile, c, sections=10):
+    m = tm.creation.revolve(np.array(profile, float), sections=sections); m.apply_translation((x, y, z)); return r.add(m, c)
+
+
+def ring(x, y, z, rin, rout, h, c, sections=16):
+    if rin <= 0:
+        m = tm.creation.cylinder(radius=rout, height=h, sections=sections); m.apply_translation((x, y, z)); return r.add(m, c)
+    m = tm.creation.annulus(r_min=rin, r_max=rout, height=h, sections=sections); m.apply_translation((x, y, z)); return r.add(m, c)
+
+
+def paving(n, z=.02, dx=.2, dy=.19):
+    """Exact-diamond ground plate with jointed limestone slabs, as the forum and town sets use."""
+    B(0, 0, .002, n, n, .004, 'C89E7B'); slabs(-n / 2, n / 2, -n / 2, n / 2, z, dx, dy)
+
+
+def yard(n, rng):
+    """Packed-earth working yard with a stone kerb, for the storage buildings."""
+    B(0, 0, .002, n, n, .004, 'C89E7B')
+    B(0, 0, .010, n - .05, n - .05, .012, soil)
+    for s in [-1, 1]:
+        B(0, s * (n / 2 - .0125), .012, n, .025, .02, 'DEAE82'); B(s * (n / 2 - .0125), 0, .012, .025, n, .02, 'DEAE82')
+    for _ in range(int(14 * n)):
+        x, y = rng.uniform(-n / 2 + .08, n / 2 - .08), rng.uniform(-n / 2 + .08, n / 2 - .08)
+        RK(x, y, .016, rng.uniform(.012, .022), .008, rng.choice(stone))
+
+
+def amphora(x, y, z, s=1.0, c=clay):
+    prof = [[0, 0], [.012, 0], [.032, .03], [.042, .075], [.036, .115], [.016, .135], [.014, .16], [.022, .168], [0, .168]]
+    revolve(x, y, z, [[a * s, b * s] for a, b in prof], c, 10)
+    for sd in [-1, 1]: rod((x + sd * .012 * s, y, z + .155 * s), (x + sd * .03 * s, y, z + .125 * s), .005 * s, c)
+
+
+def sack(x, y, z, rng, s=1.0):
+    RK(x, y, z + .045 * s, .062 * s, .05 * s, straw); RK(x, y, z + .095 * s, .028 * s, .025 * s, straw)
+    RK(x + rng.uniform(-.01, .01), y, z + .106 * s, .012 * s, .016 * s, light)
+
+
+def crate(x, y, z, a=.16, b=.16, h=.13):
+    B(x, y, z + h / 2, a, b, h, light)
+    for zz in [z + .012, z + h - .012]: B(x, y, zz, a + .008, b + .008, .02, wood)
+    for sx in [-1, 1]:
+        for sy in [-1, 1]: B(x + sx * (a / 2 - .006), y + sy * (b / 2 - .006), z + h / 2, .018, .018, h + .004, wood)
+
+
+def barrel(x, y, z, h=.17, rad=.055):
+    prof = [[0, 0], [rad * .82, 0], [rad, h * .5], [rad * .82, h], [0, h]]
+    revolve(x, y, z, prof, plank, 12)
+    for t in [.12, .88]: ring(x, y, z + h * t, rad * .84, rad * .9 + .004, .012, iron, 12)
+    C(x, y, z + h + .001, rad * .7, .004, light)
+
+
+def wheel(x, y, z, axis='x'):
+    m = tm.creation.annulus(r_min=.085, r_max=.105, height=.022, sections=16)
+    m.apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [0, 1, 0] if axis == 'x' else [1, 0, 0])); m.apply_translation((x, y, z)); r.add(m, wood)
+    for k in range(6):
+        a = k * math.tau / 6
+        if axis == 'x': rod((x, y, z), (x, y + .088 * math.cos(a), z + .088 * math.sin(a)), .008, light)
+        else: rod((x, y, z), (x + .088 * math.cos(a), y, z + .088 * math.sin(a)), .008, light)
+
+
+def cart(x, y, load, rng):
+    """Two-wheeled cart, shaft towards +y; load = sacks | crates."""
+    z = .018
+    B(x, y, z + .17, .34, .40, .05, wood)
+    for s in [-1, 1]:
+        wheel(x + s * .2, y - .03, z + .105); B(x + s * .16, y, z + .23, .025, .40, .08, light)
+        rod((x + s * .11, y + .19, z + .18), (x + s * .07, y + .42, z + .07), .016, wood)
+    rod((x - .2, y - .03, z + .105), (x + .2, y - .03, z + .105), .016, iron)
+    if load == 'sacks':
+        for i, (a, b) in enumerate([(-.07, -.1), (.07, -.1), (-.07, .08), (.07, .08), (0, -.01)]):
+            sack(x + a, y + b, z + .195 + (.07 if i == 4 else 0), rng, .85)
+    else:
+        crate(x - .06, y - .06, z + .195, .14, .16, .11); crate(x + .07, y + .08, z + .195, .13, .14, .10)
+
+
+def shrub(x, y, z, rng, rad=.09):
+    revolve(x, y, z, [[0, 0], [.045 * rad / .1, 0], [.07 * rad / .1, .05 * rad / .1], [.075 * rad / .1, .11 * rad / .1], [0, .11 * rad / .1]], clay, 10)
+    z += .11 * rad / .1; RK(x, y, z + rad * .5, rad * .72, rad * .65, '43600D')
+    for k in range(14):
+        t = rng.uniform(0, math.tau); rr = rng.uniform(0, rad * .62)
+        RK(x + rr * math.cos(t), y + rr * math.sin(t), z + rng.uniform(.03, .1) * rad / .1, rad * .3, rad * .3, rng.choice(LEAF))
+        if k % 5 == 0: RK(x + rr * math.cos(t), y + rr * math.sin(t), z + rad * .95, rad * .18, rad * .14, rng.choice(FLOWER))
+
+
+def cypress(x, y, z, rng, h=.72):
+    C(x, y, z + .05, .018, .1, wood)
+    for k in range(9):
+        t = k / 8; rad = .075 * (1 - t * .75)
+        RK(x + rng.uniform(-.008, .008), y + rng.uniform(-.008, .008), z + .1 + t * (h - .15), rad, .09, rng.choice(LEAF[:2]))
+
+
+def shutter_window(x, y, z, face, w=.11, h=.15):
+    """Small recessed window with plank shutters on a wall whose outward normal is face ('+y','-y','+x','-x')."""
+    ax, sg = face[1], (1 if face[0] == '+' else -1)
+    def bx(t, off, zz, a, dep, hh, c):
+        if ax == 'y': B(x + t, y + sg * off, zz, a, dep, hh, c)
+        else: B(x + sg * off, y + t, zz, dep, a, hh, c)
+    bx(0, .004, z, w, .02, h, D)
+    bx(0, .012, z - h / 2 - .012, w + .05, .035, .022, 'ECBC90')
+    bx(0, .010, z + h / 2 + .012, w + .04, .03, .024, 'ECBC90')
+    for s in [-1, 1]: bx(s * (w / 2 + .026), .012, z, .045, .014, h, light)
+
+
+# ---------------------------------------------------------------- well 1x1
+def well(rng):
+    r.meshes.clear()   # natural ground; the round stone step is the well's foundation
+    # Round raised step and stone well-head with a moulded coping.
+    ring(0, 0, .035, .0, .30, .03, 'DEAE82', 20)
+    ring(0, 0, .155, .135, .20, .21, 'ECBC90', 18)
+    for k in range(18):
+        a = (k + .5) * math.tau / 18
+        B(.202 * math.cos(a), .202 * math.sin(a), .155, .012, .012, .2, 'D3A57E')
+    ring(0, 0, .272, .125, .215, .035, M, 18)
+    C(0, 0, .14, .136, .02, D); C(0, 0, .151, .128, .004, BLUE)
+    # Timber frame with windlass, rope and bucket under a small tiled roof.
+    for s in [-1, 1]:
+        B(s * .235, 0, .05, .08, .08, .03, 'DEAE82'); B(s * .235, 0, .36, .045, .045, .62, wood)
+        rod((s * .235, -.11, .06), (s * .235, 0, .36), .012, light); rod((s * .235, .11, .06), (s * .235, 0, .36), .012, light)
+    rod((-.26, 0, .52), (.26, 0, .52), .026, light)
+    for k in range(6): ring(-.1 + k * .04, 0, .52, .0, .033, .014, straw, 10).apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [0, 1, 0], [-.1 + k * .04, 0, .52]))
+    rod((.26, 0, .52), (.3, 0, .52), .01, iron); rod((.3, 0, .52), (.3, .07, .45), .009, iron); rod((.3, .07, .45), (.33, .07, .45), .011, wood)
+    rod((0, .03, .5), (0, .03, .33), .005, straw)
+    revolve(0, .03, .26, [[0, 0], [.03, 0], [.038, .065], [0, .065]], plank, 10); ring(0, .03, .312, .03, .042, .008, iron, 10)
+    rod((-.03, .03, .325), (0, .03, .345), .004, iron); rod((.03, .03, .325), (0, .03, .345), .004, iron)
+    B(0, 0, .675, .56, .07, .04, light)
+    roof(0, 0, .62, .44, .69, .15, 'x', False)
+    # Stone trough, bucket and jars on the paving; potted shrub in the corner.
+    B(.0, .38, .07, .42, .14, .1, 'DEAE82'); B(0, .38, .115, .38, .1, .01, BLUE)
+    for s in [-1, 1]: B(s * .2, .38, .07, .025, .14, .12, 'ECBC90')
+    amphora(-.33, -.28, .02, .9); amphora(-.25, -.36, .02, .8); amphora(.36, -.12, .02, .85, 'C74C25')
+    revolve(.33, .05, .02, [[0, 0], [.03, 0], [.038, .06], [0, .06]], plank, 10)
+    shrub(.35, -.35, .02, rng, .08)
+    return 1
+
+
+# ---------------------------------------------------------------- granary 2x2
+def granary(rng):
+    r.meshes.clear()
+    x, y, w, d = -.1, -.28, 1.5, .98; z0 = .03; floor = .26; top = floor + .74
+    # Ventilated raised floor: a solid stone base with a row of dark vents between piers.
+    B(x, y, z0 + .02, w + .1, d + .1, .04, 'D3A57E')
+    B(x, y, (z0 + floor) / 2 + .02, w, d, floor - z0 - .02, 'DEAE82')
+    for k in range(7):
+        xx = x - w / 2 + (k + .5) * w / 7; B(xx, y + d / 2 + .004, z0 + .13, .09, .02, .07, D)
+    for k in range(4):
+        yy = y - d / 2 + (k + .5) * d / 4
+        for s in [-1, 1]: B(x + s * (w / 2 + .004), yy, z0 + .13, .02, .09, .07, D)
+    B(x, y, floor + .012, w + .05, d + .05, .025, 'ECBC90')
+    # Thick plastered walls with stone buttresses and high slit vents.
+    B(x, y, floor + (top - floor) / 2, w, d, top - floor, W)
+    for k in range(6):
+        xx = x - w / 2 + .12 + k * (w - .24) / 5
+        for s in [-1, 1]:
+            if s == 1 and abs(xx - x) < .25: continue
+            B(xx, y + s * (d / 2 + .03), (z0 + top - .06) / 2, .085, .06, top - .06 - z0, 'DEAE82')
+            B(xx, y + s * (d / 2 + .04), z0 + .06, .11, .08, .06, 'D3A57E')
+    for k in range(5):
+        xx = x - w / 2 + .27 + k * (w - .54) / 4
+        if abs(xx - x) < .2: continue
+        for s in [-1, 1]:
+            B(xx, y + s * (d / 2 + .004), top - .17, .035, .02, .14, D)
+            for zz in [top - .245, top - .095]: B(xx, y + s * (d / 2 + .012), zz, .08, .03, .02, 'ECBC90')
+    for s in [-1, 1]:
+        for k in [-1, 1]:
+            B(x + s * (w / 2 + .004), y + k * .2, top - .17, .02, .035, .14, D); B(x + s * (w / 2 + .012), y + k * .2, top - .245, .03, .08, .02, 'ECBC90')
+    B(x, y, top + .015, w + .05, d + .05, .03, 'ECBC90')
+    roof(x, y, w + .1, d + .1, top + .03, .26, 'x', False)
+    # Central double door with stone frame, lintel and a timber loading platform with steps.
+    f = y + d / 2
+    B(x, f + .005, floor + .21, .28, .03, .42, D)
+    for s in [-1, 1]:
+        B(x + s * .068, f + .021, floor + .205, .13, .016, .4, plank)
+        for zz in [floor + .07, floor + .34]: B(x + s * .068, f + .031, zz, .12, .01, .02, iron)
+        B(x + s * .165, f + .02, floor + .23, .05, .04, .46, 'ECBC90')
+    B(x, f + .025, floor + .475, .4, .05, .05, 'ECBC90'); B(x, f + .03, floor + .52, .2, .02, .04, GOLD)
+    B(x, f + .17, floor - .01, .62, .3, .03, light)
+    for s in [-1, 1]: B(x + s * .29, f + .3, (z0 + floor) / 2, .04, .04, floor - z0, wood)
+    for k in range(3): B(x, f + .36 + k * .065, z0 + floor * (.72 - k * .24) / 2 + .005, .36, .065, floor * (.72 - k * .24), 'DEAE82')
+    # Sacks on the platform, grain jars (dolia) and a loaded cart in the yard.
+    for i, (a, b) in enumerate([(-.24, .1), (-.2, .2), (.2, .12), (.24, .2)]): sack(x + a, f + b, floor + .005, rng, .9)
+    sack(x - .22, f + .15, floor + .09, rng, .8)
+    for (a, b) in [(-.82, .55), (-.68, .7), (-.86, .78)]:
+        revolve(a, b, .02, [[0, 0], [.05, 0], [.085, .08], [.08, .15], [.05, .19], [.055, .21], [0, .21]], clay, 12)
+    cart(.62, .52, 'sacks', rng)
+    for (a, b) in [(.2, .82), (.3, .76), (.25, .9)]: sack(a, b, .02, rng, .9)
+    # Weighing table (mensa ponderaria) by the side wall.
+    B(.85, -.45, .14, .18, .3, .03, M); B(.85, -.45, .07, .12, .22, .12, 'DEAE82')
+    for k in [-1, 1]: C(.85, -.45 + k * .07, .165, .03, .02, bronze)
+    return 2
+
+
+# ---------------------------------------------------------------- warehouse 2x2
+def warehouse(rng):
+    r.meshes.clear()
+    # Long storehouse along the back with three wide doorways facing the yard.
+    x, y, w, d = -.12, -.5, 1.62, .8; z0 = .03; top = .82
+    B(x, y, z0 + .03, w + .04, d + .04, .06, 'D3A57E')
+    B(x, y, (z0 + top) / 2, w, d, top - z0, W)
+    for k in range(4):
+        xx = x - w / 2 + .02 + k * (w - .04) / 3
+        B(xx, y + d / 2 + .01, (z0 + top) / 2, .07, .04, top - z0, 'DEAE82')
+    B(x, y + d / 2 + .015, top - .02, w + .02, .05, .045, 'ECBC90')
+    f = y + d / 2
+    for k in range(3):
+        xx = x - w / 2 + (k + .5) * w / 3
+        B(xx, f + .005, z0 + .2, .3, .03, .4, D)
+        if k != 1:
+            for s in [-1, 1]:
+                B(xx + s * .072, f + .02, z0 + .2, .14, .015, .38, plank)
+                B(xx + s * .072, f + .03, z0 + .32, .13, .008, .02, iron)
+        else:
+            B(xx - .07, f + .02, z0 + .2, .14, .015, .38, plank); B(xx - .07, f + .03, z0 + .32, .13, .008, .02, iron)
+            B(xx + .14, f + .09, z0 + .2, .015, .14, .38, plank)
+            crate(xx + .02, f - .05, z0, .14, .12, .12)
+        B(xx, f + .02, z0 + .43, .38, .045, .05, 'ECBC90')
+        shutter_window(xx, y - d / 2, .58, '-y', .1, .12)
+    for s in [-1, 1]: shutter_window(x + s * (w / 2), y, .58, ('+' if s > 0 else '-') + 'x', .1, .12)
+    roof(x, y, w + .09, d + .09, top, .24, 'x', False)
+    # Open timber shed on the right, covering crates and barrels.
+    sx, sy, sw, sd, sh = .66, .3, .56, .78, .56
+    for a in [-1, 1]:
+        for b in [-1, 0, 1]:
+            px, py = sx + a * (sw / 2 - .04), sy + b * (sd / 2 - .04)
+            B(px, py, .05, .09, .09, .06, 'DEAE82'); B(px, py, sh / 2 + .04, .05, .05, sh - .02, wood)
+    for a in [-1, 1]: B(sx + a * (sw / 2 - .04), sy, sh + .03, .07, sd, .06, light)
+    for b in [-1, 1]: B(sx, sy + b * (sd / 2 - .04), sh + .03, sw, .07, .06, light)
+    roof(sx, sy, sw + .08, sd + .08, sh + .06, .16, 'y', False)
+    for (a, b) in [(-.12, -.22), (.1, -.22), (-.12, -.02)]: crate(sx + a, sy + b, .02)
+    crate(sx - .01, sy - .22, .15, .14, .14, .11)
+    for (a, b) in [(.12, .06), (.0, .22), (.14, .24), (-.14, .2)]: barrel(sx + a, sy + b, .02)
+    barrel(sx + .06, sy + .14, .19, .15, .05)
+    # Amphora rack against the left, crates and a cart in the yard.
+    B(-.72, .38, .05, .44, .2, .06, light)
+    for k in range(5):
+        amphora(-.9 + k * .09, .38, .08, 1.0, ['B7411F', 'C74C25', 'D35628'][k % 3])
+    for k in range(4): amphora(-.86 + k * .09, .3, .02, .9, 'C74C25')
+    cart(-.18, .55, 'crates', rng)
+    crate(.12, .85, .02, .15, .15, .12); barrel(-.62, .82, .02)
+    shrub(-.85, .85, .02, rng, .08)
+    return 2
+
+
+# ---------------------------------------------------------------- temple 2x2
+def temple(rng):
+    r.meshes.clear()   # natural ground around the podium
+    z = .02
+    # Podium with moulded base and cornice; broad front stair facing +y.
+    px, py, pw, pd, ph = 0, -.32, 1.24, 1.12, .3
+    B(px, py, z + .03, pw + .08, pd + .08, .06, 'D3A57E')
+    B(px, py, z + ph / 2, pw, pd, ph, 'DEAE82')
+    B(px, py, z + ph - .015, pw + .05, pd + .05, .03, M)
+    top = z + ph
+    for k in range(5):
+        h = ph * (5 - k) / 5; B(0, py + pd / 2 + .055 + k * .07, z + h / 2, .86, .07 + .002, h, M if k % 2 == 0 else 'FFF4DE')
+    for s in [-1, 1]:
+        B(s * .46, py + pd / 2 + .19, z + ph / 2, .07, .38, ph, 'DEAE82')
+        B(s * .46, py + pd / 2 + .19, z + ph + .015, .09, .4, .03, M)
+    # Cella: plastered walls with marble pilasters, bronze doors.
+    cw, cd, ch = .9, .62, .74; cy = py - pd / 2 + .06 + cd / 2
+    B(0, cy, top + ch / 2, cw, cd, ch, W)
+    for s in [-1, 1]:
+        for yy in np.linspace(cy - cd / 2 + .03, cy + cd / 2 - .03, 4):
+            B(s * (cw / 2 + .012), yy, top + ch / 2, .03, .07, ch, M)
+        B(s * (cw / 2 + .006), cy, top + .03, .03, cd, .06, M)
+    for xx in np.linspace(-cw / 2 + .03, cw / 2 - .03, 4): B(xx, cy - cd / 2 - .012, top + ch / 2, .07, .03, ch, M)
+    f = cy + cd / 2
+    B(0, f + .004, top + .25, .26, .02, .5, D)
+    for s in [-1, 1]:
+        B(s * .064, f + .016, top + .245, .12, .012, .48, bronze)
+        for zz in [top + .1, top + .25, top + .4]: B(s * .064, f + .024, zz, .07, .008, .05, 'C7A76A')
+        B(s * .155, f + .02, top + .27, .05, .04, .54, M)
+    B(0, f + .022, top + .555, .36, .045, .05, M)
+    # Pronaos: six columns (four front, two returns), entablature, gable roof with pediment facing +y.
+    ctop = top + ch
+    fy = py + pd / 2 - .07
+    for xx in np.linspace(-.5, .5, 4): col(xx, fy, top, ch, .9)
+    for s in [-1, 1]: col(s * .5, (fy + f) / 2 + .02, top, ch, .9)
+    B(0, (fy + cy - cd / 2) / 2 - .01, ctop + .04, 1.16, fy - (cy - cd / 2) + .16, .08, M)
+    B(0, fy + .02, ctop + .1, 1.2, .12, .05, M)
+    for xx in np.linspace(-.54, .54, 13): B(xx, fy + .085, ctop + .063, .03, .02, .03, M)
+    B(0, fy + .082, ctop + .03, 1.0, .006, .03, RED)
+    ry = (fy + .1 + cy - cd / 2 - .06) / 2; rd = fy + .1 - (cy - cd / 2 - .06)
+    roof(0, ry, 1.26, rd, ctop + .125, .24, 'y', True)
+    for rr, th, c in [(.055, .02, M), (.032, .012, GOLD)]:
+        mm = tm.creation.cylinder(radius=rr, height=th, sections=18); mm.apply_transform(tm.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
+        mm.apply_translation((0, ry + rd / 2 + .005 + th / 2, ctop + .21)); r.add(mm, c)
+    for s in [-1, 0, 1]:
+        RK(s * .62 if s else 0, ry + rd / 2, ctop + (.38 if s == 0 else .15), .03, .035, GOLD)
+    # Altar before the steps, bronze braziers, cypresses and planters at the corners.
+    ay = .82
+    B(0, ay, z + .03, .36, .2, .06, M); B(0, ay, z + .13, .28, .14, .14, 'ECBC90'); B(0, ay, z + .215, .34, .18, .03, M)
+    for s in [-1, 1]: RK(s * .14, ay, z + .245, .025, .03, M)
+    for k in range(5): RK(rng.uniform(-.05, .05), ay + rng.uniform(-.03, .03), z + .25, .02, .025, rng.choice(['F17334', 'E26632', 'D35628']))
+    for s in [-1, 1]:
+        bx = s * .52; by = .78
+        rod((bx, by, z), (bx, by, z + .2), .012, bronze); C(bx, by, z + .21, .05, .025, bronze); RK(bx, by, z + .23, .03, .02, 'F17334')
+        cypress(s * .82, -.78, z, rng, .82); cypress(s * .82, -.45, z, rng, .7)
+        shrub(s * .82, .82, z, rng, .085)
+    return 2
+
+
+CIVIC = {'well', 'temple'}  # forum roof clay; storage buildings keep the farm/lumberyard clay
+BUILDERS = {'well': well, 'granary': granary, 'warehouse': warehouse, 'temple': temple}
+
+
+def build(kind):
+    rng = random.Random({'well': 11, 'granary': 23, 'warehouse': 37, 'temple': 41}[kind])
+    n = BUILDERS[kind](rng)
+    V = np.concatenate([m.vertices for m in r.meshes]); assert np.abs(V[:, :2]).max() <= n / 2 + 1e-5, (kind, V.min(0), V.max(0))
+    zscale = math.sqrt(8192 - 2 * 41.5 ** 2); off = []
+    for i in range(4):
+        a = i * math.pi / 2; xx = V[:, 0] * math.cos(a) - V[:, 1] * math.sin(a); yy = V[:, 0] * math.sin(a) + V[:, 1] * math.cos(a)
+        off.append(np.max(41.5 * n - 41.5 * (xx + yy) + zscale * V[:, 2]))
+    height = math.ceil(max(off)) + 3
+    r.MATDIR = P / ('materials_civic' if kind in CIVIC else 'materials')
+    out = P / kind; out.mkdir(exist_ok=True)
+    import render_overlay as ro; ro.MATDIR = r.MATDIR
+    ro.render(out, r.meshes, height, n, kind + '.glb')   # no baked ground: the terrain shows
+    (out / 'validation.json').write_text(json.dumps(dict(footprint=[n, n], triangles=sum(len(m.faces) for m in r.meshes),
+                                                           bounds=[V.min(0).tolist(), V.max(0).tolist()], canvas=[128 * n, height]), indent=2))
+    print(kind, 'footprint', n, 'triangles', sum(len(m.faces) for m in r.meshes), 'canvas', height)
+
+
+if __name__ == '__main__':
+    for k in (sys.argv[1:] or list(BUILDERS)): build(k)

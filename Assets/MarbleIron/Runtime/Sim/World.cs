@@ -1,4 +1,6 @@
 using MarbleIron.Core;
+using MarbleIron.Sim.Buildings;
+using MarbleIron.Sim.Economy;
 using MarbleIron.Sim.Terrain;
 
 namespace MarbleIron.Sim
@@ -21,11 +23,52 @@ namespace MarbleIron.Sim
         /// <summary>The local map of the player's settlement. Null only in bare test worlds.</summary>
         public TerrainMap Terrain { get; }
 
+        /// <summary>The kinds of building that can be placed. Registered by whoever creates the world (the art catalogue in Unity).</summary>
+        public BuildingTypes BuildingTypes { get; } = new BuildingTypes();
+
+        /// <summary>Buildings on the local map. Null only in bare test worlds without terrain.</summary>
+        public BuildingRegistry Buildings { get; }
+
+        /// <summary>Roads on the local map. Null only in bare test worlds without terrain.</summary>
+        public RoadMap Roads { get; }
+
+        /// <summary>What each tile is zoned for. Null only in bare test worlds without terrain.</summary>
+        public ZoneMap Zones { get; }
+
+        /// <summary>Farmland and quarry ground worked from farmhouses and quarries. Null only in bare test worlds without terrain.</summary>
+        public Farmland Farmland { get; }
+
+        /// <summary>Homes growing on zoned land. Null only in bare test worlds without terrain.</summary>
+        public Housing Housing { get; }
+
+        /// <summary>People by class, their demand for homes, and the monthly history. Null only in bare test worlds without terrain.</summary>
+        public Population Population { get; }
+
+        /// <summary>Ores, stone, marble, clay and salt in the ground (D27). Null only in bare test worlds without terrain.</summary>
+        public DepositMap Deposits { get; }
+
+        /// <summary>Mines and quarries digging deposits into the stockpile. Null only in bare test worlds without terrain.</summary>
+        public Extraction Extraction { get; }
+
+        /// <summary>The settlement's stores of every resource. Never null.</summary>
+        public Stockpile Stockpile { get; } = new Stockpile();
+
         public World(ulong seed, TerrainMap terrain = null)
         {
             Seed = seed;
             Date = GameDate.Start;
             Terrain = terrain;
+            if (terrain != null)
+            {
+                Roads = new RoadMap(terrain);
+                Buildings = new BuildingRegistry(terrain, Roads);
+                Zones = new ZoneMap(terrain);
+                Housing = new Housing(this);
+                Farmland = new Farmland(this);
+                Population = new Population(this);
+                Deposits = DepositGenerator.Generate(seed, terrain);
+                Extraction = new Extraction(this);
+            }
         }
 
         /// <summary>A random stream for one subsystem, derived only from the seed and the stream id.</summary>
