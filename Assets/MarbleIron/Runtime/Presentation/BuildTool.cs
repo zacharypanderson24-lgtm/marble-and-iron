@@ -30,7 +30,7 @@ namespace MarbleIron.Presentation
         private static readonly (string label, string category)[] Tabs =
         {
             ("Roads", RoadsTab), ("Zoning", ZoningTab), ("Farms", "agriculture"), ("Industry", "industrial"),
-            ("Civic", "civic"), ("Defence", "defence"), ("Walls", WallsTab),
+            ("Civic", "civic"), ("Trade", "commerce"), ("Defence", "defence"), ("Walls", WallsTab),
         };
 
         /// <summary>The wall brush's pieces (D36), in the order the Walls tab shows them.</summary>

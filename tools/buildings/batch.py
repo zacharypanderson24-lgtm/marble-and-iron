@@ -39,6 +39,7 @@ def ident(rel):
             if p[2] in ('vineyard','olivegrove'): return f"agr_{p[3]}"
             return {'livestock_farm':'agr_2x2_LivestockFarm','fishing_hut':'agr_2x2_FishingHut','hunting_lodge':'agr_2x2_HuntingLodge','gatherer_hut':'agr_1x1_GathererHut'}[p[2]]
         if p[1]=='commerce':
+            return {'harbour':'com_3x3_Harbour','market':'com_2x2_Market','caravanserai':'com_3x3_Caravanserai','shipyard':'com_3x3_Shipyard',
                     'coaster':'ship_Coaster','merchantman':'ship_Merchantman','galley':'ship_Galley'}[p[2]]
         return {'bloomery':'ind_2x2_Bloomery','woodyard':'ind_2x2_Woodyard','stoneyard':'ind_2x2_Stoneyard','strongroom':'ind_2x2_Strongroom','sawmill':'ind_2x2_Sawmill','well':'civ_1x1_Well','temple':'civ_2x2_Temple','granary':'ind_2x2_Granary','warehouse':'ind_2x2_Warehouse'}[p[1]]
 def jobs():
