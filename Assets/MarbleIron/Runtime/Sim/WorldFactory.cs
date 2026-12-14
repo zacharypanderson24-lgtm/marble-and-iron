@@ -8,10 +8,11 @@ namespace MarbleIron.Sim
     {
         public static World Create(ulong seed, TerrainSettings terrain = null)
         {
-            var local = TerrainGenerator.Generate(seed, terrain);
-            // The greater world map comes from the same seed on its own stream; the settlement is placed on it to
-            // match the local map's coast and river.
-            return new World(seed, local, WorldMapGenerator.Generate(seed, local.Layout));
+            // The greater world map comes from the same seed on its own stream. The settlement is placed on it to
+            // match the local map's coast and river, then the local map takes the biome of that place (D32).
+            var map = WorldMapGenerator.Generate(seed, TerrainGenerator.LayoutFor(seed));
+            var climate = LocalClimate.At(map, map.PlayerSite.X, map.PlayerSite.Y);
+            return new World(seed, TerrainGenerator.Generate(seed, terrain, climate), map);
         }
     }
 }

@@ -32,14 +32,19 @@ namespace MarbleIron.Tests
 
         internal const ulong PinnedHashSeed42 = 9024442770834261478UL; // world map generator version 1
 
-        /// <summary>The local terrain's pinned hash doesn't move because of the world map (its own stream).</summary>
+        /// <summary>
+        /// The world map uses its own stream, so the plain local generator's pinned hash doesn't move; a new world's
+        /// local map is that generator plus the settlement's climate (D32).
+        /// </summary>
         [Test]
         public static void WorldMapLeavesTheLocalMapAlone()
         {
+            Assert.Equal(TerrainTests.PinnedHashSeed42, TerrainGenerator.Generate(42).ComputeHash(), "plain local map hash");
             var world = WorldFactory.Create(42);
-            Assert.Equal(TerrainTests.PinnedHashSeed42, world.Terrain.ComputeHash(), "local map hash");
             Assert.That(world.Map != null, "the world has a world map");
             Assert.Equal(WorldMapGenerator.Generate(42, world.Terrain.Layout).ComputeHash(), world.Map.ComputeHash(), "made from the same seed and layout");
+            var climate = LocalClimate.At(world.Map, world.Map.PlayerSite.X, world.Map.PlayerSite.Y);
+            Assert.Equal(TerrainGenerator.Generate(42, null, climate).ComputeHash(), world.Terrain.ComputeHash(), "local map = generator + the settlement's climate");
         }
 
         /// <summary>Every seed gives the Mediterranean template: an ocean in the west, one inland sea joined to it, land north, south and east.</summary>
@@ -165,6 +170,57 @@ namespace MarbleIron.Tests
             var sw = System.Diagnostics.Stopwatch.StartNew();
             WorldMapGenerator.Generate(5);
             Assert.That(sw.ElapsedMilliseconds < 1500, $"took {sw.ElapsedMilliseconds} ms");
+        }
+
+        [Test]
+        public static void LayoutForMatchesTheGenerator()
+        {
+            for (ulong seed = 1; seed <= 40; seed++)
+                Assert.Equal(TerrainGenerator.Generate(seed).Layout, TerrainGenerator.LayoutFor(seed), "seed " + seed);
+        }
+
+        /// <summary>The settlement takes the biome of its place on the world map (D32, owner 2026-12-14).</summary>
+        [Test]
+        public static void SettlementTakesItsBiome()
+        {
+            var world = WorldFactory.Create(42);
+            var site = world.Map.PlayerSite;
+            Assert.That(world.Terrain.Climate != null, "the local map has a climate");
+            Assert.Equal(world.Map.Terrain(site.X, site.Y), world.Terrain.Climate.Biome, "biome of the settlement's cell");
+            Assert.Equal(world.Map.Temperature(site.X, site.Y), world.Terrain.Climate.Temperature, "temperature");
+
+            // Without a climate the map is exactly the old one; with one only soil, trees and stone change.
+            var plain = TerrainGenerator.Generate(7);
+            var forest = TerrainGenerator.Generate(7, null, new LocalClimate(MapTerrain.Forest, 40, 75));
+            var desert = TerrainGenerator.Generate(7, null, new LocalClimate(MapTerrain.Desert, 80, 10));
+            Assert.Equal(TerrainGenerator.Generate(7).ComputeHash(), plain.ComputeHash(), "no climate: unchanged");
+            int Trees(TerrainMap m) { int t = 0; for (int y = 0; y < m.Height; y++) for (int x = 0; x < m.Width; x++) t += m.Trees(x, y); return t; }
+            int Fert(TerrainMap m) { long f = 0; int n = 0; for (int y = 0; y < m.Height; y++) for (int x = 0; x < m.Width; x++) if (!m.IsWater(x, y)) { f += m.Fertility(x, y); n++; } return (int)(f / n); }
+            Assert.That(Trees(forest) > Trees(plain) && Trees(plain) > Trees(desert), $"trees: forest {Trees(forest)}, plain {Trees(plain)}, desert {Trees(desert)}");
+            Assert.That(Fert(desert) < Fert(plain) - 15, $"desert soil poorer: {Fert(desert)} vs {Fert(plain)}");
+            for (int b = 0; b <= plain.Height; b++)
+                for (int a = 0; a <= plain.Width; a++)
+                    Assert.Equal(plain.VertexHeight(a, b), desert.VertexHeight(a, b), "the land's shape is unchanged");
+        }
+
+        [Test]
+        public static void RegionalClimateShiftsCrops()
+        {
+            var hot = new MarbleIron.Sim.Food.Climate(TerrainGenerator.Generate(7, null, new LocalClimate(MapTerrain.Scrub, 80, 35)));
+            var cool = new MarbleIron.Sim.Food.Climate(TerrainGenerator.Generate(7, null, new LocalClimate(MapTerrain.Forest, 25, 75)));
+            var map = TerrainGenerator.Generate(7);
+            int olivesHot = 0, olivesCool = 0, wheatHot = 0, wheatCool = 0;
+            for (int y = 0; y < map.Height; y += 4)
+                for (int x = 0; x < map.Width; x += 4)
+                {
+                    if (map.IsWater(x, y)) continue;
+                    olivesHot += hot.Suitability(MarbleIron.Sim.Food.Crop.Olives, x, y);
+                    olivesCool += cool.Suitability(MarbleIron.Sim.Food.Crop.Olives, x, y);
+                    wheatHot += hot.Suitability(MarbleIron.Sim.Food.Crop.Wheat, x, y);
+                    wheatCool += cool.Suitability(MarbleIron.Sim.Food.Crop.Wheat, x, y);
+                }
+            Assert.That(olivesHot > olivesCool, "olives like the hot south");
+            Assert.That(wheatCool > wheatHot, "wheat likes the wet north");
         }
 
         private static bool[] WaterReachableFrom(WorldMap m, int sx, int sy)

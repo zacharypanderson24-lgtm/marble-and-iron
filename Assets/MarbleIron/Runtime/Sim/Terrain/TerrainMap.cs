@@ -47,6 +47,9 @@ namespace MarbleIron.Sim.Terrain
         /// <summary>Which water features the generator chose for this map.</summary>
         public TerrainLayout Layout { get; internal set; }
 
+        /// <summary>The settlement's biome and climate from the world map (D32); null when made without one.</summary>
+        public Geography.LocalClimate Climate { get; internal set; }
+
         public TerrainMap(int width, int height)
         {
             if (width < ChunkSize || height < ChunkSize || width % ChunkSize != 0 || height % ChunkSize != 0)
