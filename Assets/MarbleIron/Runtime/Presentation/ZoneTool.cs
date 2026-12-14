@@ -31,6 +31,20 @@ namespace MarbleIron.Presentation
         public bool Active => _active;
         public ZoneKind Zone => _zone;
         public int Level => _level;
+        /// <summary>The crop (farmland) or herd (pasture) to zone, as its enum value (D28). Kept between strokes; set by <see cref="FarmZonePicker"/>.</summary>
+        public byte Choice
+        {
+            get => _zone == ZoneKind.Farmland ? _crop : _zone == ZoneKind.Pasture ? _herd : (byte)0;
+            set { if (_zone == ZoneKind.Farmland) _crop = value; else if (_zone == ZoneKind.Pasture) _herd = value; }
+        }
+        private byte _crop = (byte)MarbleIron.Sim.Food.Crop.Wheat, _herd = (byte)MarbleIron.Sim.Food.Livestock.Chickens;
+
+        /// <summary>The tile under the pointer while the brush is out (mouse hover or the start of a touch stroke).</summary>
+        public bool TryHover(out TileCoord tile)
+        {
+            tile = _end;
+            return _active && (_hasHover || _painting);
+        }
         /// <summary>Set by the build bar to show the result of the last stroke.</summary>
         public System.Action<CommandResult> Reported;
 
@@ -50,6 +64,7 @@ namespace MarbleIron.Presentation
                 : zone == ZoneKind.DenseHousing ? DenseColors[i]
                 : zone == ZoneKind.Farmland ? new Color32(226, 204, 96, 255)
                 : zone == ZoneKind.QuarryArea ? new Color32(150, 146, 140, 255)
+                : zone == ZoneKind.Pasture ? FarmZonePicker.PastureColor
                 : new Color32(235, 80, 60, 255);
         }
 
@@ -154,7 +169,10 @@ namespace MarbleIron.Presentation
 
         private void Submit()
         {
-            var result = game.Simulation.Submit(new ZoneCommand(_start, _end, _zone, _level));
+            var command = _zone == ZoneKind.Farmland ? ZoneCommand.Crops(_start, _end, (MarbleIron.Sim.Food.Crop)_crop)
+                : _zone == ZoneKind.Pasture ? ZoneCommand.Pasture(_start, _end, (MarbleIron.Sim.Food.Livestock)_herd)
+                : new ZoneCommand(_start, _end, _zone, _level);
+            var result = game.Simulation.Submit(command);
             Reported?.Invoke(result);
         }
 
@@ -177,7 +195,8 @@ namespace MarbleIron.Presentation
             if (!show) return;
             var origin = new TileCoord(Mathf.Min(_start.X, _end.X), Mathf.Min(_start.Y, _end.Y));
             int w = Mathf.Abs(_start.X - _end.X) + 1, h = Mathf.Abs(_start.Y - _end.Y) + 1;
-            OutlineMesh.Build(_outlineMesh, Map, origin, w, h, ColorFor(_zone, _level));
+            var colour = _zone == ZoneKind.Farmland || _zone == ZoneKind.Pasture ? FarmZonePicker.ColorFor(_zone, Choice) : ColorFor(_zone, _level);
+            OutlineMesh.Build(_outlineMesh, Map, origin, w, h, colour);
         }
     }
 }

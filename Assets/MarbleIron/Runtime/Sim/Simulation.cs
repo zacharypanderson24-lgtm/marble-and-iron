@@ -31,6 +31,7 @@ namespace MarbleIron.Sim
             World = world ?? throw new ArgumentNullException(nameof(world));
             Buildings.Housing.Register(this);
             Buildings.Farmland.Register(this);
+            Food.FoodSupply.Register(this);   // before Population, which reads PeopleFed
             Buildings.Population.Register(this);
             Economy.Extraction.Register(this);
         }

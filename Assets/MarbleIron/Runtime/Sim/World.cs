@@ -50,6 +50,9 @@ namespace MarbleIron.Sim
         /// <summary>Mines and quarries digging deposits into the stockpile. Null only in bare test worlds without terrain.</summary>
         public Extraction Extraction { get; }
 
+        /// <summary>Crops, herds, fishing and the food people eat (D28). Null only in bare test worlds without terrain.</summary>
+        public Food.FoodSupply Food { get; }
+
         /// <summary>The settlement's stores of every resource. Never null.</summary>
         public Stockpile Stockpile { get; } = new Stockpile();
 
@@ -68,6 +71,7 @@ namespace MarbleIron.Sim
                 Population = new Population(this);
                 Deposits = DepositGenerator.Generate(seed, terrain);
                 Extraction = new Extraction(this);
+                Food = new Food.FoodSupply(this);
             }
         }
 

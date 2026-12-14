@@ -72,8 +72,10 @@ namespace MarbleIron.Presentation
                 {
                     var zone = zones.At(x, y);
                     if (zone == ZoneKind.None || buildings.At(x, y) != null || roadsHere(x, y)) continue;
-                    var color = ZoneTool.ColorFor(zone, zones.LevelAt(x, y));
-                    bool working = zone == ZoneKind.Farmland || zone == ZoneKind.QuarryArea
+                    var color = zone == ZoneKind.Farmland || zone == ZoneKind.Pasture
+                        ? FarmZonePicker.ColorFor(zone, zones.ChoiceAt(x, y))   // D28: crop colours, pasture
+                        : ZoneTool.ColorFor(zone, zones.LevelAt(x, y));
+                    bool working = zone == ZoneKind.Farmland || zone == ZoneKind.QuarryArea || zone == ZoneKind.Pasture
                         ? farmland != null && farmland.Served(zone, x, y)
                         : housing != null && housing.NearRoad(x, y);
                     float inset = working ? Inset : 0.34f;

@@ -87,6 +87,7 @@ namespace MarbleIron.Sim.Buildings
         internal CommandResult CanPlace(BuildingType type, int x, int y, Func<Building, bool> replaceable)
         {
             if (type == null) return CommandResult.Reject("Unknown building");
+            if (Food.Shore.IsShoreBuilding(type)) return Food.Shore.CanPlace(_map, this, _roads, type, x, y);   // D28: half on water
             int f = type.Footprint;
             if (!_map.InBounds(x, y) || !_map.InBounds(x + f - 1, y + f - 1)) return CommandResult.Reject("Off the map");
             int lo = int.MaxValue, hi = int.MinValue;
@@ -117,6 +118,12 @@ namespace MarbleIron.Sim.Buildings
             for (int b = y; b <= y + f; b++)
                 for (int a = x; a <= x + f; a++)
                     lo = Math.Min(lo, _map.VertexHeight(a, b));
+            // D28: a shore building turns to face the water and stands at its land half's height.
+            if (Food.Shore.IsShoreBuilding(type) && Food.Shore.TryFacing(_map, x, y, f, out int facing))
+            {
+                rotation = facing;
+                lo = Food.Shore.LandBase(_map, x, y, f, facing);
+            }
             var building = new Building(_nextId++, type, new TileCoord(x, y), ((rotation % 4) + 4) % 4, lo, Day);
             for (int ty = y; ty < y + f; ty++)
                 for (int tx = x; tx < x + f; tx++)

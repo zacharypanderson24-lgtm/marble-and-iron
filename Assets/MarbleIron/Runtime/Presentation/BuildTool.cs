@@ -417,16 +417,23 @@ namespace MarbleIron.Presentation
                     float ry = iy + 2 * (ItemHeight + Pad);
                     GUI.Label(new Rect(Pad, ry, rowLabel, ItemHeight), "Work land", _label);
                     float ix = Pad + rowLabel;
-                    foreach (var (label, zone) in new[] { ("Farmland", ZoneKind.Farmland), ("Quarry ground", ZoneKind.QuarryArea) })
+                    float ww = (4 * (zw + Pad)) / 3f - Pad;   // three buttons in the four level columns
+                    foreach (var (label, zone) in new[] { ("Farmland", ZoneKind.Farmland), ("Pasture", ZoneKind.Pasture), ("Quarry ground", ZoneKind.QuarryArea) })
                     {
                         bool on = Zoning && zoneTool.Zone == zone;
                         GUI.color = on ? new Color(1f, 0.85f, 0.4f) : (Color)ZoneTool.ColorFor(zone, 1) * 0.5f + Color.white * 0.5f;
-                        if (GUI.Button(new Rect(ix, ry, 2 * zw + Pad, ItemHeight), label, _button))
+                        if (GUI.Button(new Rect(ix, ry, ww, ItemHeight), label, _button))
                         {
                             if (on) Cancel();
-                            else if (zoneTool != null) { Cancel(); zoneTool.Begin(zone, 1); Say(zone == ZoneKind.Farmland ? "Farmland: within 16×16 tiles of a farmhouse that has a road" : "Quarry ground: within 16×16 tiles of a quarry that has a road", 3.5f); }
+                            else if (zoneTool != null)
+                            {
+                                Cancel(); zoneTool.Begin(zone, 1);
+                                Say(zone == ZoneKind.Farmland ? "Farmland: pick a crop on the right; within 16×16 tiles of a farmhouse that has a road"
+                                    : zone == ZoneKind.Pasture ? "Pasture: pick a herd on the right; within 16×16 tiles of a livestock farm that has a road"
+                                    : "Quarry ground: within 16×16 tiles of a quarry that has a road", 3.5f);
+                            }
                         }
-                        ix += 2 * zw + 2 * Pad;
+                        ix += ww + Pad;
                     }
                 }
                 bool unzoning = Zoning && zoneTool.Zone == ZoneKind.None;
@@ -479,7 +486,9 @@ namespace MarbleIron.Presentation
             foreach (var e in catalog.Entries)
                 if (BuildingCatalog.IsPlaceable(e) && e.category == cat && World.BuildingTypes.TryGet(e.id, out _)
                     && (cat != "defence" || ShowDefencePiece(e.id))
-                    && !e.id.StartsWith("agr_field_"))   // fields grow on farmland; they aren't placed
+                    && !e.id.StartsWith("agr_field_")   // fields grow on farmland; they aren't placed
+                    && !e.id.StartsWith("agr_pasture_") && !e.id.StartsWith("agr_herd_")   // D28: pasture and herds grow on pasture,
+                    && !e.id.StartsWith("agr_vineyard_") && !e.id.StartsWith("agr_olivegrove_"))   // vineyards and groves on farmland
                     _items.Add(e);
         }
 
