@@ -21,9 +21,10 @@ namespace MarbleIron.Presentation
 
         /// <summary>Pixels per cell in the texture.</summary>
         public const int TextureScale = 4;
-        private const float TopBar = HudLayout.WindowTop, DragThreshold = 10f, MaxZoom = 8f;
+        private const float DragThreshold = 10f, MaxZoom = 8f;
 
-        private bool _open { get => HudLayout.IsOpen(this); set => HudLayout.SetOpen(this, value); }
+        private bool _open { get => Hud.IsOpen(HudPanel.Map); set { if (value) Hud.Show(HudPanel.Map); else if (Hud.IsOpen(HudPanel.Map)) Hud.Close(); } }
+        private bool _wasOpen;
         private Texture2D _texture;
         private WorldMap _paintedFor;
         private WorldMapLayer _paintedLayer, _layer = WorldMapLayer.Realms;
@@ -38,13 +39,14 @@ namespace MarbleIron.Presentation
         private float _pinchDistance;
         private MapRegion _selected;
         private GUIStyle _title, _button, _label, _small, _city, _playerCity, _messageStyle;
+        private Rect _panel;               // GUI units, the whole window (not the dock below it)
         private Rect _mapArea;             // GUI units, set each OnGUI
         private float _guiScale = 1f;
 
         public bool IsOpen => _open;
 
         /// <summary>True while the map covers the screen, so other on-screen controls can stand aside.</summary>
-        public static bool AnyOpen => HudLayout.OpenWindow is WorldMapWindow;
+        public static bool AnyOpen => Hud.IsOpen(HudPanel.Map);
 
         private void Awake()
         {
@@ -62,8 +64,11 @@ namespace MarbleIron.Presentation
             if (_texture != null) Destroy(_texture);
         }
 
+        private void OnEnable() => Hud.Provide(HudPanel.Map);
+
         private void OnDisable()
         {
+            Hud.Withdraw(HudPanel.Map);
             PointerBlock.Clear(this);
         }
 
@@ -77,16 +82,7 @@ namespace MarbleIron.Presentation
             ResetView();
         }
 
-        public void Toggle()
-        {
-            _open = !_open;
-            if (_open)
-            {
-                ResetView();
-                var tool = FindAnyObjectByType<BuildTool>();
-                if (tool != null) tool.Cancel();
-            }
-        }
+        public void Toggle() => _open = !_open;   // the view resets when it opens; BuildTool puts its tool away
 
         private WorldMap Map => game != null && game.Simulation != null ? game.Simulation.World.Map : null;
         private WorldPolitics Politics => game != null && game.Simulation != null ? game.Simulation.World.Politics : null;
@@ -152,20 +148,14 @@ namespace MarbleIron.Presentation
             GUI.matrix = Matrix4x4.TRS(new Vector3(safe.x, Screen.height - safe.yMax, 0), Quaternion.identity, Vector3.one * _guiScale);
             float w = safe.width / _guiScale, h = safe.height / _guiScale;
 
-            // The button, left of the Population button.
-            var br = HudLayout.RightButton(w, HudLayout.MapSlot);
-            GUI.color = _open ? new Color(1f, 0.85f, 0.4f) : Color.white;
-            if (GUI.Button(br, "Map", _button)) Toggle();
-            GUI.color = Color.white;
-            if (!_open)
-            {
-                PointerBlock.Set(this, ToScreen(br, safe));
-                return;
-            }
+            // Opened from the dock (D43); a fresh view each time it opens.
+            if (!_open) { _wasOpen = false; PointerBlock.Clear(this); return; }
+            if (!_wasOpen) { _wasOpen = true; ResetView(); }
 
-            // Everything below the top bar belongs to the map.
-            var panel = new Rect(4, TopBar, w - 8, h - TopBar - 4);
-            PointerBlock.Set(this, new Rect(0, 0, Screen.width, Screen.height));
+            // Everything between the top row and the dock belongs to the map.
+            var panel = Hud.Full(new Vector2(w, h));
+            _panel = panel;
+            PointerBlock.Set(this, ToScreen(panel, safe));
             GUI.Box(panel, GUIContent.none);
             GUI.Box(panel, GUIContent.none);
 
@@ -388,7 +378,7 @@ namespace MarbleIron.Presentation
                 e.Use();
             }
             // Clicks anywhere on the map panel stop here, so controls underneath don't react.
-            else if ((e.type == EventType.MouseDown || e.type == EventType.MouseUp) && e.mousePosition.y > TopBar) e.Use();
+            else if ((e.type == EventType.MouseDown || e.type == EventType.MouseUp) && _panel.Contains(e.mousePosition)) e.Use();
         }
 
         /// <summary>A tap on the map: found a village there, or pick the settlement or region under the finger.</summary>
