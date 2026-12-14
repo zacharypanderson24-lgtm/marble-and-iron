@@ -103,11 +103,11 @@ namespace MarbleIron.Tests
             w.Stockpile.Add(ResourceKind.Lumber, 10);
             sim.Tick();
             Assert.Equal(10 - Workshops.Sawmill.InputPerDay, w.Stockpile.Amount(ResourceKind.Lumber), "a day's lumber used");
-            Assert.Equal(Workshops.Sawmill.InputPerDay * Workshops.Sawmill.OutputPerInput, w.Stockpile.Amount(ResourceKind.Planks), "planks made");
+            Assert.Equal(Workshops.Sawmill.InputPerDay * Workshops.Sawmill.OutputPerBatch, w.Stockpile.Amount(ResourceKind.Planks), "planks made");
             Assert.Equal(Workshops.Sawmill.InputPerDay, w.Workshops.LastDayInput(ResourceKind.Lumber), "input reported");
             sim.RunDays(5);
             Assert.Equal(0, w.Stockpile.Amount(ResourceKind.Lumber), "runs out of lumber");
-            Assert.Equal(10 * Workshops.Sawmill.OutputPerInput, w.Stockpile.Amount(ResourceKind.Planks), "every log sawn");
+            Assert.Equal(10 * Workshops.Sawmill.OutputPerBatch, w.Stockpile.Amount(ResourceKind.Planks), "every log sawn");
         }
 
         [Test]
@@ -119,7 +119,7 @@ namespace MarbleIron.Tests
             Place(sim, Saw);
             sim.RunDays(60);
             Assert.That(w.Stockpile.Amount(ResourceKind.Planks) > 0, "planks from felled trees");
-            int made = w.Stockpile.Amount(ResourceKind.Planks) / Workshops.Sawmill.OutputPerInput + w.Stockpile.Amount(ResourceKind.Lumber);
+            int made = w.Stockpile.Amount(ResourceKind.Planks) / Workshops.Sawmill.OutputPerBatch + w.Stockpile.Amount(ResourceKind.Lumber);
             Assert.Equal(0, made % Forestry.LumberPerTree, "every unit of lumber accounted for");
         }
 

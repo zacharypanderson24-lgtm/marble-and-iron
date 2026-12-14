@@ -13,7 +13,7 @@ namespace MarbleIron.Presentation
     {
         [SerializeField] private GameBootstrap game;
 
-        private const float Cell = 92, Height = 52, ButtonWidth = 96;
+        private const float Cell = 84, Height = 52, ButtonWidth = 96;
         private GUIStyle _amount, _rate, _button;
         private Texture2D _white;
 
@@ -68,10 +68,11 @@ namespace MarbleIron.Presentation
             GUI.color = Color.white;
         }
 
-        /// <summary>Wood first (D29), then what mines and quarries dig.</summary>
+        /// <summary>Wood first (D29), then metals (D30), then what mines and quarries dig.</summary>
         private static readonly ResourceKind[] Shown =
         {
             ResourceKind.Lumber, ResourceKind.Planks,
+            ResourceKind.IronMetal, ResourceKind.CopperMetal, ResourceKind.GoldMetal,
             ResourceKind.Iron, ResourceKind.Copper, ResourceKind.Gold,
             ResourceKind.Stone, ResourceKind.Marble, ResourceKind.Clay, ResourceKind.Salt,
         };

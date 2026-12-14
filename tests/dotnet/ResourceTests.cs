@@ -86,7 +86,7 @@ namespace MarbleIron.Tests
             Assert.That(s.TryTake(ResourceKind.Iron, 4), "enough");
             Assert.Equal(6, s.Amount(ResourceKind.Iron), "taken");
             Assert.Equal(2, s.Revision, "two changes");
-            Assert.Equal(24, ResourceKinds.All.Count, "kinds (7 dug, 2 wood, 15 food and farm goods, None left out)");
+            Assert.Equal(27, ResourceKinds.All.Count, "kinds (7 dug, 2 wood, 3 metals, 15 food and farm goods, None left out)");
             Assert.That(ResourceKinds.All.Count == ResourceKinds.All.Distinct().Count(), "no duplicates");
         }
 

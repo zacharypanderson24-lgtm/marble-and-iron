@@ -5,7 +5,7 @@ namespace MarbleIron.Sim.Economy
 {
     /// <summary>
     /// Goods the settlement stores (D27). The numbers are fixed because saves and tests will refer to them:
-    /// 1–7 are dug from the ground (ores from mines, the rest from quarries), 8–9 are wood (lumber, planks), 16 and up come from farming,
+    /// 1–7 are dug from the ground (ores from mines, the rest from quarries), 8–9 are wood (lumber, planks), 10–12 metals smelted from the ores, 16 and up come from farming,
     /// herding, fishing and gathering (food work package). Append new kinds; never renumber.
     /// </summary>
     public enum ResourceKind : byte
@@ -32,6 +32,13 @@ namespace MarbleIron.Sim.Economy
         Lumber = 8,
         /// <summary>Sawn from lumber at a sawmill; the main building timber.</summary>
         Planks = 9,
+        // Metals, smelted from ore at a bloomery (D30).
+        /// <summary>Iron blooms, worked into tools, weapons and armour.</summary>
+        IronMetal = 10,
+        /// <summary>Copper, for household goods, equipment and trade.</summary>
+        CopperMetal = 11,
+        /// <summary>Gold, for coin, jewellery and wealth.</summary>
+        GoldMetal = 12,
         // Farming, herding, fishing and gathering (food thread). Food values live in Sim/Food.
         Wheat = 16, Barley = 17, Vegetables = 18, Grapes = 19, Olives = 20, Flax = 21,
         Meat = 22, Milk = 23, Eggs = 24, Wool = 25, Leather = 26, Horses = 27,
@@ -59,11 +66,24 @@ namespace MarbleIron.Sim.Economy
         /// <summary>Lumber and planks.</summary>
         public static readonly IReadOnlyList<ResourceKind> Wood = new[] { ResourceKind.Lumber, ResourceKind.Planks };
 
+        /// <summary>Iron, copper and gold smelted at a bloomery.</summary>
+        public static readonly IReadOnlyList<ResourceKind> Metals = new[] { ResourceKind.IronMetal, ResourceKind.CopperMetal, ResourceKind.GoldMetal };
+
         public static bool IsOre(this ResourceKind k) => k >= ResourceKind.Iron && k <= ResourceKind.Gold;
         public static bool IsQuarried(this ResourceKind k) => k >= ResourceKind.Stone && k <= ResourceKind.Salt;
 
-        /// <summary>Display name (the enum name is already the English word).</summary>
-        public static string Name(ResourceKind k) => k == ResourceKind.None ? "" : k.ToString();
+        /// <summary>Display name: ores read "Iron ore", metals plain "Iron"; the rest are the enum name.</summary>
+        public static string Name(ResourceKind k) => k switch
+        {
+            ResourceKind.None => "",
+            ResourceKind.Iron => "Iron ore",
+            ResourceKind.Copper => "Copper ore",
+            ResourceKind.Gold => "Gold ore",
+            ResourceKind.IronMetal => "Iron",
+            ResourceKind.CopperMetal => "Copper",
+            ResourceKind.GoldMetal => "Gold",
+            _ => k.ToString(),
+        };
 
         private static IReadOnlyList<ResourceKind> BuildAll()
         {
