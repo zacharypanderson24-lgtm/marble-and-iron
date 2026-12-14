@@ -90,5 +90,7 @@ namespace MarbleIron.Core
         public const ulong Housing = 7;
         public const ulong Farming = 8;
         public const ulong Deposits = 9;
+        /// <summary>The greater world map (D32). 16 leaves room for other subsystems' streams.</summary>
+        public const ulong WorldMap = 16;
     }
 }

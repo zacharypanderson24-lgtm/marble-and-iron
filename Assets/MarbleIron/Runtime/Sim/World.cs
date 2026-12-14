@@ -53,14 +53,18 @@ namespace MarbleIron.Sim
         /// <summary>Crops, herds, fishing and the food people eat (D28). Null only in bare test worlds without terrain.</summary>
         public Food.FoodSupply Food { get; }
 
+        /// <summary>The greater world map around the settlement (D32). Null only in bare test worlds.</summary>
+        public Geography.WorldMap Map { get; }
+
         /// <summary>The settlement's stores of every resource. Never null.</summary>
         public Stockpile Stockpile { get; } = new Stockpile();
 
-        public World(ulong seed, TerrainMap terrain = null)
+        public World(ulong seed, TerrainMap terrain = null, Geography.WorldMap map = null)
         {
             Seed = seed;
             Date = GameDate.Start;
             Terrain = terrain;
+            Map = map;
             if (terrain != null)
             {
                 Roads = new RoadMap(terrain);

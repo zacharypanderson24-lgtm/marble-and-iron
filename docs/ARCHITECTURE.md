@@ -8,7 +8,7 @@ Full rationale: the [Milestone Zero doc](https://claude.ai/artifact/3txVvUca3ggS
 |---|---|---|---|
 | `MI.Core` | — | PCG32 random streams, stable hashing, `GameDate`; later IDs, event log | started |
 | `MI.Data` | Core | Content definitions (buildings, resources, recipes, units) + validator | Milestone 1 |
-| `MI.Sim` | Core (Data later) | `World`, `Simulation` tick loop, `Scheduler`, commands, `SimClock`, `Terrain/` (map, generator, movement); later settlements, economy, population, characters, military, siege. **No UnityEngine.** | started (1.0) |
+| `MI.Sim` | Core (Data later) | `World`, `Simulation` tick loop, `Scheduler`, commands, `SimClock`, `Terrain/` (map, generator, movement), `Geography/` (the greater world map, D32); later settlements, economy, population, characters, military, siege. **No UnityEngine.** | started (1.0) |
 | `MI.Portraits.Core` | Core | V63 composer, rules, generator. **No UnityEngine.** | done |
 | `MI.Persistence` | Sim | Versioned saves, migrations, atomic writes, autosave | Milestone 1 |
 | `MI.Portraits.Unity` | Portraits.Core | Sprite loading, portrait texture cache, `PortraitImage` | done |
@@ -24,6 +24,7 @@ Full rationale: the [Milestone Zero doc](https://claude.ai/artifact/3txVvUca3ggS
 - Derived data is runtime-only, rebuilt after load, and invalidated by dirty flags on 16×16 chunks.
 - One random stream per subsystem (`RandomStreams`), so new features don't reshuffle old results.
 - Procedural generation uses integer maths only (D20). Terrain is regenerated from the seed plus `TerrainGenerator.Version`; any change to generated output bumps the version and the pinned hash test.
+- World map (D32): `WorldMapGenerator` runs after the local terrain in `WorldFactory.Create`, on its own stream, and takes the local map's layout to place the settlement. Read-only after generation; `WorldMapWindow` paints it once per layer into a texture (`WorldMapPainter`, 4 px a cell).
 - Terrain: corner heights on a (W+1)×(H+1) vertex grid; per-tile water, fertility (0–100), trees (0–4), stone (0–100). Edits call `TerrainMap.Touch`, which bumps the 16×16 chunk stamp, and `TerrainView` rebuilds only stamped chunks.
 - Engine-free assemblies compile under `tests/dotnet` (C# 9, no NuGet), so they are tested on every push without Unity.
 
