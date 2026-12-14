@@ -142,6 +142,8 @@ namespace MarbleIron.Sim.Trade
         /// <summary>Recent happenings, newest last (losses, arrivals of ships), at most 20.</summary>
         public IReadOnlyList<string> News => _news;
         public int Revision { get; private set; }
+        /// <summary>Gold (in coin) brought home but not yet banked: kept in the trade chest until the strongrooms have room.</summary>
+        public long Chest => _coinCarry;
 
         public int Markets => CountWorking(MarketId);
         public int Caravanserais => CountWorking(CaravanseraiId);
@@ -512,8 +514,9 @@ namespace MarbleIron.Sim.Trade
                 }
                 int bought = 0;
                 long before = money;
+                // Buy no more than the stores at home have room for (D38) today.
                 if (r.ImportKind != ResourceKind.None && r.ImportUnits > 0)
-                    bought = market.Buy(r.ImportKind, Math.Min(r.ImportUnits, r.Capacity), ref money);
+                    bought = market.Buy(r.ImportKind, Math.Min(Math.Min(r.ImportUnits, r.Capacity), _world.Stockpile.Room(r.ImportKind)), ref money);
                 r.CargoBack = bought;
                 ThisMonth.Purchases += before - money;
                 r.LastTrip = $"Sold {r.CargoOut} {Low(r.ExportKind)} for {TradeGoods.Gold(sales)} gold"
@@ -533,9 +536,15 @@ namespace MarbleIron.Sim.Trade
         private void ComeHome(TradeRoute r)
         {
             Hazards(r, outbound: false);
-            if (r.CargoBack > 0) _world.Stockpile.Add(r.ImportKind, r.CargoBack);
+            if (r.CargoBack > 0)
+            {
+                int room = _world.Stockpile.Room(r.ImportKind);
+                if (room < r.CargoBack) Say($"{r.CargoBack - room} {Low(r.ImportKind)} spoiled on the quay: the stores are full");
+                _world.Stockpile.Add(r.ImportKind, r.CargoBack);
+            }
             _coinCarry += r.Purse;
-            int gold = (int)(_coinCarry / TradeGoods.CoinPerGold);
+            // Gold waits in the trade chest when the strongrooms are full (D38) and is banked when there is room.
+            int gold = (int)Math.Min(_coinCarry / TradeGoods.CoinPerGold, _world.Stockpile.Room(ResourceKind.GoldMetal));
             if (gold > 0) { _world.Stockpile.Add(ResourceKind.GoldMetal, gold); _coinCarry -= (long)gold * TradeGoods.CoinPerGold; }
             r.CargoBack = 0; r.Purse = 0;
             r.Trips++;
@@ -636,6 +645,8 @@ namespace MarbleIron.Sim.Trade
         /// <summary>Crews are paid; markets' gluts and shortages ease; the month goes into the ledger.</summary>
         internal void Monthly()
         {
+            int bank = (int)Math.Min(_coinCarry / TradeGoods.CoinPerGold, _world.Stockpile.Room(ResourceKind.GoldMetal));
+            if (bank > 0) { _world.Stockpile.Add(ResourceKind.GoldMetal, bank); _coinCarry -= (long)bank * TradeGoods.CoinPerGold; }
             int pay = 0;
             foreach (var s in _ships) pay += s.Type.PayPerMonth;
             if (pay > 0)

@@ -23,6 +23,7 @@ namespace MarbleIron.Tests
             t.Register(new BuildingType(TradeSystem.HarbourId, 3, "commerce"));
             t.Register(new BuildingType(TradeSystem.ShipyardId, 3, "commerce"));
             world.Army.PeopleOverride = 1000;
+            world.Stockpile.RoomFor = null;   // storage (D38) is tested on its own; here the stores never fill
             return new Simulation(world);
         }
 
@@ -222,6 +223,26 @@ namespace MarbleIron.Tests
             Assert.That(gotSalt > 0 || w.Trade.News.Any(n => n.Contains("Bandits")), $"salt came home ({gotSalt})");
             Assert.That(route.LastTrip != null && route.LastTrip.StartsWith("Sold"), "the trip is reported");
             Assert.That(w.Trade.ThisMonth.Sales > 0 || w.Trade.History.Any(m => m.Sales > 0), "sales in the ledger");
+        }
+
+        [Test]
+        public static void CaravansBuyNoMoreThanTheStoresHold()
+        {
+            var sim = NewGame(42);
+            var w = sim.World;
+            PlaceWithRoad(sim, TradeSystem.MarketId);
+            PlaceWithRoad(sim, TradeSystem.CaravanseraiId);
+            var partner = NearestByLand(w);
+            var mules = RaiseCaravan(sim, UnitKind.PackMule);
+            w.Stockpile.Add(ResourceKind.Wheat, 5000);
+            w.Stockpile.RoomFor = k => k == ResourceKind.Salt ? 0 : int.MaxValue;   // the food stores are full
+            Assert.That(sim.Submit(new OpenTradeRouteCommand(partner.Id, TradeMode.Land, ResourceKind.Wheat, 1000, ResourceKind.Salt, 500, mules.Id)).Accepted, "opened");
+            sim.Tick();
+            var route = w.Trade.Routes[0];
+            for (int i = 0; i < 200 && route.Trips == 0; i++) sim.Tick();
+            Assert.That(route.Trips == 1, "a trip done");
+            Assert.Equal(0, w.Stockpile.Amount(ResourceKind.Salt), "no salt bought with no room for it");
+            Assert.That(w.Stockpile.Amount(ResourceKind.GoldMetal) + w.Trade.Chest / TradeGoods.CoinPerGold > Army.StartingGold, "the wheat was sold for gold instead");
         }
 
         [Test]

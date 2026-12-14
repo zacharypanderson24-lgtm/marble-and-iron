@@ -10,7 +10,7 @@ using UnityEngine;
 namespace MarbleIron.Presentation
 {
     /// <summary>
-    /// The trade window (D40, D41), opened from the Trade button under the Army button, or from a settlement on the
+    /// The trade window (D40, D41), opened from the Trade button under the Court button, or from a settlement on the
     /// world map. Tabs: Routes (open routes and their trips), New route (partner, by land or sea, carriers, what to
     /// sell and buy, with the estimate), Markets (a partner's prices beside yours), Fleet (ships, the shipyard's
     /// orders, caravans) and Ledger (monthly sales, purchases, tariffs, wages, losses and news). The game keeps
@@ -89,10 +89,10 @@ namespace MarbleIron.Presentation
             GUI.matrix = Matrix4x4.TRS(new Vector3(safe.x, Screen.height - safe.yMax, 0), Quaternion.identity, Vector3.one * scale);
             float w = safe.width / scale, h = safe.height / scale;
 
-            // The button, under the Army button (hidden behind the world map unless the window is open).
+            // The button, under the Court button (hidden behind the world map unless the window is open).
             if (!WorldMapWindow.AnyOpen || _open)
             {
-                var br = new Rect(w - 110, 106, 102, 44);
+                var br = new Rect(w - 110, 158, 102, 44);
                 PointerBlock.Set(this, ToScreen(br, safe, scale));
                 GUI.color = _open ? new Color(1f, 0.85f, 0.4f) : Color.white;
                 if (GUI.Button(br, $"Trade {trade.Routes.Count}", _button)) Toggle();
@@ -101,8 +101,8 @@ namespace MarbleIron.Presentation
             else PointerBlock.Clear(this);
             if (!_open) { PointerBlock.Clear(_panelKey); return; }
 
-            float pw = Mathf.Min(720f, w - 16f), ph = Mathf.Min(640f, h - 130f);
-            var panel = new Rect((w - pw) * 0.5f, 120, pw, ph);
+            float pw = Mathf.Min(720f, w - 16f), ph = Mathf.Min(640f, h - 218f);
+            var panel = new Rect((w - pw) * 0.5f, 210, pw, ph);
             PointerBlock.Set(_panelKey, ToScreen(panel, safe, scale));
             GUI.Box(panel, GUIContent.none);
             GUI.Box(panel, GUIContent.none);
@@ -153,7 +153,8 @@ namespace MarbleIron.Presentation
             GUI.Label(new Rect(0, y, w, 22), $"Markets {t.Markets} · caravanserais {t.Caravanserais} ({t.RoutesOf(TradeMode.Land)}/{t.Caravanserais * TradeSystem.RoutesPerBuilding} land routes)"
                 + $" · harbours {t.Harbours} ({t.RoutesOf(TradeMode.Sea)}/{t.Harbours * TradeSystem.RoutesPerBuilding} sea routes)", _label); y += 22;
             GUI.Label(new Rect(0, y, w, 20), (t.SeaOpen ? "The sea is open." : "<color=#ffbb77>Winter: no ship leaves port until month 1.</color>")
-                + $" · {world.Stockpile.Amount(ResourceKind.GoldMetal)} gold in store", _small); y += 26;
+                + $" · {world.Stockpile.Amount(ResourceKind.GoldMetal)} gold in store"
+                + (t.Chest >= TradeGoods.CoinPerGold ? $" · <color=#ffbb77>{TradeGoods.Gold(t.Chest)} gold waiting for room in the strongrooms</color>" : ""), _small); y += 26;
             if (t.Markets == 0)
             {
                 GUI.Label(new Rect(0, y, w, 60), "Trade starts with a market: build one from the Trade tab of the build bar, beside a road. Caravans also need a caravanserai; ships a harbour on the sea, and a shipyard to build them.", _small);
