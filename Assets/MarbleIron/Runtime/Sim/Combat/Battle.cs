@@ -7,7 +7,7 @@ using MarbleIron.Sim.Terrain;
 
 namespace MarbleIron.Sim.Combat
 {
-    public enum BattleKind : byte { Raid = 0, Assault = 1 }
+    public enum BattleKind : byte { Raid = 0, Assault = 1, Expedition = 2 }
     public enum BattleOutcome : byte { Undecided = 0, AttackersWon = 1, DefendersWon = 2 }
 
     /// <summary>
@@ -47,6 +47,10 @@ namespace MarbleIron.Sim.Combat
         private static readonly int[] DX = { 1, 0, -1, 0 }, DY = { 0, 1, 0, -1 };
 
         private readonly World _world;
+        /// <summary>The place being fought over: the home world for raids and exercises, a generated town for an expedition (D38).</summary>
+        public World Site { get; }
+        /// <summary>True when the fight is somewhere else (an expedition): views show <see cref="Site"/>, not the city.</summary>
+        public bool IsAway => Site != _world;
         private readonly TerrainMap _map;
         private readonly int _ox, _oy, _w, _h;
         private readonly int[] _occupant;      // group id per field tile, 0 = empty
@@ -85,9 +89,11 @@ namespace MarbleIron.Sim.Combat
         public IReadOnlyList<BattleGroup> Groups => _groups;
         public int HeartHeld => _heartHeld;
 
-        internal Battle(World world, BattleKind kind, Side playerSide, TileCoord heart)
+        internal Battle(World world, BattleKind kind, Side playerSide, TileCoord heart, World site = null)
         {
             _world = world ?? throw new ArgumentNullException(nameof(world));
+            Site = site ?? world;
+            world = Site;   // the field is laid out from the place being fought over
             _map = world.Terrain ?? throw new ArgumentException("A battle needs a map");
             Kind = kind;
             PlayerSide = playerSide;
@@ -344,7 +350,7 @@ namespace MarbleIron.Sim.Combat
             var tb = World(b);
             int c = TerrainMovement.StepCost(_map, ta.X, ta.Y, tb.X, tb.Y);
             if (c == TerrainMovement.Impassable) return Inf;
-            if (_world.Roads != null && _world.Roads.Has(tb.X, tb.Y)) c = Math.Max(4, c - 2);
+            if (Site.Roads != null && Site.Roads.Has(tb.X, tb.Y)) c = Math.Max(4, c - 2);
             var k = _wall[b];
             if (k == WallKind.None) return c;
             bool heavy = (ab & AbHeavy) != 0;

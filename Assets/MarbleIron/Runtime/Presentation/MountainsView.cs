@@ -84,7 +84,7 @@ namespace MarbleIron.Presentation
 
         private void LateUpdate()
         {
-            var current = game != null ? game.Simulation?.World.Terrain : null;
+            var current = game != null ? game.Shown?.Terrain : null;
             if (current != null && current != _map) Show(current);   // first frame, and after a new world
             if (_map == null || _material == null || viewCamera == null) return;
             if (viewCamera.orthographicSize > hideAboveSize) return;
@@ -129,7 +129,7 @@ namespace MarbleIron.Presentation
             }
             foreach (var l in chunk.PerVariant) l.Clear();
             float lo = float.MaxValue, hi = float.MinValue;
-            var buildings = game != null ? game.Simulation?.World.Buildings : null;
+            var buildings = game != null ? game.Shown?.Buildings : null;
             for (int y = cy * n; y < (cy + 1) * n; y++)
                 for (int x = cx * n; x < (cx + 1) * n; x++)
                 {

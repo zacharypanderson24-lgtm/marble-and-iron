@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MarbleIron.Core;
 using MarbleIron.Sim.Buildings;
 using MarbleIron.Sim.Economy;
+using MarbleIron.Sim.Geography;
 using MarbleIron.Sim.Military;
 using MarbleIron.Sim.Tech;
 using MarbleIron.Sim.Terrain;
@@ -38,7 +39,7 @@ namespace MarbleIron.Sim.Combat
             var defenders = new List<GroupSpec>();
             if (world.Army != null)
                 foreach (var f in world.Army.Formations)
-                    if (f.Strength > 0) defenders.Add(new GroupSpec(f.Name, f.Kind, f.Strength, f.Morale, Led(world, f), f.Id));
+                    if (f.Strength > 0 && f.AtHome && !f.Type.IsBaggage) defenders.Add(new GroupSpec(f.Name, f.Kind, f.Strength, f.Morale, Led(world, f), f.Id));
             int citizens = Math.Max(10, people / CitizensShare), n = 1;
             while (citizens > 0)
             {
@@ -64,6 +65,41 @@ namespace MarbleIron.Sim.Combat
             b.DeployDefenders(GarrisonForce(world));
             return b;
         }
+
+        /// <summary>
+        /// An expedition reaches another settlement (D39): the battle is fought on a street plan made up for it
+        /// (<see cref="SettlementSite"/>), the attackers come in from the side facing home, and taking the forum wins.
+        /// Baggage stays in camp; the siege train the expedition brought goes to the groups that can work it.
+        /// </summary>
+        public static Battle CreateExpedition(World home, Expedition expedition, MapSettlement target)
+        {
+            var site = SettlementSite.Build(home, target);
+            var heart = FindHeart(site);
+            var b = new Battle(home, BattleKind.Expedition, Side.Attackers, heart, site) { Expedition = expedition, TargetName = target.Name };
+            var homeCell = home.Politics.PlayerHome.Cell;
+            int dx = homeCell.X - target.Cell.X, dy = homeCell.Y - target.Cell.Y;
+            var edge = Math.Abs(dx) > Math.Abs(dy) ? (dx > 0 ? Edge.East : Edge.West) : (dy > 0 ? Edge.North : Edge.South);
+            b.ChooseEntry(edge, null);
+            var list = new List<GroupSpec>();
+            foreach (int id in expedition.FormationIds)
+            {
+                var f = home.Army.Find(id);
+                if (f == null || f.Strength == 0 || f.Type.IsBaggage) continue;
+                list.Add(new GroupSpec(f.Name, f.Kind, f.Strength, f.Morale, f.Experience, f.Id));
+            }
+            var engines = new List<SiegeEngine>();
+            if (expedition.Engines != null)
+                for (int e = 0; e < expedition.Engines.Length; e++)
+                    for (int n = 0; n < expedition.Engines[e]; n++) engines.Add((SiegeEngine)e);
+            b.Deploy(Side.Attackers, GiveEngines(list, engines), b.AttackerEntry);
+            b.DeployDefenders(SettlementSite.Defenders(target));
+            return b;
+        }
+
+        /// <summary>The expedition this battle belongs to, if any.</summary>
+        public Expedition Expedition { get; private set; }
+        /// <summary>The settlement fought over on an expedition; empty for battles at home.</summary>
+        public string TargetName { get; private set; } = "";
 
         /// <summary>The town's heart, which attackers must take: the headquarters, else a civic building, else the middle of the homes, else the founding site.</summary>
         public static TileCoord FindHeart(World world)
@@ -142,7 +178,7 @@ namespace MarbleIron.Sim.Combat
             var list = new List<GroupSpec>();
             if (world.Army == null) return list;
             foreach (var f in world.Army.Formations)
-                if (f.Strength > 0) list.Add(new GroupSpec(f.Name, f.Kind, f.Strength, f.Morale, Led(world, f), f.Id));
+                if (f.Strength > 0 && f.AtHome && !f.Type.IsBaggage) list.Add(new GroupSpec(f.Name, f.Kind, f.Strength, f.Morale, Led(world, f), f.Id));
             var engines = new List<SiegeEngine>();
             foreach (var e in SiegeEngines.All)
                 for (int n = 0; n < world.Army.SiegeTrain(e.Engine); n++) engines.Add(e.Engine);

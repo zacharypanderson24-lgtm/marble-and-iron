@@ -20,8 +20,13 @@ namespace MarbleIron.Sim.Military
         public int FormationId { get; }
         public DisbandFormationCommand(int formationId) { FormationId = formationId; }
 
-        public CommandResult Validate(World world) =>
-            world.Army?.Find(FormationId) == null ? CommandResult.Reject("No such formation") : CommandResult.Ok;
+        public CommandResult Validate(World world)
+        {
+            var f = world.Army?.Find(FormationId);
+            if (f == null) return CommandResult.Reject("No such formation");
+            if (!f.AtHome) return CommandResult.Reject($"{f.Name} is away; disband it when it comes home");
+            return CommandResult.Ok;
+        }
 
         public void Apply(World world) => world.Army.Disband(FormationId);
     }
