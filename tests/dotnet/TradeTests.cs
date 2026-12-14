@@ -74,6 +74,7 @@ namespace MarbleIron.Tests
         private static Formation RaiseCaravan(Simulation sim, UnitKind kind)
         {
             var army = sim.World.Army;
+            sim.World.Research.Grant(MarbleIron.Sim.Tech.TechId.Horsemanship);   // mules and wagons need it
             var r = sim.Submit(new RaiseFormationCommand(kind));
             Assert.That(r.Accepted, "raise " + kind + ": " + r.Reason);
             sim.Tick();
