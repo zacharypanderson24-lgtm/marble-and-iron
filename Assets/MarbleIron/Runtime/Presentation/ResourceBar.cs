@@ -7,13 +7,13 @@ namespace MarbleIron.Presentation
     /// Top-centre strip with the settlement's stores of lumber and planks (D29) and the seven dug resources (D27): a colour swatch,
     /// the amount, and what mines and quarries brought in on the last day. A Deposits button shows where
     /// stone, marble, clay and salt lie (ore stays hidden in the mountains). A dev-style IMGUI bar until the
-    /// mobile HUD (1.10); sized for touch. Food has its own readout.
+    /// mobile HUD (1.10); sized for touch. Food has its own readout. Below it, how full each store is (D38).
     /// </summary>
     public sealed class ResourceBar : MonoBehaviour
     {
         [SerializeField] private GameBootstrap game;
 
-        private const float Cell = 84, Height = 52, ButtonWidth = 96;
+        private const float Cell = 84, Height = 52, StoreHeight = 26, ButtonWidth = 96;
         private GUIStyle _amount, _rate, _button;
         private Texture2D _white;
 
@@ -46,7 +46,8 @@ namespace MarbleIron.Presentation
             scale = Mathf.Min(scale, (safe.width - 16) / width);
             float left = safe.x + (safe.width - width * scale) / 2, top = Screen.height - safe.yMax + 6;
             GUI.matrix = Matrix4x4.TRS(new Vector3(left, top, 0), Quaternion.identity, Vector3.one * scale);
-            PointerBlock.Set(this, new Rect(left, Screen.height - top - Height * scale, width * scale, Height * scale));
+            float total = world.Storage != null ? Height + StoreHeight : Height;
+            PointerBlock.Set(this, new Rect(left, Screen.height - top - total * scale, width * scale, total * scale));
 
             GUI.Box(new Rect(0, 0, width, Height), GUIContent.none);
             var stock = world.Stockpile;
@@ -66,6 +67,26 @@ namespace MarbleIron.Presentation
             GUI.color = DepositsView.Toggled ? new Color(1f, 0.85f, 0.4f) : Color.white;
             if (GUI.Button(new Rect(bx, 6, ButtonWidth, Height - 12), "Deposits", _button)) DepositsView.Toggled = !DepositsView.Toggled;
             GUI.color = Color.white;
+            if (world.Storage != null) DrawStores(world.Storage, width);
+        }
+
+        /// <summary>A strip under the bar: how full each of the four stores is (D38), red when nearly full.</summary>
+        private void DrawStores(Storage storage, float width)
+        {
+            GUI.Box(new Rect(0, Height, width, StoreHeight), GUIContent.none);
+            float cell = (width - 16) / Storage.Kinds.Length;
+            for (int i = 0; i < Storage.Kinds.Length; i++)
+            {
+                var s = Storage.Kinds[i];
+                int used = storage.Used(s), cap = storage.Capacity(s);
+                float x = 8 + i * cell, fill = cap > 0 ? Mathf.Clamp01((float)used / cap) : 1f;
+                GUI.color = new Color(0, 0, 0, 0.5f);
+                GUI.DrawTexture(new Rect(x, Height + 5, cell - 12, StoreHeight - 10), _white);
+                GUI.color = fill >= 0.95f ? new Color(0.85f, 0.3f, 0.25f, 0.85f) : new Color(0.45f, 0.6f, 0.35f, 0.85f);
+                GUI.DrawTexture(new Rect(x, Height + 5, (cell - 12) * fill, StoreHeight - 10), _white);
+                GUI.color = Color.white;
+                GUI.Label(new Rect(x + 6, Height + 4, cell - 18, StoreHeight - 8), $"{Storage.Name(s)}  {Format(used)} / {Format(cap)}", _rate);
+            }
         }
 
         /// <summary>Wood first (D29), then metals (D30), then what mines and quarries dig.</summary>

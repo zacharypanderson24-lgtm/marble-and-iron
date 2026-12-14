@@ -85,6 +85,13 @@ namespace MarbleIron.Sim.Economy
         /// <summary>Units of a kind used up on the last day simulated, across all workshops.</summary>
         public int LastDayInput(ResourceKind kind) => -Math.Min(0, _lastDay[(int)kind]);
 
+        private int RoomAfter(Recipe r, int batches)
+        {
+            int room = _world.Stockpile.Room(r.Output);
+            if (room == int.MaxValue) return room;
+            return Storage.KindOf(r.Input) == Storage.KindOf(r.Output) ? room + batches * r.InputPerBatch : room;
+        }
+
         public void Daily()
         {
             Array.Clear(_lastDay, 0, _lastDay.Length);
@@ -96,6 +103,8 @@ namespace MarbleIron.Sim.Economy
                 {
                     if (!recipe.Fits(b.Type)) continue;
                     int batches = Math.Min(recipe.BatchesPerDay, stock.Amount(recipe.Input) / recipe.InputPerBatch);
+                    // Room for the output once the input has left (they may share a store, like lumber and planks).
+                    while (batches > 0 && RoomAfter(recipe, batches) < batches * recipe.OutputPerBatch) batches--;
                     if (batches <= 0) continue;
                     int used = batches * recipe.InputPerBatch, made = batches * recipe.OutputPerBatch;
                     if (!stock.TryTake(recipe.Input, used)) continue;

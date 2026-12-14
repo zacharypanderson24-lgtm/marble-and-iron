@@ -90,7 +90,7 @@ namespace MarbleIron.Sim.Economy
                 {
                     if (taken[(int)kind]) return;
                     taken[(int)kind] = true;
-                    int got = _world.Deposits.Dig(x, y, DailyRate(kind));
+                    int got = _world.Deposits.Dig(x, y, Math.Min(DailyRate(kind), _world.Stockpile.Room(kind)));   // a full store stops the digging (D38)
                     if (got > 0) { _world.Stockpile.Add(kind, got); _today[(int)kind] += got; }
                 });
             }

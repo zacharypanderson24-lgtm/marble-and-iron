@@ -98,6 +98,7 @@ namespace MarbleIron.Tests
             var sim = NewGame();
             var w = sim.World;
             SetStage(w.Food, SettlementStage.Town);
+            w.Stockpile.RoomFor = null;   // unlimited storage: this test is about yields; StorageTests covers granaries (D38)
             var o = Farm(sim, "agr_2x2_Farmhouse");
             // Wheat to the west of the farmhouse, grapes to the east.
             Assert.That(sim.Submit(ZoneCommand.Crops(new TileCoord(o.X - 7, o.Y - 6), new TileCoord(o.X - 1, o.Y - 2), Crop.Wheat)).Accepted, "wheat");

@@ -59,6 +59,9 @@ namespace MarbleIron.Sim
         /// <summary>Crops, herds, fishing and the food people eat (D28). Null only in bare test worlds without terrain.</summary>
         public Food.FoodSupply Food { get; }
 
+        /// <summary>How much of each kind of resource the settlement can keep (D38). Null only in bare test worlds without terrain.</summary>
+        public Storage Storage { get; }
+
         /// <summary>The settlement's stores of every resource. Never null.</summary>
         public Stockpile Stockpile { get; } = new Stockpile();
 
@@ -79,6 +82,7 @@ namespace MarbleIron.Sim
                 Extraction = new Extraction(this);
                 Forestry = new Forestry(this);
                 Workshops = new Workshops(this);
+                Storage = new Storage(this);
                 Food = new Food.FoodSupply(this);
             }
         }
