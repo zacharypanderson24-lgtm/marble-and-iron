@@ -10,10 +10,12 @@ namespace MarbleIron.Sim.Military
     {
         Militia = 0, Slingers = 1, Archers = 2, Spearmen = 3, HeavyInfantry = 4, Pikemen = 5,
         LightCavalry = 6, ArmouredCavalry = 7, Engineers = 8,
+        // TEMP stub of the army thread's baggage kinds (replaced when their commit is merged).
+        PackDonkey = 9, PackMule = 10, OxCart = 11, HorseWagon = 12,
     }
 
     /// <summary>What a kind of troops is for on the field; each has a different job, not just bigger numbers.</summary>
-    public enum UnitRole : byte { Line = 0, Skirmish = 1, Missile = 2, Shock = 3, Cavalry = 4, Engineering = 5 }
+    public enum UnitRole : byte { Line = 0, Skirmish = 1, Missile = 2, Shock = 3, Cavalry = 4, Engineering = 5, Baggage = 6 }
 
     /// <summary>One piece of kit a recruit needs, taken from the stockpile when he joins.</summary>
     public readonly struct Kit
@@ -48,6 +50,12 @@ namespace MarbleIron.Sim.Military
         public int Ranged { get; }
         public int Defence { get; }
         public int Speed { get; }
+        // TEMP stub of the army thread's baggage fields.
+        public int Carry { get; internal set; }
+        public int MarchKm { get; internal set; } = 25;
+        public bool SureFooted { get; internal set; }
+        public bool IsBaggage => Role == UnitRole.Baggage;
+        public int CarryPerFormation => Carry * Size;
 
         internal UnitType(UnitKind kind, string name, UnitRole role, string purpose, int size, int payPerTen, TechId tech,
             bool hq, bool armory, int melee, int ranged, int defence, int speed, params Kit[] kit)
@@ -85,6 +93,11 @@ namespace MarbleIron.Sim.Military
                 30, 6, TechId.ArmouredCavalry, true, true, 5, 0, 4, 4, K(ResourceKind.Horses, 1), K(ResourceKind.IronMetal, 2), K(ResourceKind.Leather, 1)),
             new UnitType(UnitKind.Engineers, "Engineers", UnitRole.Engineering, "Build siege engines and works; weak in a fight",
                 20, 3, TechId.MilitaryEngineering, true, true, 1, 0, 2, 2, K(ResourceKind.Planks, 1), K(ResourceKind.IronMetal, 1)),
+            // TEMP stub of the army thread's baggage kinds.
+            new UnitType(UnitKind.PackDonkey, "Pack donkeys", UnitRole.Baggage, "Moderate pace, 100 a beast", 10, 1, TechId.None, false, false, 0, 0, 1, 2, K(ResourceKind.GoldMetal, 1)) { Carry = 100, MarchKm = 25 },
+            new UnitType(UnitKind.PackMule, "Pack mules", UnitRole.Baggage, "Fast, sure-footed in mountains, 200 a beast", 10, 1, TechId.None, false, false, 0, 0, 1, 3, K(ResourceKind.Horses, 1), K(ResourceKind.Leather, 1)) { Carry = 200, MarchKm = 30, SureFooted = true },
+            new UnitType(UnitKind.OxCart, "Ox carts", UnitRole.Baggage, "Slow, 500 a cart", 5, 1, TechId.None, false, false, 0, 0, 1, 1, K(ResourceKind.GoldMetal, 2), K(ResourceKind.Planks, 6), K(ResourceKind.Leather, 2)) { Carry = 500, MarchKm = 15 },
+            new UnitType(UnitKind.HorseWagon, "Horse wagons", UnitRole.Baggage, "Fast, 350 a wagon", 5, 2, TechId.None, false, false, 0, 0, 1, 3, K(ResourceKind.Horses, 2), K(ResourceKind.Planks, 4), K(ResourceKind.IronMetal, 1)) { Carry = 350, MarchKm = 35 },
         };
 
         public static IReadOnlyList<UnitType> All => _all;

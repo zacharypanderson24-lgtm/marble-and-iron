@@ -35,6 +35,8 @@ namespace MarbleIron.Sim.Military
         public RecruitHold Hold { get; internal set; }
         public ResourceKind MissingKit { get; internal set; }
         public bool Full => Strength >= Type.Size;
+        /// <summary>TEMP stub of the army thread's field: id of the trip it is on, 0 at home (caravans negative).</summary>
+        public int AwayOn { get; set; }
         internal int PayCarry;
 
         internal Formation(int id, string name, UnitKind kind, int day, int morale)
