@@ -308,6 +308,12 @@ namespace MarbleIron.Presentation
                     ? $"Governor: {gov.Name} (Administration {gov.SkillOf(MarbleIron.Sim.People.Skill.Administration)})"
                     : "No governor: appoint one from the Court window", _small);
             }
+            if (!s.IsPlayerHome && GUI.Button(new Rect(box.xMax - 150, box.y + 6, 140, 36), "View town", _button))
+            {
+                game.Visit(s);   // its street plan, in place of the city, until Back to your city
+                Toggle();
+                return;
+            }
             if (!mine)
             {
                 var world = game.Simulation.World;

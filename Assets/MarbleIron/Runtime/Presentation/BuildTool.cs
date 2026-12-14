@@ -335,7 +335,7 @@ namespace MarbleIron.Presentation
 
         private void OnGUI()
         {
-            if (MainMenu.AnyOpen || (World != null && World.Battle != null)) { PointerBlock.Clear(this); if (World?.Battle != null) Cancel(); return; }   // no building during a battle (D37)
+            if (MainMenu.AnyOpen || (World != null && World.Battle != null) || (game != null && game.Visiting != null)) { PointerBlock.Clear(this); if (World?.Battle != null || game?.Visiting != null) Cancel(); return; }   // no building during a battle (D37) or while looking at another town   // no building during a battle (D37)
             if (World == null || World.BuildingTypes.Count == 0)
             {
                 if (World != null && catalog == null)
