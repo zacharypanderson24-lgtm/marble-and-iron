@@ -41,6 +41,19 @@ namespace MarbleIron.Sim.Guide
             var pop = world.Population;
             int people = pop?.Total ?? 0;
 
+            // Rival armies on the march (D51): the nearest first.
+            if (world.Rivals != null && world.Politics != null)
+            {
+                Geography.Threat next = null;
+                foreach (var t in world.Rivals.Threats) if (next == null || t.ArriveDay < next.ArriveDay) next = t;
+                if (next != null)
+                {
+                    int days = Math.Max(0, next.ArriveDay - world.Date.Day);
+                    string what = next.Kind == Geography.ThreatKind.Siege ? "besiege" : next.Kind == Geography.ThreatKind.Conquest ? "take" : next.Kind == Geography.ThreatKind.Plunder ? "plunder" : "raid";
+                    Add(new Advice($"{next.Leader} ({next.Men:N0} men) comes to {what} {world.Politics.Settlements[next.TargetId].Name} in {days} days: raise troops, build walls, or pay them off on the map", "Map", null, true));
+                }
+            }
+
             // Where to start.
             if (world.Roads.Count == 0) { Add(new Advice("Start with a road: everything in a town needs one", "Build", "Roads", false)); return list; }
             if (!HasHomes(world)) Add(new Advice("Zone land for homes beside your road", "Build", "Housing", false));

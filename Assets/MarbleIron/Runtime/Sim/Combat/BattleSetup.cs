@@ -28,14 +28,16 @@ namespace MarbleIron.Sim.Combat
         /// armed citizens; the raiders are sized to the town and come with ladders and a ram when it has walls
         /// and gates. Real consequences: losses, damaged walls, and gold and food carried off if the town falls.
         /// </summary>
-        public static Battle CreateRaid(World world)
+        /// <param name="enemy">Who the raiders are (a rival realm, D51), or null for nameless raiders.</param>
+        /// <param name="men">How many come; 0 sizes the band to the town.</param>
+        public static Battle CreateRaid(World world, string enemy = null, int men = 0)
         {
             var heart = FindHeart(world);
-            var b = new Battle(world, BattleKind.Raid, Side.Defenders, heart);
+            var b = new Battle(world, BattleKind.Raid, Side.Defenders, heart) { TargetName = enemy ?? "" };
             int people = world.Army?.People ?? 0;
             var rng = new Pcg32(StableHash.Combine(world.Seed, (ulong)world.Date.Day), RandomStreams.Combat);
             b.ChooseEntry(Edge.North, rng);
-            b.Deploy(Side.Attackers, RaidForce(world, people, b), b.AttackerEntry);
+            b.Deploy(Side.Attackers, RaidForce(world, people, b, men), b.AttackerEntry);
             b.DeployDefenders(HomeDefenders(world));
             return b;
         }
@@ -140,9 +142,9 @@ namespace MarbleIron.Sim.Combat
 
         // ---- Forces ----
 
-        private static List<GroupSpec> RaidForce(World world, int people, Battle b)
+        private static List<GroupSpec> RaidForce(World world, int people, Battle b, int menWanted = 0)
         {
-            int men = Math.Min(1200, 30 + people / 6);   // PROVISIONAL: a band sized to the prize
+            int men = menWanted > 0 ? menWanted : Math.Min(1200, 30 + people / 6);   // PROVISIONAL: a band sized to the prize
             var pattern = new List<UnitKind> { UnitKind.Militia, UnitKind.Slingers };
             if (people > 400) { pattern.Add(UnitKind.Spearmen); pattern.Add(UnitKind.Archers); }
             if (people > 800) pattern.Add(UnitKind.LightCavalry);

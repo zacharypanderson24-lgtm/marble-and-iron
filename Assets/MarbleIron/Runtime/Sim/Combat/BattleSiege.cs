@@ -11,14 +11,14 @@ namespace MarbleIron.Sim.Combat
     public sealed partial class Battle
     {
         /// <summary>Picks the besiegers' camp (their way in) and their army, a half again bigger than a raid, with a siege train for the walls.</summary>
-        internal static Battle CreateSiegeProbe(World world, out List<GroupSpec> force)
+        internal static Battle CreateSiegeProbe(World world, out List<GroupSpec> force, int men = 0)
         {
             var heart = FindHeart(world);
             var b = new Battle(world, BattleKind.Siege, Side.Defenders, heart);
             int people = world.Army?.People ?? 0;
             var rng = new Pcg32(StableHash.Combine(world.Seed, (ulong)world.Date.Day ^ 0x51E6E), RandomStreams.Combat);
             b.ChooseEntry(Edge.North, rng);
-            var raid = RaidForce(world, people * 3 / 2, b);
+            var raid = RaidForce(world, people * 3 / 2, b, men);
             force = new List<GroupSpec>();
             int n = 1;
             foreach (var g in raid)

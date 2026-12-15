@@ -99,6 +99,9 @@ namespace MarbleIron.Sim
         /// <summary>Settlements and realms on the world map (D35). Null when there is no world map.</summary>
         public Geography.WorldPolitics Politics { get; }
 
+        /// <summary>Rival realms that go to war, march on you, trade and ally by their personalities (D51). Null without a world map or a local map.</summary>
+        public Geography.RivalRealms Rivals { get; }
+
         /// <summary>How much of each kind of resource the settlement can keep (D38). Null only in bare test worlds without terrain.</summary>
         public Storage Storage { get; }
         /// <summary>Markets, caravans, ships and trade routes (D40, D41). Null without terrain or a world map.</summary>
@@ -153,6 +156,7 @@ namespace MarbleIron.Sim
                 Court = new People.Court(this);
                 if (map != null) Trade = new Trade.TradeSystem(this);
                 Expeditions = new Military.Expeditions(this);
+                if (map != null) Rivals = new Geography.RivalRealms(this);
             }
         }
 

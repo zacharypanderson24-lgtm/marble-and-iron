@@ -45,6 +45,7 @@ namespace MarbleIron.Sim
             Military.Expeditions.Register(this);
             Combat.Siege.Register(this);
             Geography.WorldPolitics.Register(this);
+            Geography.RivalRealms.Register(this);   // after expeditions and sieges, so it sees how today's fights ended
             Trade.TradeSystem.Register(this);   // after the army, so caravans see today's formations
         }
 

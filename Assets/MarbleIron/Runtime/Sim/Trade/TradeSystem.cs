@@ -277,7 +277,17 @@ namespace MarbleIron.Sim.Trade
             _world.Politics != null && r.PartnerId >= 0 && r.PartnerId < _world.Politics.Settlements.Count ? _world.Politics.Settlements[r.PartnerId] : null;
 
         /// <summary>Whether a sale at <paramref name="partner"/> pays a tariff: it isn't in your realm.</summary>
-        public bool PaysTariff(MapSettlement partner) => partner != null && !_world.Politics.InPlayerRealm(partner);
+        public bool PaysTariff(MapSettlement partner) => TariffFor(partner) > 0;
+
+        /// <summary>
+        /// Percent of a sale kept as tariff at <paramref name="partner"/>: none in your realm or with an ally,
+        /// half with traders, triple with a realm at war with you (D51); otherwise <see cref="TariffPercent"/>.
+        /// </summary>
+        public int TariffFor(MapSettlement partner)
+        {
+            if (partner == null || _world.Politics.InPlayerRealm(partner)) return 0;
+            return _world.Rivals != null ? _world.Rivals.TariffPercent(partner, TariffPercent) : TariffPercent;
+        }
 
         // ---- Orders ----
 
@@ -474,7 +484,7 @@ namespace MarbleIron.Sim.Trade
                 {
                     // Gold to buy the imports: their price, less what today's cargo should fetch, with a tenth to spare.
                     long need = (long)Math.Min(r.ImportUnits, cap) * market.Ask(r.ImportKind) * 11 / 10;
-                    if (load > 0) need -= (long)load * market.Bid(r.ExportKind) * (100 - (PaysTariff(partner) ? TariffPercent : 0)) / 100;
+                    if (load > 0) need -= (long)load * market.Bid(r.ExportKind) * (100 - TariffFor(partner)) / 100;
                     int gold = (int)Math.Min(_world.Stockpile.Amount(ResourceKind.GoldMetal), Math.Max(0, (need + TradeGoods.CoinPerGold - 1) / TradeGoods.CoinPerGold));
                     purse = (long)gold * TradeGoods.CoinPerGold;
                 }
@@ -509,7 +519,7 @@ namespace MarbleIron.Sim.Trade
                 if (r.CargoOut > 0)
                 {
                     sales = market.Sell(r.ExportKind, r.CargoOut);
-                    if (PaysTariff(partner)) tariff = sales * TariffPercent / 100;
+                    tariff = sales * TariffFor(partner) / 100;
                     money += sales - tariff;
                 }
                 int bought = 0;

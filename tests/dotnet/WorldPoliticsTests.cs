@@ -122,6 +122,7 @@ namespace MarbleIron.Tests
             var p = world.Politics;
             int count = p.Settlements.Count;
             ulong before = p.ComputeHash();
+            world.Rivals.Peaceful = true;   // here: the realms among themselves; rivals marching on you are RivalTests (D51)
             var sim = new Simulation(world);
             sim.RunDays(360 * 10);
             Assert.That(p.Settlements.Count > count, "new villages founded");

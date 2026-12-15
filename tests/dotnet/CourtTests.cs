@@ -262,6 +262,7 @@ namespace MarbleIron.Tests
             int adm = c.SkillOf(Skill.Administration);
             if (adm == Character.MaxSkill) { court.SetSkill(c.Id, Skill.Administration, 5); adm = 5; }
             Appoint(sim, c, Post.Council(Seat.Steward));
+            sim.World.Rivals.Peaceful = true;   // 30 years of court life, without rival raids stopping the clock (D51)
             sim.RunDays(GameDate.DaysPerYear * 30);
             Assert.That(court.All.Count >= Court.StartingPool + 12, $"new people arrived: {court.All.Count}");
             Assert.That(court.All.Any(x => !x.Alive), "some died");

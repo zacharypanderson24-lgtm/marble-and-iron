@@ -390,7 +390,10 @@ namespace MarbleIron.Sim.Geography
                 if (s.IsPlayerHome) continue;
                 int fert = _map.Fertility(s.Cell.X, s.Cell.Y);
                 int governed = world.Court != null ? world.Court.GovernorGrowthPercent(s.Id) : 0;   // its governor (D42)
-                s.Size += s.Size * (1 + fert / 40 + governed) / 100 + _rng.NextInt(3);
+                // Builders build up; trading ports grow rich (D51).
+                var ways = RealmOf(s).Personality;
+                int bent = ways == Personality.Builder ? 1 : ways == Personality.Trader && _map.IsCoast(s.Cell.X, s.Cell.Y) ? 1 : 0;
+                s.Size += s.Size * (1 + fert / 40 + governed + bent) / 100 + _rng.NextInt(3);
                 var before = s.Kind;
                 if (s.Kind == SettlementKind.Village && s.Size >= 1000) s.Kind = SettlementKind.Town;
                 else if (s.Kind == SettlementKind.Town && s.Size >= 4000) s.Kind = SettlementKind.City;
@@ -412,20 +415,34 @@ namespace MarbleIron.Sim.Geography
                 if (cap.OverlordId >= 0) continue; // taken earlier this year
                 int people = RealmPeople(cap);
                 int roll = _rng.NextInt(100);
-                if (roll < 12)
+                // What it does depends on its personality (D51): conquerors and raiders strike, builders found villages.
+                var traits = Personalities.Traits(cap.Personality);
+                int strike = traits.Aggression * 2, found = 10 + traits.Ambition * 2 + (cap.Personality == Personality.Builder ? 10 : 0);
+                if (roll < strike)
                 {
-                    // Subjugate the weakest free settlement within reach (never the player's realm, until armies).
+                    // The weakest free settlement within reach; conquerors also take from realms half their size.
+                    // Never the player's realm here: rival realms march on you through RivalRealms (D51).
+                    bool conqueror = cap.Personality == Personality.Conqueror;
                     MapSettlement best = null; int bestDef = int.MaxValue;
                     foreach (var t in List)
                     {
-                        if (t.OverlordId >= 0 || t == cap || t == playerRealm || RealmOf(t) == playerRealm) continue;
+                        if (t == cap || t == playerRealm || t.IsPlayerHome) continue;
+                        var tr = RealmOf(t);
+                        if (tr == playerRealm || tr == cap) continue;
+                        if (t.OverlordId >= 0 && !(conqueror && RealmPeople(tr) * 2 < people)) continue;
                         if (RealmDistance2(cap, t.Cell.X, t.Cell.Y) > 24 * 24) continue;
                         int def = DefenceOf(t);
                         if (def < people / 20 && def < bestDef) { bestDef = def; best = t; }
                     }
-                    if (best != null) Subjugate(best, NearestMember(cap, best.Cell.X, best.Cell.Y, best));
+                    if (best == null) { }
+                    else if (cap.Personality == Personality.Raider)
+                    {
+                        best.Size -= best.Size / 10;   // plundered, not held
+                        Touch();
+                    }
+                    else Subjugate(best, NearestMember(cap, best.Cell.X, best.Cell.Y, best));
                 }
-                else if (roll < 40 && List.Count < 1000)
+                else if (roll < strike + found && List.Count < 1000)
                 {
                     // Found a village on free land near one of its settlements.
                     var members = new List<MapSettlement>(MembersOf(cap));
