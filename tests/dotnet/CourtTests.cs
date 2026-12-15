@@ -222,7 +222,7 @@ namespace MarbleIron.Tests
             Assert.Equal(c, world.Court.GovernorOf(village.Id), "governor");
             Assert.Equal(Archetype.Aristocrat, c.Dress, "in a toga");
             sim.RunDays(30);
-            Assert.Equal(40 + 40 * 40 / 100, village.TributePaid, "a governor of 8 Administration: +40% tribute");
+            Assert.Equal((40 + 40 * 40 / 100) * Provinces.TributePercent(ProvinceOrder.Peace) / 100, village.TributePaid, "a governor of 8 Administration: +40% tribute (then its orders, D52)");
 
             // If the settlement is lost, the governor comes home.
             p.Subjugate(village, p.Settlements.First(s => s.IsIndependent && !s.IsPlayerHome && s != village));

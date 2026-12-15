@@ -101,6 +101,8 @@ namespace MarbleIron.Sim
 
         /// <summary>Rival realms that go to war, march on you, trade and ally by their personalities (D51). Null without a world map or a local map.</summary>
         public Geography.RivalRealms Rivals { get; }
+        /// <summary>The settlements of your realm: their orders, contentment and governors' loyalty (D52). Null without a world map.</summary>
+        public Geography.Provinces Provinces { get; }
 
         /// <summary>How much of each kind of resource the settlement can keep (D38). Null only in bare test worlds without terrain.</summary>
         public Storage Storage { get; }
@@ -128,7 +130,11 @@ namespace MarbleIron.Sim
             Date = GameDate.Start;
             Terrain = terrain;
             Map = map;
-            if (map != null) Politics = Geography.WorldPoliticsGenerator.Generate(seed, map);
+            if (map != null)
+            {
+                Politics = Geography.WorldPoliticsGenerator.Generate(seed, map);
+                Provinces = new Geography.Provinces(this);
+            }
             if (terrain != null)
             {
                 Roads = new RoadMap(terrain);

@@ -100,5 +100,7 @@ namespace MarbleIron.Core
         public const ulong Trade = 18;
         /// <summary>Rival realms: when they go to war, march, raid and besiege (D51).</summary>
         public const ulong Rivals = 19;
+        /// <summary>Tributary settlements of your realm: unrest, governors' loyalty and revolts (D52).</summary>
+        public const ulong Provinces = 20;
     }
 }

@@ -59,9 +59,9 @@ namespace MarbleIron.Tests
             int before = world.Stockpile.Amount(ResourceKind.Wheat);
             var sim = new Simulation(world);
             sim.RunDays(30);
-            Assert.Equal(40, village.TributePaid, "a tenth of its people in grain a month");
-            Assert.That(world.Stockpile.Amount(ResourceKind.Wheat) >= before + 40 - 40, "tribute added to the stockpile (people also eat wheat)");
-            Assert.Equal(40, p.PlayerHome.TributeReceived, "received at home");
+            Assert.Equal(40 * 75 / 100, village.TributePaid, "a tenth of its people in grain a month, three quarters while it keeps the peace (D52)");
+            Assert.That(world.Stockpile.Amount(ResourceKind.Wheat) >= before + 30 - 40, "tribute added to the stockpile (people also eat wheat)");
+            Assert.Equal(30, p.PlayerHome.TributeReceived, "received at home");
         }
 
         [Test]

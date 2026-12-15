@@ -296,9 +296,11 @@ namespace MarbleIron.Presentation
             if (mine && !s.IsPlayerHome && game.Simulation.World.Court != null)
             {
                 var gov = game.Simulation.World.Court.GovernorOf(s.Id);
-                GUI.Label(new Rect(x, y, iw, 20), gov != null
-                    ? $"Governor: {gov.Name} (Administration {gov.SkillOf(MarbleIron.Sim.People.Skill.Administration)})"
-                    : "No governor: appoint one from the Court window", _small);
+                var prov = game.Simulation.World.Provinces?.Of(s.Id);   // D52
+                string orders = prov != null ? $"{Provinces.OrderName(prov.Order)}, contentment {prov.Contentment}. " : "";
+                GUI.Label(new Rect(x, y, iw, 20), orders + (gov != null
+                    ? $"Governor: {gov.Name}, {MarbleIron.Sim.People.Temperaments.Name(gov.Temperament).ToLowerInvariant()}, loyalty {gov.Loyalty}"
+                    : "No governor: appoint one in the Court window"), _small);
             }
             if (!s.IsPlayerHome && GUI.Button(new Rect(box.xMax - 150, box.y + 6, 140, 36), "View town", _button))
             {
