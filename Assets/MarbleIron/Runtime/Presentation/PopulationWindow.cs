@@ -27,7 +27,7 @@ namespace MarbleIron.Presentation
         };
         private static readonly Color Background = new Color(0.1f, 0.1f, 0.12f, 1f), GridColor = new Color(0.26f, 0.26f, 0.3f, 1f);
 
-        private bool _open { get => HudLayout.IsOpen(this); set => HudLayout.SetOpen(this, value); }
+        private bool _open { get => Hud.IsOpen(HudPanel.People); set { if (value) Hud.Show(HudPanel.People); else if (Hud.IsOpen(HudPanel.People)) Hud.Close(); } }
         private Texture2D _graph;
         private Color32[] _pixels;
         private long _drawnRevision = -1;
@@ -43,8 +43,11 @@ namespace MarbleIron.Presentation
             if (game == null) game = FindAnyObjectByType<GameBootstrap>();
         }
 
+        private void OnEnable() => Hud.Provide(HudPanel.People);
+
         private void OnDisable()
         {
+            Hud.Withdraw(HudPanel.People);
             PointerBlock.Clear(this);
             PointerBlock.Clear(_panelKey);
         }
@@ -61,7 +64,7 @@ namespace MarbleIron.Presentation
             if (game == null || game.Simulation == null) return;
             var world = game.Simulation.World;
             var pop = world.Population;
-            if (pop == null || MainMenu.AnyOpen)
+            if (pop == null || MainMenu.AnyOpen || world.Battle != null)
             {
                 PointerBlock.Clear(this);
                 PointerBlock.Clear(_panelKey);
@@ -83,15 +86,10 @@ namespace MarbleIron.Presentation
             GUI.matrix = Matrix4x4.TRS(new Vector3(safe.x, Screen.height - safe.yMax, 0), Quaternion.identity, Vector3.one * scale);
             float w = safe.width / scale;
 
-            // The button, left of the Menu button.
-            var br = HudLayout.RightButton(w, HudLayout.PopulationSlot);
-            PointerBlock.Set(this, ToScreen(br, safe, scale));
-            GUI.color = _open ? new Color(1f, 0.85f, 0.4f) : Color.white;
-            if (GUI.Button(br, $"Population {pop.Total}", _button)) Toggle();
-            GUI.color = Color.white;
+            // Opened from the dock (D43).
             if (!_open) { PointerBlock.Clear(_panelKey); return; }
 
-            var panel = HudLayout.Window(w, safe.height / scale, GraphW + 40f, 560f);
+            var panel = Hud.Window(new Vector2(w, safe.height / scale), GraphW + 40f, 560f);
             float pw = panel.width;
             PointerBlock.Set(_panelKey, ToScreen(panel, safe, scale));
             GUI.Box(panel, GUIContent.none);

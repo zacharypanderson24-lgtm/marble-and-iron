@@ -92,6 +92,8 @@ namespace MarbleIron.Presentation
             if (FindAnyObjectByType<FoodPanel>() == null) gameObject.AddComponent<FoodPanel>();
             if (FindAnyObjectByType<FarmZonePicker>() == null) gameObject.AddComponent<FarmZonePicker>();
             if (FindAnyObjectByType<WorldMapWindow>() == null) gameObject.AddComponent<WorldMapWindow>();   // D32 world map
+            if (FindAnyObjectByType<DevOverlay>() == null) gameObject.AddComponent<DevOverlay>();   // D43 the time panel
+            if (FindAnyObjectByType<HudDock>() == null) gameObject.AddComponent<HudDock>();   // D43 the dock and key numbers
         }
 
         private void Update()

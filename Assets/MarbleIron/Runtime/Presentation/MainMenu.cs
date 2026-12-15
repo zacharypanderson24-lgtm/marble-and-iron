@@ -122,7 +122,7 @@ namespace MarbleIron.Presentation
 
             if (!_open)
             {
-                var r = HudLayout.RightButton(w, HudLayout.MenuSlot);
+                var r = new Rect(w - 110f, Hud.Margin, 102f, 40f);   // top right of the HUD (D43)
                 PointerBlock.Set(this, new Rect(safe.x + r.x * scale, safe.yMax - r.yMax * scale, r.width * scale, r.height * scale));
                 if (GUI.Button(r, "Menu", _bigButton)) Open();
                 return;
