@@ -97,7 +97,7 @@ namespace MarbleIron.Presentation
             y += 22;
 
             var view = new Rect(x, y, iw, panel.yMax - y - 10);
-            float contentH = _tab == Tab.Army ? 470 + UnitTypes.All.Count * 46 + army.Formations.Count * 46 + ExpeditionRows(sim.World) * 76
+            float contentH = _tab == Tab.Army ? 518 + UnitTypes.All.Count * 46 + army.Formations.Count * 46 + ExpeditionRows(sim.World) * 76
                 : _tab == Tab.Technology ? 140 + 8 * 96
                 : 220 + SiegeEngines.All.Count * 46;
             _scroll = GUI.BeginScrollView(view, _scroll, new Rect(0, 0, iw - 20, contentH));
@@ -140,6 +140,21 @@ namespace MarbleIron.Presentation
             for (int i = 0; i < edges.Length; i++)
                 if (GUI.Button(new Rect(i * 104, y, 98, 36), edges[i].Item2, _button))
                     Report(sim.Submit(new StartAssaultCommand(edges[i].Item1)), paused ? "The exercise starts when the game is unpaused" : "To the walls!");
+            y += 48;
+            // A siege (D44): the enemy camps outside and takes ground; normally another realm starts one.
+            var siege = sim.World.Siege;
+            if (siege == null)
+            {
+                if (GUI.Button(new Rect(0, y, 200, 38), "Be besieged now", _button))
+                    Report(sim.Submit(new StartSiegeCommand()), "An enemy army camps outside the town");
+                GUI.Label(new Rect(210, y, w - 210, 40), "An army camps outside and takes ground bit by bit. Nothing can be done on ground they hold.", _small);
+            }
+            else
+            {
+                if (GUI.Button(new Rect(0, y, 200, 38), "Sally out", _button))
+                    Report(sim.Submit(new SallyCommand()), paused ? "The sally starts when the game is unpaused" : "Sally! Take their camp");
+                GUI.Label(new Rect(210, y, w - 210, 40), $"{siege.EnemyName} besieges the town: {siege.Men:N0} men, food for {siege.SuppliesLeft} days. Take their camp to break the siege.", _small);
+            }
             y += 48;
 
             // Expeditions against other settlements (D39).

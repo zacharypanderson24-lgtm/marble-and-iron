@@ -47,7 +47,7 @@ namespace MarbleIron.Sim.Combat
                     f.Morale = Math.Max(0, Math.Min(100, f.Morale + (playerWon ? 10 : -15)));
                 }
 
-            if (Kind == BattleKind.Raid)
+            if (Kind == BattleKind.Raid || Kind == BattleKind.Siege)
             {
                 // Armed citizens who fell.
                 int dead = 0;
@@ -67,6 +67,11 @@ namespace MarbleIron.Sim.Combat
             else if (Kind == BattleKind.Assault) sb.Append(" A siege exercise: nobody really died and the walls are untouched.");
             Summary = sb.ToString();
             if (Kind == BattleKind.Expedition && Expedition != null) _world.Expeditions?.BattleOver(Expedition, playerWon, Summary);
+            if ((Kind == BattleKind.Siege || Kind == BattleKind.Sally) && _world.Siege != null)
+            {
+                _world.Siege.AfterBattle(_world, this, Kind == BattleKind.Siege ? Side.Attackers : Side.Defenders);
+                Summary += " " + (_world.Siege?.News ?? _world.LastSiegeEnded);
+            }
         }
 
         private int RemoveResidents(int dead)

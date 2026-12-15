@@ -137,6 +137,12 @@ namespace MarbleIron.Sim.Military
         /// </summary>
         public bool Works(int buildingId, int turn)
         {
+            var control = _world.Control;
+            if (control != null && control.EnemyCount > 0)
+            {
+                var b = _world.Buildings.Get(buildingId);
+                if (b != null && control.AnyEnemy(b.Origin.X, b.Origin.Y, b.Footprint)) return false;   // behind enemy lines (D44)
+            }
             int s = StaffingPercent;
             if (s >= 100) return true;
             if (s <= 0) return false;

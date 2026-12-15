@@ -447,7 +447,7 @@ namespace MarbleIron.Sim.Combat
         {
             if (ActiveCount(Side.Attackers) == 0) { Finish(BattleOutcome.DefendersWon, "The attackers were beaten off."); return; }
             if (ActiveCount(Side.Defenders) == 0) { Finish(BattleOutcome.AttackersWon, "The defenders broke."); return; }
-            if (Kind == BattleKind.Raid && LostPercent(Side.Attackers) >= RaidGiveUpPercent) { Finish(BattleOutcome.DefendersWon, "The raiders lost heart and withdrew."); return; }
+            if ((Kind == BattleKind.Raid || Kind == BattleKind.Siege) && LostPercent(Side.Attackers) >= RaidGiveUpPercent) { Finish(BattleOutcome.DefendersWon, Kind == BattleKind.Siege ? "The assault faltered; the besiegers fell back to their lines." : "The raiders lost heart and withdrew."); return; }
             bool held = false;
             foreach (var g in _groups)
                 if (g.Side == Side.Attackers && g.Active && Dist2(g.Tile, Heart) <= 2) { held = true; break; }

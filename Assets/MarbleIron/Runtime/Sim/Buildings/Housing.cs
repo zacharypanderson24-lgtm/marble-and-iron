@@ -73,7 +73,7 @@ namespace MarbleIron.Sim.Buildings
             // Only chunks with housing zones are scanned (D29: a 512×512 map), in the same row order as a full scan.
             Zones.ForEachZoned(ZoneKind.LowDensityHousing, ZoneKind.DenseHousing, (x, y) =>
             {
-                if (Zones.LevelAt(x, y) == level && Buildings.At(x, y) == null && !Roads.Has(x, y) && NearRoad(x, y))
+                if (Zones.LevelAt(x, y) == level && Buildings.At(x, y) == null && !Roads.Has(x, y) && NearRoad(x, y) && !_world.Control.EnemyHeld(x, y))
                     _candidates.Add(new TileCoord(x, y));
             });
             if (_candidates.Count == 0) return false;

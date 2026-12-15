@@ -36,6 +36,14 @@ namespace MarbleIron.Sim.Combat
             var rng = new Pcg32(StableHash.Combine(world.Seed, (ulong)world.Date.Day), RandomStreams.Combat);
             b.ChooseEntry(Edge.North, rng);
             b.Deploy(Side.Attackers, RaidForce(world, people, b), b.AttackerEntry);
+            b.DeployDefenders(HomeDefenders(world));
+            return b;
+        }
+
+        /// <summary>The town's formations at home and its armed citizens (one in ten people).</summary>
+        private static List<GroupSpec> HomeDefenders(World world)
+        {
+            int people = world.Army?.People ?? 0;
             var defenders = new List<GroupSpec>();
             if (world.Army != null)
                 foreach (var f in world.Army.Formations)
@@ -47,8 +55,7 @@ namespace MarbleIron.Sim.Combat
                 defenders.Add(new GroupSpec($"Armed citizens {n++}", UnitKind.Militia, s, CitizenMorale, 0));
                 citizens -= s;
             }
-            b.DeployDefenders(defenders);
-            return b;
+            return defenders;
         }
 
         /// <summary>

@@ -83,6 +83,7 @@ namespace MarbleIron.Sim.Buildings
         /// <summary>Whether <paramref name="type"/> fits with its lowest-x, lowest-y tile at (x, y). Changes nothing.</summary>
         /// <summary>Fortifications (D36), which buildings can't stand on. Set by the world.</summary>
         internal WallMap Walls { get; set; }
+        internal ControlMap Control { get; set; }
 
         public CommandResult CanPlace(BuildingType type, int x, int y) => CanPlace(type, x, y, null);
 
@@ -101,6 +102,7 @@ namespace MarbleIron.Sim.Buildings
                     if (_map.IsMountain(tx, ty)) return CommandResult.Reject("Can't build on mountains");
                     if (_roads != null && _roads.Has(tx, ty)) return CommandResult.Reject("A road is in the way");
                     if (Walls != null && Walls.Has(tx, ty)) return CommandResult.Reject("A wall is in the way");
+                    if (Control != null && Control.EnemyHeld(tx, ty)) return CommandResult.Reject(ControlMap.HeldReason);   // D44
                     int occupant = _occupant[ty * _map.Width + tx];
                     if (occupant != 0 && (replaceable == null || !replaceable(_byId[occupant]))) return CommandResult.Reject("Something is already built here");
                 }

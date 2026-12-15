@@ -162,6 +162,11 @@ namespace MarbleIron.Editor
             var battleWindow = gameGo.AddComponent<BattleWindow>();
             SetRef(battleWindow, "game", game);
             SetRef(battleWindow, "viewCamera", cam);
+            // D44: ground the besiegers hold, and the siege strip.
+            var controlView = new GameObject("Control").AddComponent<ControlView>();
+            SetRef(controlView, "game", game);
+            SetRef(controlView, "material", TerrainMaterial());
+            SetRef(gameGo.AddComponent<SiegeBar>(), "game", game);
             if (catalog != null) SetRef(tool, "catalog", catalog);
 
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(MainScene));
