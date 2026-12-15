@@ -17,23 +17,27 @@ namespace MarbleIron.Presentation
     /// is shaped by two layers of ridged value noise from <see cref="StableHash"/>, so every map gets its own peaks
     /// and every run of the same map the same ones. Then each corner may rise at most a set amount per tile above
     /// its neighbours, and that amount itself varies across a range (owner 2026-12-15: a range of steepness,
-    /// gentle in places, steep in others), so there are long gentle shoulders and short steep faces. Finally
-    /// heights snap to whole height levels (<see cref="TerrainMeshBuilder.LevelHeight"/>), as the rest of the
-    /// terrain. One instance per map, made on first use.
+    /// gentle in places, steep in others). Finally the uplift is a whole number of preset height steps
+    /// (<see cref="HeightStep"/>, owner 2026-12-15: "a tile system with preset elevation heights"), and no corner is
+    /// more than one step above any of its eight neighbours, so every mountain tile is either flat or rises by one
+    /// step: a tiled staircase of terraces and single-step slopes, like the plains' height levels.
+    /// One instance per map, made on first use.
     /// </summary>
     public sealed class TerrainRelief
     {
         /// <summary>The most any corner is raised, in world units (tiles). Bounds and picking allow for it.</summary>
-        public const float MaxUplift = 26f;
+        public const float MaxUplift = 22f;
+        /// <summary>The preset height step of mountain ground, in world units (one tile, 8 m).</summary>
+        public const float HeightStep = 1f;
 
         // PROVISIONAL (D44): tuned by eye on seed 42's 512-tile map.
-        // Owner 2026-12-15: realistic heights, a range of steepness; peaks end up about 15-18 units (120-140 m).
-        private const float Peak = 18f;          // height scale of the uplift
+        // Owner 2026-12-15: realistic heights, a range of steepness, preset steps; peaks end up about 16 steps (130 m).
+        private const float Peak = 22f;          // height scale of the uplift
         private const float Rise = 20f;          // tiles over which the uplift approaches Peak
         private const float Foot = 8f;           // tiles from the range edge over which it eases in
         private const float RidgeCell = 26f, DetailCell = 9f;    // value noise spacing, in tiles
         private const float Base = 0.35f, Ridges = 1.0f;
-        private const float GentlestRise = 0.30f, SteepestRise = 1.30f;   // most a corner rises per tile (units)
+        private const float GentlestRise = 0.35f, SteepestRise = 1f;   // most a corner rises per tile, in steps
         private const float SteepnessCell = 22f;
         private const ulong RidgeSalt = 0x41D6E, DetailSalt = 0x41D6F, TreeSalt = 0x7EE5, SteepnessSalt = 0x51E9E;
 
@@ -66,14 +70,16 @@ namespace MarbleIron.Presentation
                     float u = Peak * (1f - Mathf.Exp(-d / Rise)) * foot * (Base + Ridges * ridge);
                     _uplift[b * _w1 + a] = Mathf.Min(u, MaxUplift);
                 }
+            for (int i = 0; i < _uplift.Length; i++) _uplift[i] /= HeightStep;   // in steps from here
             LimitSlopes();
+            // Whole steps. Neighbours differ by at most one step before flooring, so by at most one after.
             for (int i = 0; i < _uplift.Length; i++)
-                _uplift[i] = Mathf.Round(_uplift[i] / TerrainMeshBuilder.LevelHeight) * TerrainMeshBuilder.LevelHeight;
+                _uplift[i] = (float)Math.Floor(_uplift[i] + 1e-4f) * HeightStep;
         }
 
         /// <summary>
-        /// Caps every corner at its neighbours' uplift plus its allowed rise per tile (1.414 times that on the
-        /// diagonal). The allowed rise comes from smooth value noise, so some slopes are gentle and some steep.
+        /// Caps every corner at its eight neighbours' uplift plus its allowed rise per tile, in steps (the same on
+        /// the diagonal, so a tile's opposite corners also differ by at most one step). The allowed rise comes from smooth value noise, so some slopes are gentle and some steep.
         /// Two forward and backward sweeps, like a distance transform.
         /// </summary>
         private void LimitSlopes()
@@ -85,7 +91,7 @@ namespace MarbleIron.Presentation
                     float n = ValueNoise(a, b, SteepnessCell, SteepnessSalt);
                     rise[b * _w1 + a] = GentlestRise + (SteepestRise - GentlestRise) * n * n;
                 }
-            const float diag = 1.414f;
+            const float diag = 1f;
             var u = _uplift;
             for (int pass = 0; pass < 2; pass++)
             {
@@ -171,7 +177,7 @@ namespace MarbleIron.Presentation
             if (!_map.InBounds(x, y) || !_map.IsMountain(x, y) || _map.Trees(x, y) > 0) return 0;
             float ut = TileUplift(x, y);
             if (ut <= 0.05f) return 0;   // the rim of the range is the plain's edge: its trees come from the map
-            float chance = Mathf.Clamp01(1f - ut / 7f) * 0.75f - Mathf.Clamp01((TileSpread(x, y) - 1.2f) / 1.5f) * 0.5f;
+            float chance = Mathf.Clamp01(1f - ut / 4f) * 0.5f;
             if (chance <= 0f) return 0;
             ulong h = StableHash.Combine(StableHash.Combine((ulong)x, (ulong)y), TreeSalt);
             int n = 0;
