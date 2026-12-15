@@ -89,7 +89,7 @@ namespace MarbleIron.Presentation
             // Opened from the dock (D43).
             if (!_open) { PointerBlock.Clear(_panelKey); return; }
 
-            var panel = Hud.Window(new Vector2(w, safe.height / scale), GraphW + 40f, 520f);
+            var panel = Hud.Window(new Vector2(w, safe.height / scale), GraphW + 40f, 560f);
             float pw = panel.width;
             PointerBlock.Set(_panelKey, ToScreen(panel, safe, scale));
             GUI.Box(panel, GUIContent.none);
@@ -102,7 +102,9 @@ namespace MarbleIron.Presentation
 
             // Graph.
             DrawGraph(game.Simulation);
-            float gh = iw * GraphH / GraphW;
+            // The graph takes whatever height the panel has left after the fixed rows below it (title, legend,
+            // four classes with notes, footer: about 350 px), so nothing spills over the build bar.
+            float gh = Mathf.Clamp(panel.height - 352f, 60f, iw * GraphH / GraphW);
             var gr = new Rect(x, y + 14, iw, gh);
             GUI.Label(new Rect(x, y, iw, 16), _graphMax.ToString("N0"), _small);
             GUI.DrawTexture(gr, _graph, ScaleMode.StretchToFill);
