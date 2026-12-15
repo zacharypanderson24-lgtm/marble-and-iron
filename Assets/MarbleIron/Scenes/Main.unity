@@ -246,7 +246,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MI.Presentation::MarbleIron.Presentation.RoadsView
   game: {fileID: 1274457916}
-  material: {fileID: 2100000, guid: db5c875c7ff325e4a90ea4c5d3184a6c, type: 2}
+  material: {fileID: 2100000, guid: 3bf21bda43184d539fb5b8ee21e5b434, type: 2}
 --- !u!4 &421174721
 Transform:
   m_ObjectHideFlags: 0

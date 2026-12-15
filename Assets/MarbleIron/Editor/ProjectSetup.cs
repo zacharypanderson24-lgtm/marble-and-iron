@@ -127,7 +127,7 @@ namespace MarbleIron.Editor
             // 1.3: roads and the road brush (the build bar's Roads tab drives it).
             var roads = new GameObject("Roads").AddComponent<RoadsView>();
             SetRef(roads, "game", game);
-            SetRef(roads, "material", TerrainMaterial());
+            SetRef(roads, "material", RoadMaterial());
             var roadTool = gameGo.AddComponent<RoadTool>();
             SetRef(roadTool, "game", game);
             SetRef(roadTool, "viewCamera", cam);
@@ -182,6 +182,22 @@ namespace MarbleIron.Editor
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(TerrainMaterialPath));
             mat = new Material(shader) { name = "Terrain" };
             AssetDatabase.CreateAsset(mat, TerrainMaterialPath);
+            return mat;
+        }
+
+        public const string RoadMaterialPath = "Assets/MarbleIron/Art/Materials/Roads.mat";
+
+        /// <summary>The road material asset (MarbleIron/Road with Road_Dirt and Road_Ford), created if missing.</summary>
+        public static Material RoadMaterial()
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(RoadMaterialPath);
+            if (mat != null) return mat;
+            var shader = Shader.Find(RoadsView.ShaderName);
+            if (shader == null) throw new System.InvalidOperationException("Shader not found: " + RoadsView.ShaderName);
+            mat = new Material(shader) { name = "Roads" };
+            mat.SetTexture("_Dirt", AssetDatabase.LoadAssetAtPath<Texture2D>(GroundTextureImportRules.Folder + "Road_Dirt.png"));
+            mat.SetTexture("_Ford", AssetDatabase.LoadAssetAtPath<Texture2D>(GroundTextureImportRules.Folder + "Road_Ford.png"));
+            AssetDatabase.CreateAsset(mat, RoadMaterialPath);
             return mat;
         }
 
