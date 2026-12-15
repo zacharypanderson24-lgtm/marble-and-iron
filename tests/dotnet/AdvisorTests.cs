@@ -33,7 +33,7 @@ namespace MarbleIron.Tests
         }
 
         [Test]
-        public static void HomesWithoutWaterAskForAWellAndCutOffBuildingsForARoad()
+        public static void HomesWithoutWaterAskForAFountainAndCutOffBuildingsForARoad()
         {
             var sim = HousingTests.NewGame();
             var w = sim.World;
@@ -43,7 +43,7 @@ namespace MarbleIron.Tests
             sim.RunDays(30);
             var advice = Advisor.For(w, 10);
             foreach (var a in advice) Check(a);
-            Assert.That(advice.Any(a => a.Text.Contains("lack water") && a.BuildGroup == "Town services"), "asks for a well: " + string.Join(" | ", advice));
+            Assert.That(advice.Any(a => a.Text.Contains("lack water") && a.BuildGroup == "Town services"), "asks for water: " + string.Join(" | ", advice));
             // A temple placed by a road, then cut off.
             var t = HousingTests.FlatSquare(w, 4);
             var o = new TileCoord(t.X + 1, t.Y + 1);

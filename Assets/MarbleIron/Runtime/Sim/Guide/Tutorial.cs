@@ -37,8 +37,10 @@ namespace MarbleIron.Sim.Guide
         SendHome,
         /// <summary>No army is away on the road or in a battle.</summary>
         ArmyHome,
-        /// <summary>Place a well (D47).</summary>
-        Well,
+        /// <summary>Water flows along an aqueduct from a spring house (D50).</summary>
+        Aqueduct,
+        /// <summary>Homes have water from a fountain (D47, D50).</summary>
+        Water,
     }
 
     /// <summary>One card of the tutorial. Text may name the practice town as {town}, its distance as {km} and its direction as {dir}.</summary>
@@ -89,9 +91,12 @@ namespace MarbleIron.Sim.Guide
             new TutorialStep("Wait for settlers",
                 "Homes grow on zoned land next to a road while people want to move in. Speed up time with the 3× or 10× button at the top left (keys 1 to 4; Space pauses) and watch for the first house.",
                 TutorialGoal.Home),
-            new TutorialStep("Dig a well",
-                "Homes hold only half their people without water nearby. Press Build, then Town services, and place a Well touching your road among the houses. Every building needs a road beside it. Tap a home any time to see what it still wants.",
-                TutorialGoal.Well, "Build", "Town services"),
+            new TutorialStep("Bring water by aqueduct",
+                "Homes hold only half their people without water. Romans brought it from springs. Press Build, then Town services: place a Spring house beside the river or at the foot of the mountains, with a road to it, then press Aqueduct and drag from the spring house towards your homes.",
+                TutorialGoal.Aqueduct, "Build", "Town services"),
+            new TutorialStep("Build a fountain",
+                "Water reaches homes from public fountains. In Town services, place a Fountain touching both the aqueduct and a road among the houses. Every building needs a road beside it. Tap a home any time to see what it still wants.",
+                TutorialGoal.Water, "Build", "Town services"),
             new TutorialStep("Build a farmhouse",
                 "People must eat. Press Build, then Farms & food, pick the Farmhouse and place it beside your road.",
                 TutorialGoal.Farmhouse, "Build", "Farms & food"),
@@ -213,7 +218,8 @@ namespace MarbleIron.Sim.Guide
                 case TutorialGoal.Farmland: return Zoned(world, ZoneKind.Farmland);
                 case TutorialGoal.Home: return CountBuildings(world, t => t.IsHousing);
                 case TutorialGoal.Farmhouse: return CountBuildings(world, Farmland.IsFarmhouse);
-                case TutorialGoal.Well: return CountBuildings(world, t => Services.TypeOf(t) == Services.Well);
+                case TutorialGoal.Aqueduct: return FlowingTiles(world);
+                case TutorialGoal.Water: return HomesWith(world, Need.Water);
                 case TutorialGoal.RaiseFormation: return world.Army?.Formations.Count ?? 0;
                 case TutorialGoal.MenReady:
                 {
@@ -230,6 +236,26 @@ namespace MarbleIron.Sim.Guide
                 case TutorialGoal.ArmyHome: return Expeditions(world, e => e.Stage == ExpeditionStage.Marching || e.Stage == ExpeditionStage.Fighting || e.Stage == ExpeditionStage.Returning);
                 default: return 0;
             }
+        }
+
+        private static int FlowingTiles(World world)
+        {
+            if (world.Aqueducts == null || world.Aqueducts.Count == 0) return 0;
+            int n = 0;
+            var map = world.Terrain;
+            for (int y = 0; y < map.Height; y++)
+                for (int x = 0; x < map.Width; x++)
+                    if (world.Aqueducts.Has(x, y) && world.Water.Flowing(x, y)) n++;
+            return n;
+        }
+
+        private static int HomesWith(World world, Need need)
+        {
+            if (world.Services == null) return 0;
+            int n = 0;
+            foreach (var b in world.Buildings.All)
+                if (b.Type.IsHousing && (world.Services.Met(b) & Services.Bit(need)) != 0) n++;
+            return n;
         }
 
         /// <summary>The card's text with the practice town's name, distance and direction filled in.</summary>

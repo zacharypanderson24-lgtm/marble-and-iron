@@ -119,6 +119,7 @@ namespace MarbleIron.Presentation
             if (FindAnyObjectByType<TradeWindow>() == null) gameObject.AddComponent<TradeWindow>();   // D40/D41
             if (FindAnyObjectByType<ShipsView>() == null) new GameObject("Ships").AddComponent<ShipsView>();   // D41
             if (FindAnyObjectByType<WallsView>() == null) new GameObject("Walls").AddComponent<WallsView>();   // D36
+            if (FindAnyObjectByType<AqueductsView>() == null) new GameObject("Aqueducts").AddComponent<AqueductsView>();   // D50
             if (FindAnyObjectByType<WallTool>() == null) gameObject.AddComponent<WallTool>();
             if (FindAnyObjectByType<BattleView>() == null) new GameObject("Battle").AddComponent<BattleView>();   // D37
             if (FindAnyObjectByType<BattleWindow>() == null) gameObject.AddComponent<BattleWindow>();

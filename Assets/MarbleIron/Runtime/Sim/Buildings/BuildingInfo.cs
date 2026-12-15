@@ -42,7 +42,9 @@ namespace MarbleIron.Sim.Buildings
             var service = Services.TypeOf(t);
             if (service != null)
                 return service.CollectsTaxes ? $"Collects taxes within {service.Reach}"
-                    : $"{Services.Name(service.Gives.Value)} for homes within {service.Reach}";
+                    : $"{Services.Name(service.Gives.Value)} for homes within {service.Reach}" + (WaterSupply.IsFountain(t) ? "; stands on an aqueduct" : "");
+            if (WaterSupply.IsSpring(t)) return "Water source: by a river or the mountains";
+            if (WaterSupply.IsCistern(t)) return "Stores water on the aqueduct, for sieges";
             var recipes = Workshops.RecipesFor(t);
             if (recipes.Count > 0)
             {
@@ -101,16 +103,41 @@ namespace MarbleIron.Sim.Buildings
             }
             var service = Services.TypeOf(t);
             if (service != null && world.Services != null)
-                lines.Add($"{Purpose(t)}: reaches {world.Services.HomesReached(b)} homes");
+                lines.Add((service.CollectsTaxes ? $"Collects taxes within {service.Reach}" : $"{Services.Name(service.Gives.Value)} for homes within {service.Reach}")
+                          + $": reaches {world.Services.HomesReached(b)} homes");
             else
             {
                 string purpose = Purpose(t);
                 if (purpose.Length > 0) lines.Add(purpose);
             }
+            if (world.Water != null && WaterSupply.IsWaterworks(t)) WaterLines(world, b, lines);
             var recipes = Workshops.RecipesFor(t);
             if (recipes.Count > 0 && recipes.TrueForAll(r => world.Stockpile.Amount(r.Input) < r.InputPerBatch))
                 lines.Add("!Idle: no " + string.Join(" or ", recipes.ConvertAll(r => ResourceKinds.Name(r.Input).ToLowerInvariant())) + " in the stores");
             return lines;
+        }
+
+        /// <summary>Spring houses, cisterns and fountains: whether water reaches them (D50).</summary>
+        private static void WaterLines(World world, Building b, List<string> lines)
+        {
+            var water = world.Water;
+            var t = b.Type;
+            if (WaterSupply.IsSpring(t))
+            {
+                if (!world.Aqueducts.Touches(b)) lines.Add("!No aqueduct yet: press Aqueduct and drag from here to your homes");
+                else if (water.SpringWorks(b)) lines.Add("Sends water down the aqueduct");
+                return;
+            }
+            bool flows = water.OnFlowingChannel(b);
+            if (WaterSupply.IsCistern(t))
+            {
+                int stored = water.Stored(b);
+                lines.Add($"Holds water for {stored:N0} person-days ({stored * 100 / WaterSupply.CisternCapacity}% full)");
+                lines.Add(flows ? "Filling from the aqueduct" : "!Not filling: no spring house feeds this aqueduct");
+                return;
+            }
+            if (!water.Supplies(b)) lines.Add("!Dry: no spring house feeds this aqueduct and its cisterns are empty");
+            else if (!flows) lines.Add($"!Running on cistern water: about {water.DaysLeft} days left");
         }
 
         private static string Capital(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);

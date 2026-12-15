@@ -42,7 +42,7 @@ namespace MarbleIron.Sim.Economy
             t != null && (t.Id.IndexOf("Lumberyard", StringComparison.Ordinal) >= 0 || t.Id.IndexOf("LumberCamp", StringComparison.Ordinal) >= 0);
 
         /// <summary>A lumberyard with a road beside it.</summary>
-        public bool IsWorking(Building b) => IsLumberyard(b.Type) && _world.Farmland.HasRoad(b);
+        public bool IsWorking(Building b) => IsLumberyard(b.Type) && _world.Usable(b);
 
         /// <summary>Lumber felled on the last day simulated, across all lumberyards.</summary>
         public int LastDayOutput(ResourceKind kind) => _lastDay[(int)kind];

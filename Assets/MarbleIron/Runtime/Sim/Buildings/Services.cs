@@ -19,7 +19,7 @@ namespace MarbleIron.Sim.Buildings
     /// <summary>One kind of service building: which model ids it covers, what it gives, and how far it reaches.</summary>
     public sealed class ServiceType
     {
-        /// <summary>Text the building type's id must contain, e.g. "Well".</summary>
+        /// <summary>Text the building type's id must contain, e.g. "Fountain".</summary>
         public string IdContains { get; }
         public string Name { get; }
         /// <summary>The need it meets in homes it reaches, or null for an office that collects taxes.</summary>
@@ -39,7 +39,7 @@ namespace MarbleIron.Sim.Buildings
 
     /// <summary>
     /// Town services and household needs (D47, owner 2026-12-15: "the buildings a town actually needs to
-    /// function"). Service buildings with a road reach the homes round them: wells give water, markets food and
+    /// function"). Service buildings with a road reach the homes round them: fountains give water (D50), markets food and
     /// goods, temples worship, healers health, baths hygiene, theatres entertainment; the forum and tax offices
     /// collect taxes from the homes they reach. Each housing level wants more (<see cref="Required"/>): common
     /// people only water; working citizens a market and a temple too; merchants a healer, baths, pottery and
@@ -55,7 +55,8 @@ namespace MarbleIron.Sim.Buildings
     {
         public const int NeedCount = 10;
 
-        public static readonly ServiceType Well = new ServiceType("Well", "Well", Need.Water, false, 6);
+        /// <summary>The public fountain on an aqueduct gives water (D50; wells are gone).</summary>
+        public static readonly ServiceType Fountain = new ServiceType(WaterSupply.FountainId, "Fountain", Need.Water, false, 8);
         public static readonly ServiceType Market = new ServiceType("com_2x2_Market", "Market", Need.Market, false, 12);
         public static readonly ServiceType Temple = new ServiceType("Temple", "Temple", Need.Temple, false, 12);
         public static readonly ServiceType Healer = new ServiceType("Healer", "Healer", Need.Healer, false, 10);
@@ -64,7 +65,7 @@ namespace MarbleIron.Sim.Buildings
         public static readonly ServiceType Forum = new ServiceType("Forum", "Forum", null, true, 20);
         public static readonly ServiceType TaxOffice = new ServiceType("TaxOffice", "Tax office", null, true, 12);
 
-        public static readonly IReadOnlyList<ServiceType> Types = new[] { Well, Market, Temple, Healer, Baths, Theatre, Forum, TaxOffice };
+        public static readonly IReadOnlyList<ServiceType> Types = new[] { Fountain, Market, Temple, Healer, Baths, Theatre, Forum, TaxOffice };
 
         /// <summary>Gold a month per 10 residents, by housing level 1–4 (index 0 unused).</summary>
         public static readonly int[] TaxPerTen = { 0, 1, 2, 4, 8 };
@@ -108,10 +109,10 @@ namespace MarbleIron.Sim.Buildings
             _ => n.ToString(),
         };
 
-        /// <summary>The building that meets a need, for hints ("Build a well").</summary>
+        /// <summary>The building that meets a need, for hints ("Build a fountain...").</summary>
         public static string Provider(Need n) => n switch
         {
-            Need.Water => "a well",
+            Need.Water => "a fountain on an aqueduct from a spring house",
             Need.Market => "a market",
             Need.Temple => "a temple",
             Need.Healer => "a healer",
@@ -135,7 +136,7 @@ namespace MarbleIron.Sim.Buildings
         public static bool IsService(BuildingType t) => TypeOf(t) != null;
 
         private readonly World _world;
-        private int _buildingRev = -1, _roadRev = -1;
+        private int _buildingRev = -1, _roadRev = -1, _waterRev = -1, _controlRev = -1;
         private readonly List<Building> _providers = new List<Building>();
         private long _taxCarry;   // tenths of gold
 
@@ -153,8 +154,9 @@ namespace MarbleIron.Sim.Buildings
         /// <summary>Gold the homes with no forum or tax office in reach would have paid last month.</summary>
         public int TaxMissedLastMonth { get; private set; }
 
-        /// <summary>Whether a service building is working: it has a road (and the besiegers don't hold it).</summary>
-        public bool IsWorking(Building b) => IsService(b.Type) && _world.Roads.Touches(b) && !_world.Control.EnemyHeld(b.Origin.X, b.Origin.Y);
+        /// <summary>Whether a service building is working: it has a road, the besiegers hold none of it, and a fountain has water (D50).</summary>
+        public bool IsWorking(Building b) =>
+            IsService(b.Type) && _world.Usable(b) && (!WaterSupply.IsFountain(b.Type) || (_world.Water != null && _world.Water.Supplies(b)));
 
         /// <summary>The needs of a home that are met now, as a mask (only the ones its level wants).</summary>
         public int Met(Building home)
@@ -212,13 +214,17 @@ namespace MarbleIron.Sim.Buildings
             return bx1 >= ax0 && bx0 <= ax1 && by1 >= ay0 && by0 <= ay1;
         }
 
-        /// <summary>Works out which services reach each home, when buildings or roads have changed.</summary>
+        /// <summary>Works out which services reach each home, when buildings, roads, the water or the front line have changed.</summary>
         internal void Refresh()
         {
             var buildings = _world.Buildings;
-            if (_buildingRev == buildings.Revision && _roadRev == _world.Roads.Revision) return;
+            _world.Water?.Refresh();
+            int waterRev = _world.Water?.Revision ?? 0, controlRev = _world.Control?.Revision ?? 0;
+            if (_buildingRev == buildings.Revision && _roadRev == _world.Roads.Revision && _waterRev == waterRev && _controlRev == controlRev) return;
             _buildingRev = buildings.Revision;
             _roadRev = _world.Roads.Revision;
+            _waterRev = waterRev;
+            _controlRev = controlRev;
             _providers.Clear();
             foreach (var b in buildings.All)
                 if (IsWorking(b)) _providers.Add(b);

@@ -32,7 +32,7 @@ namespace MarbleIron.Sim.Food
         private readonly int[] _herdCarry = new int[Kinds];
         private readonly int[] _eatenLastMonth = new int[Kinds];
         private int _month;
-        private int _forecastBuildingRev = -1, _forecastZoneRev = -1, _forecastRoadRev = -1;
+        private int _forecastBuildingRev = -1, _forecastZoneRev = -1, _forecastRoadRev = -1, _forecastWaterRev = -1, _forecastControlRev = -1;
 
         public Climate Climate { get; }
         /// <summary>Highest stage reached; never goes back.</summary>
@@ -44,6 +44,8 @@ namespace MarbleIron.Sim.Food
         public int EatenLastMonth { get; private set; }
         /// <summary>People who went without food last month (0 when everyone ate).</summary>
         public int ShortLastMonth { get; private set; }
+        /// <summary>The day the town last ate its monthly ration (when <see cref="ShortLastMonth"/> was set), or −1.</summary>
+        public int LastMealDay { get; private set; } = -1;
         /// <summary>Food groups that made up at least 10% of last month's meals (or of the store, before anyone has eaten).</summary>
         public int GroupsEaten { get; private set; }
         /// <summary>0 plain, 1 some variety, 2 varied, 3 rich diet.</summary>
@@ -119,8 +121,13 @@ namespace MarbleIron.Sim.Food
                 Stage++;
                 Revision++;
             }
-            if (_forecastBuildingRev != _world.Buildings.Revision || _forecastZoneRev != _world.Zones.Revision || _forecastRoadRev != _world.Roads.Revision)
+            _world.Water?.Refresh();
+            int waterRev = _world.Water?.Revision ?? 0, controlRev = _world.Control?.Revision ?? 0;
+            if (_forecastBuildingRev != _world.Buildings.Revision || _forecastZoneRev != _world.Zones.Revision || _forecastRoadRev != _world.Roads.Revision
+                || _forecastWaterRev != waterRev || _forecastControlRev != controlRev)
             {
+                _forecastWaterRev = waterRev;
+                _forecastControlRev = controlRev;
                 _forecastBuildingRev = _world.Buildings.Revision;
                 _forecastZoneRev = _world.Zones.Revision;
                 _forecastRoadRev = _world.Roads.Revision;
@@ -135,10 +142,11 @@ namespace MarbleIron.Sim.Food
             int bonus = FieldBonus();
             foreach (var b in _world.Buildings.All)
             {
+                if ((Farmland.IsField(b.Type) || Farmland.IsPasture(b.Type)) && Lost(b)) continue;   // D50: lost ground grows nothing for you
                 if (Farmland.IsField(b.Type))
                 {
                     var crop = _world.Farmland.CropAt(b.Origin.X, b.Origin.Y);
-                    if (Agriculture.IsFood(Agriculture.Produce(crop))) fields += FieldYield(crop, b.Origin.X, b.Origin.Y, bonus);
+                    if (Agriculture.IsFood(Agriculture.Produce(crop))) fields += FieldYield(crop, b.Origin.X, b.Origin.Y, bonus + Irrigation(b));
                 }
                 else if (Farmland.IsPasture(b.Type))
                 {
@@ -168,15 +176,22 @@ namespace MarbleIron.Sim.Food
         public int FieldYield(Crop crop, int x, int y, int bonusPercent) =>
             Agriculture.YieldPerField(crop) * Climate.Suitability(crop, x, y) / 100 * (100 + bonusPercent) / 100;
 
+        /// <summary>A field or pasture on ground the besiegers hold: it gives you nothing until retaken (D50).</summary>
+        private bool Lost(Building b) => _world.Control != null && _world.Control.EnemyHeld(b.Origin.X, b.Origin.Y);
+
+        /// <summary>Extra yield of a field watered from a flowing aqueduct, percent (D50).</summary>
+        public int Irrigation(Building field) =>
+            _world.Water != null && _world.Water.Irrigated(field.Origin.X, field.Origin.Y) ? WaterSupply.IrrigationBonus : 0;
+
         internal void Harvest()
         {
             int bonus = FieldBonus();
             var produced = _producedByMonth[_month];
             foreach (var b in _world.Buildings.All)
             {
-                if (!Farmland.IsField(b.Type) || !_world.Farmland.Served(ZoneKind.Farmland, b.Origin.X, b.Origin.Y)) continue;
+                if (!Farmland.IsField(b.Type) || Lost(b) || !_world.Farmland.Served(ZoneKind.Farmland, b.Origin.X, b.Origin.Y)) continue;
                 var crop = _world.Farmland.CropAt(b.Origin.X, b.Origin.Y);
-                int units = FieldYield(crop, b.Origin.X, b.Origin.Y, bonus);
+                int units = FieldYield(crop, b.Origin.X, b.Origin.Y, bonus + Irrigation(b));
                 var kind = Agriculture.Produce(crop);
                 _world.Stockpile.Add(kind, units);
                 produced[(int)kind] += units;
@@ -203,7 +218,7 @@ namespace MarbleIron.Sim.Food
             var yearly = new int[Kinds];
             foreach (var b in _world.Buildings.All)
             {
-                if (!Farmland.IsPasture(b.Type) || !_world.Farmland.Served(ZoneKind.Pasture, b.Origin.X, b.Origin.Y)) continue;
+                if (!Farmland.IsPasture(b.Type) || Lost(b) || !_world.Farmland.Served(ZoneKind.Pasture, b.Origin.X, b.Origin.Y)) continue;
                 var animal = HerdAt(b);
                 foreach (var o in Agriculture.Outputs(animal))
                     yearly[(int)o.Kind] += o.PerTileYear * Climate.Grazing(animal, b.Origin.X, b.Origin.Y) / 100;
@@ -272,6 +287,7 @@ namespace MarbleIron.Sim.Food
             }
             EatenLastMonth = eaten;
             ShortLastMonth = need - eaten;
+            LastMealDay = _world.Date.Day;
             UpdateVariety(_eatenLastMonth);
         }
 

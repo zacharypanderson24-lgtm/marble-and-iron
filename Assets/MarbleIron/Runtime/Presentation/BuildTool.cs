@@ -37,6 +37,7 @@ namespace MarbleIron.Presentation
             public string[] Extra;                          // buildings of another category shown here too
             public System.Func<BuildingType, bool> Filter;  // which of the category's buildings it shows (null: all)
             public string Hint;                             // one line under the group's name
+            public bool Aqueduct;                           // D50: an Aqueduct drawing button first
         }
 
         /// <summary>The Build window's groups, in order (D43). Trade shows once the catalogue has trade buildings.</summary>
@@ -47,7 +48,7 @@ namespace MarbleIron.Presentation
             new Group { Label = "Farms & food", Category = "agriculture", Kind = GroupKind.Buildings, Hint = "Farms, herds, fishing",
                         Zones = new[] { ("Farmland", ZoneKind.Farmland), ("Pasture", ZoneKind.Pasture) } },
             new Group { Label = "Town services", Category = "civic", Kind = GroupKind.Buildings, Extra = new[] { MarbleIron.Sim.Trade.TradeSystem.MarketId },
-                        Hint = "Water, market, temple, taxes" },   // D47
+                        Hint = "Water, market, temple, taxes", Aqueduct = true },   // D47, D50
             new Group { Label = "Industry", Category = "industrial", Kind = GroupKind.Buildings, Hint = "Quarries, mines, timber",
                         Filter = t => !MarbleIron.Sim.Economy.Workshops.IsWorkshop(t) && !MarbleIron.Sim.Economy.Storage.IsStorage(t) && !t.Id.Contains("Warehouse"),
                         Zones = new[] { ("Quarry ground", ZoneKind.QuarryArea) } },
@@ -130,7 +131,7 @@ namespace MarbleIron.Presentation
             if (zoneTool == null) zoneTool = FindAnyObjectByType<ZoneTool>();
             if (zoneTool != null) zoneTool.Reported = r => { if (!r.Accepted) Say(r.Reason, 2.5f); else if (game.Clock.Speed == GameSpeed.Paused) Say("Zoned: homes grow when the game is unpaused", 2.5f); else if (World.Roads.Count == 0 && zoneTool.Zone.Density() != HousingDensity.None) Say("Homes need a road beside the zone: draw one from Build, Roads", 3.5f); };
             if (roadTool == null) roadTool = FindAnyObjectByType<RoadTool>();
-            if (roadTool != null) roadTool.Reported = r => { if (!r.Accepted) Say(r.Reason, 2.5f); else if (game.Clock.Speed == GameSpeed.Paused) Say("Ordered: the road appears when the game is unpaused", 2.5f); };
+            if (roadTool != null) roadTool.Reported = r => { if (!r.Accepted) Say(r.Reason, 2.5f); else if (game.Clock.Speed == GameSpeed.Paused) Say(roadTool.Aqueduct ? "Ordered: the aqueduct appears when the game is unpaused" : "Ordered: the road appears when the game is unpaused", 2.5f); };
             if (wallTool == null) wallTool = FindAnyObjectByType<WallTool>();
             if (wallTool != null) wallTool.Reported = r => { if (!r.Accepted) Say(r.Reason, 2.5f); else if (game.Clock.Speed == GameSpeed.Paused) Say("Ordered: it is built when the game is unpaused", 2.5f); };
         }
@@ -473,6 +474,7 @@ namespace MarbleIron.Presentation
                 what += _hasSpot && !_spotOk && !string.IsNullOrEmpty(_spotReason) ? $"\n<color=#ff9c80><size=13>{_spotReason}</size></color>"
                     : "\n<size=13>" + (TouchOnly ? "Tap a spot beside a road" : "Click a spot beside a road") + (Services.IsService(_selected) ? "; the gold frame shows its reach" : "") + "</size>";
             }
+            else if (Roading && roadTool.Aqueduct) what = "Drawing an <b>aqueduct</b>: " + (TouchOnly ? "drag a finger" : "drag") + "\n<size=13>Start at a spring house; water shows in the channel where it flows</size>";
             else if (Roading) what = "Drawing <b>roads</b>: " + (TouchOnly ? "drag a finger" : "drag");
             else if (Walling) what = wallTool.Kind == WallKind.None ? "Removing <b>walls</b>: drag over them" : $"Drawing <b>{WallMap.Name(wallTool.Kind)}</b>: drag";
             else if (Zoning) what = ZoneName(zoneTool.Zone, zoneTool.Level) + ": " + (TouchOnly ? "drag a finger" : "drag");
@@ -567,6 +569,15 @@ namespace MarbleIron.Presentation
             FillItems();
         }
 
+        /// <summary>Takes up the road brush as the aqueduct brush (D50).</summary>
+        private void StartAqueduct()
+        {
+            if (roadTool == null) return;
+            Cancel();
+            roadTool.Begin(aqueduct: true);
+            Say(TouchOnly ? "Drag a finger from a spring house to draw the aqueduct" : "Drag from a spring house to draw the aqueduct; Esc to stop", 3f);
+        }
+
         private void DrawHousing(float x, float y, float iw)
         {
             // Rows: houses (low density) and apartments (dense), each with levels 1–4; Unzone and the demand below.
@@ -649,16 +660,24 @@ namespace MarbleIron.Presentation
         {
             int columns = ItemColumns(pw), perPage = columns * ItemRows(pw);
             float cw = (iw - (columns - 1) * Pad) / columns;
-            int zones = g.Zones?.Length ?? 0, count = zones + _items.Count;
+            int draws = g.Aqueduct && roadTool != null ? 1 : 0;
+            int zones = draws + (g.Zones?.Length ?? 0), count = zones + _items.Count;
             _pages = Mathf.Max(1, (count + perPage - 1) / perPage);
             _page = Mathf.Clamp(_page, 0, _pages - 1);
             if (count == 0) GUI.Label(new Rect(x, y, iw, ItemHeight), "Nothing to build here yet.", _left);
             for (int k = _page * perPage, slot = 0; k < Mathf.Min(count, (_page + 1) * perPage); k++, slot++)
             {
                 var r = new Rect(x + (slot % columns) * (cw + Pad), y + (slot / columns) * (ItemHeight + Pad), cw, ItemHeight);
+                if (k < draws)
+                {
+                    GUI.color = new Color(0.7f, 0.85f, 1f);
+                    if (GUI.Button(r, "<b>Aqueduct</b> (draw)\n<size=11>Carries water from a spring house</size>", _itemButton)) StartAqueduct();
+                    GUI.color = Color.white;
+                    continue;
+                }
                 if (k < zones)
                 {
-                    var (label, zone) = g.Zones[k];
+                    var (label, zone) = g.Zones[k - draws];
                     GUI.color = (Color)ZoneTool.ColorFor(zone, 1) * 0.5f + Color.white * 0.5f;
                     if (GUI.Button(r, label, _button)) StartZone(zone, 1);
                     GUI.color = Color.white;
@@ -721,6 +740,7 @@ namespace MarbleIron.Presentation
                     && (Groups[_group].Filter == null || Groups[_group].Filter(bt))
                     && (cat != "defence" || ShowDefencePiece(e.id))
                     && !e.id.StartsWith("agr_field_")   // fields grow on farmland; they aren't placed
+                    && !e.id.StartsWith("civ_1x1_Aqueduct_") && e.id != "civ_1x1_Well"   // D50: aqueducts are drawn; wells are gone
                     && !e.id.StartsWith("agr_pasture_") && !e.id.StartsWith("agr_herd_")   // D28: pasture and herds grow on pasture,
                     && !e.id.StartsWith("agr_vineyard_") && !e.id.StartsWith("agr_olivegrove_"))   // vineyards and groves on farmland
                     _items.Add(e);

@@ -47,7 +47,13 @@ namespace MarbleIron.Sim
         /// <summary>People by class, their demand for homes, and the monthly history. Null only in bare test worlds without terrain.</summary>
         public Population Population { get; }
 
-        /// <summary>Wells, markets, temples and the rest reaching homes; goods handed out and taxes (D47). Null only in bare test worlds without terrain.</summary>
+        /// <summary>Aqueduct tiles (D50). Null only in bare test worlds without terrain.</summary>
+        public AqueductMap Aqueducts { get; }
+
+        /// <summary>Spring houses, aqueducts, cisterns and fountains: the Roman water supply (D50). Null only in bare test worlds without terrain.</summary>
+        public WaterSupply Water { get; }
+
+        /// <summary>Fountains, markets, temples and the rest reaching homes; goods handed out and taxes (D47). Null only in bare test worlds without terrain.</summary>
         public Services Services { get; }
 
         /// <summary>Ores, stone, marble, clay and salt in the ground (D27). Null only in bare test worlds without terrain.</summary>
@@ -100,6 +106,15 @@ namespace MarbleIron.Sim
 
         /// <summary>Road tiles ordered and not laid yet (packed y &lt;&lt; 32 | x), so a building ordered beside them is accepted (D48).</summary>
         internal System.Collections.Generic.HashSet<long> PlannedRoads { get; } = new System.Collections.Generic.HashSet<long>();
+        /// <summary>Aqueduct tiles ordered and not laid yet, so a fountain or cistern ordered beside them is accepted (D50).</summary>
+        internal System.Collections.Generic.HashSet<long> PlannedAqueducts { get; } = new System.Collections.Generic.HashSet<long>();
+
+        /// <summary>
+        /// A building is at work: a road touches it (D48) and the besiegers hold none of its ground (D45, D50).
+        /// Farms, herds, fishing, mines, workshops and services all stop on lost ground until it is retaken.
+        /// </summary>
+        public bool Usable(Buildings.Building b) =>
+            Roads != null && Roads.Touches(b) && (Control == null || !Control.AnyEnemy(b.Origin.X, b.Origin.Y, b.Footprint));
 
         /// <summary>The settlement's stores of every resource. Never null.</summary>
         public Stockpile Stockpile { get; } = new Stockpile();
@@ -119,10 +134,13 @@ namespace MarbleIron.Sim
                 Control = new ControlMap(terrain);
                 Buildings.Control = Control;
                 Buildings.Walls = Walls;
+                Aqueducts = new AqueductMap(terrain);
+                Buildings.Aqueducts = Aqueducts;
                 Zones = new ZoneMap(terrain);
                 Housing = new Housing(this);
                 Farmland = new Farmland(this);
                 Population = new Population(this);
+                Water = new WaterSupply(this);
                 Services = new Services(this);
                 Deposits = DepositGenerator.Generate(seed, terrain);
                 Extraction = new Extraction(this);

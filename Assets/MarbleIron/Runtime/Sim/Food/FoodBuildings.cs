@@ -27,7 +27,7 @@ namespace MarbleIron.Sim.Food
         public static int MonthlyCatch(World world, Building b)
         {
             var kind = Gathers(b.Type);
-            if (kind == ResourceKind.None || !world.Farmland.HasRoad(b)) return 0;
+            if (kind == ResourceKind.None || !world.Usable(b)) return 0;   // D50: nothing comes in from lost ground
             var map = world.Terrain;
             int cx = b.Origin.X + b.Footprint / 2, cy = b.Origin.Y + b.Footprint / 2;
             int reach = kind == ResourceKind.Fish ? FishingReach : kind == ResourceKind.Game ? HuntingReach : GatheringReach;
