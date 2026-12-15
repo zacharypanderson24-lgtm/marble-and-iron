@@ -28,14 +28,16 @@ namespace MarbleIron.Sim.Geography
         public bool IsPlayerHome { get; internal set; }
         /// <summary>Day it was founded; 0 for those that were there at the start.</summary>
         public int FoundedDay { get; internal set; }
+        /// <summary>Walls raised on your orders (D52), 0–5; they stay if it leaves your realm.</summary>
+        public int Fortification { get; internal set; }
         /// <summary>Grain paid to the overlord last month.</summary>
         public int TributePaid { get; internal set; }
         /// <summary>Grain received from direct tributaries last month.</summary>
         public int TributeReceived { get; internal set; }
         /// <summary>The tutorial's practice town (D46): a small free village close to home, held by a handful of men.</summary>
         public bool Practice { get; internal set; }
-        /// <summary>Walls raised on your orders (D52), 0–5; they stay if it leaves your realm.</summary>
-        public int Fortification { get; internal set; }
+        /// <summary>What drives its rulers (D51). A realm acts by its capital's. Set with <see cref="WorldPolitics.SetPersonality"/>.</summary>
+        public Personality Personality { get; internal set; }
 
         public bool IsIndependent => OverlordId < 0;
 
@@ -71,6 +73,7 @@ namespace MarbleIron.Sim.Geography
         private ushort[] _territory;
         private int _territoryRevision = -1;
         private readonly Pcg32 _rng;
+        private readonly ulong _seed;
 
         public IReadOnlyList<MapSettlement> Settlements => List;
         public int PlayerHomeId { get; internal set; }
@@ -80,10 +83,27 @@ namespace MarbleIron.Sim.Geography
         internal WorldPolitics(WorldMap map, ulong seed)
         {
             _map = map;
+            _seed = seed;
             _rng = new Pcg32(StableHash.Combine(seed, 1), RandomStreams.WorldPolitics);
         }
 
         internal Pcg32 Rng => _rng;
+        internal WorldMap Map => _map;
+
+        /// <summary>Gives a settlement its starting personality (D51): from the seed and its id, never from a random stream.</summary>
+        internal void AssignPersonality(MapSettlement s) =>
+            s.Personality = s.Practice ? Personality.Devout : Personalities.Initial(_seed, s, _map.IsCoast(s.Cell.X, s.Cell.Y));
+
+        /// <summary>Changes what drives a settlement's rulers (D51), e.g. a town that revolts under an ambitious governor (D52).</summary>
+        public void SetPersonality(MapSettlement s, Personality p)
+        {
+            if (s == null || s.Personality == p) return;
+            s.Personality = p;
+            Touch();
+        }
+
+        /// <summary>What drives a realm: its capital's personality.</summary>
+        public Personality PersonalityOf(MapSettlement s) => RealmOf(s).Personality;
         internal void Touch() => Revision++;
 
         // ---- Questions ------------------------------------------------------------------------
@@ -272,6 +292,7 @@ namespace MarbleIron.Sim.Geography
                         if (Nearest(x, y, MinSpacing - 1) != null) continue;
                         var s = AddSettlement(x, y, SettlementKind.Village, PracticeTownSize, -1, world.Date.Day);
                         s.Practice = true;
+                        s.Personality = Personality.Devout;   // it never marches on anyone
                         return s;
                     }
             return null;
@@ -334,6 +355,8 @@ namespace MarbleIron.Sim.Geography
                 RegionId = _map.RegionId(x, y), Kind = kind, Size = size, OverlordId = overlordId, FoundedDay = day,
             };
             List.Add(s);
+            if (overlordId >= 0) s.Personality = RealmOf(s).Personality;   // settlers share their rulers' ways
+            else AssignPersonality(s);
             Touch();
             return s;
         }
