@@ -15,13 +15,16 @@ namespace MarbleIron.Presentation
         private CameraController _camera;
 
         /// <summary>The panel's width in GUI units, so the key numbers can keep clear of it.</summary>
-        public const float Width = 380f;
+        public const float Width = 420f;
         private const float RowHeight = 40f;
 
-        private static readonly string[] SpeedLabels = { "||", ">", ">>", ">>>" };
+        /// <summary>Pause, then each speed as a multiple of normal (D16: 2, 6 and 20 days a second). Keys 1–4 pick them; Space pauses.</summary>
+        private static readonly string[] SpeedLabels = { "Pause", "1×", "3×", "10×" };
         private GUIStyle _label, _button, _small;
         private float _fps;
         private bool _view, _timing;
+        private GameSpeed _resume = GameSpeed.Normal;
+        private GUIStyle _banner, _pause;
 
         private void Awake()
         {
@@ -36,8 +39,14 @@ namespace MarbleIron.Presentation
             float dt = Time.unscaledDeltaTime;
             if (dt > 0) _fps = _fps == 0 ? 1 / dt : _fps * 0.95f + (1 / dt) * 0.05f;
             if (Input.GetKeyDown(KeyCode.F3)) _timing = !_timing;
-            if (Input.GetKeyDown(KeyCode.Space) && game != null && !MainMenu.AnyOpen)
-                game.Clock.Speed = game.Clock.Speed == GameSpeed.Paused ? GameSpeed.Normal : GameSpeed.Paused;
+            if (game == null || MainMenu.AnyOpen) return;
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                if (game.Clock.Speed == GameSpeed.Paused) game.Clock.Speed = _resume;
+                else { _resume = game.Clock.Speed; game.Clock.Speed = GameSpeed.Paused; }
+            }
+            for (int i = 0; i < SpeedLabels.Length; i++)
+                if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)) game.Clock.Speed = (GameSpeed)i;
         }
 
         private void OnGUI()
@@ -52,6 +61,9 @@ namespace MarbleIron.Presentation
                 _small = new GUIStyle(_label) { fontSize = 12 };
                 _small.normal.textColor = new Color(0.82f, 0.82f, 0.82f);
                 _button = new GUIStyle(GUI.skin.button) { fontSize = 15 };
+                _pause = new GUIStyle(GUI.skin.button) { fontSize = 13 };
+                _banner = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                _banner.normal.textColor = new Color(1f, 0.9f, 0.6f);
             }
             float scale = Hud.Scale;
             Hud.Begin(scale);
@@ -74,8 +86,8 @@ namespace MarbleIron.Presentation
             {
                 var speed = (GameSpeed)i;
                 GUI.color = game.Clock.Speed == speed ? Hud.Lit : Color.white;
-                if (GUI.Button(new Rect(x, y, 42, RowHeight), SpeedLabels[i], _button)) game.Clock.Speed = speed;
-                x += 46;
+                if (GUI.Button(new Rect(x, y, 52, RowHeight), SpeedLabels[i], i == 0 ? _pause : _button)) game.Clock.Speed = speed;
+                x += 54;
             }
             GUI.color = _view ? Hud.Lit : Color.white;
             if (canView && GUI.Button(new Rect(x + 4, y, box.xMax - x - 12, RowHeight), "View", _button)) _view = !_view;
@@ -95,6 +107,16 @@ namespace MarbleIron.Presentation
                     if (GUI.Button(new Rect(x + 3 * (bw + 4), y, bw, RowHeight), "Turn >", _button)) _camera.Turn(1);
                 }
                 y += RowHeight + 6;
+            }
+            // Paused: say so in the middle of the screen, since orders wait for the clock (a common surprise).
+            if (game.Clock.Speed == GameSpeed.Paused && Hud.Open == HudPanel.None)
+            {
+                var size = Hud.Begin(scale);
+                var b = new Rect(size.x * 0.5f - 180f, Hud.TopRow + 4f, 360f, 30f);
+                GUI.color = new Color(0, 0, 0, 0.6f);
+                GUI.DrawTexture(b, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.Label(b, "Paused: orders happen when time runs" + (Input.mousePresent ? " (Space)" : ""), _banner);
             }
             if (_timing) GUI.Label(new Rect(box.x + 8, y - 2, Width - 16, 20), $"{_fps:F0} fps · tick {game.AverageTickMs:F2} ms · F3 hides", _small);
         }

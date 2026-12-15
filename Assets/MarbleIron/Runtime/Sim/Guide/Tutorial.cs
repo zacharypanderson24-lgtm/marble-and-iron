@@ -87,7 +87,7 @@ namespace MarbleIron.Sim.Guide
                 "You don't place houses one by one: you mark land for homes and people build there. Press Build, then Housing, choose Houses level 1, and drag along both sides of your road.",
                 TutorialGoal.HousingZone, "Build", "Housing"),
             new TutorialStep("Wait for settlers",
-                "Homes grow on zoned land next to a road while people want to move in. Speed up time with the >> or >>> button at the top left and watch for the first house.",
+                "Homes grow on zoned land next to a road while people want to move in. Speed up time with the 3× or 10× button at the top left (keys 1 to 4; Space pauses) and watch for the first house.",
                 TutorialGoal.Home),
             new TutorialStep("Dig a well",
                 "Homes hold only half their people without water nearby. Press Build, then Town services, and place a Well touching your road among the houses. Every building needs a road beside it. Tap a home any time to see what it still wants.",

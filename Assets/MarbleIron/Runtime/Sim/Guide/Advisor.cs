@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using MarbleIron.Sim.Buildings;
+using MarbleIron.Sim.Economy;
+
+namespace MarbleIron.Sim.Guide
+{
+    /// <summary>One piece of advice: what is wrong (or what to do next) and where to fix it.</summary>
+    public sealed class Advice
+    {
+        public string Text { get; }
+        /// <summary>The dock window that fixes it ("Build", "Food", "People"...), or null.</summary>
+        public string Window { get; }
+        /// <summary>For Build: the group of the Build window to open ("Town services", "Roads"...).</summary>
+        public string BuildGroup { get; }
+        /// <summary>True for problems that cost the town (hunger, cut-off buildings); false for next steps.</summary>
+        public bool Urgent { get; }
+
+        public Advice(string text, string window, string buildGroup, bool urgent)
+        {
+            Text = text; Window = window; BuildGroup = buildGroup; Urgent = urgent;
+        }
+
+        public override string ToString() => Text;
+    }
+
+    /// <summary>
+    /// The town's advisor (UX pass, 2026-12-15): reads the world and says, most pressing first, what is holding the
+    /// town back and which button fixes it: hunger, buildings without a road, homes lacking water or a temple,
+    /// people who want homes, no taxes, full stores, idle workshops; on empty land, where to start. Engine-free so
+    /// every rule is tested; the HUD shows the first few as buttons that open the right window.
+    /// </summary>
+    public static class Advisor
+    {
+        public static List<Advice> For(World world, int max = 3)
+        {
+            var list = new List<Advice>();
+            if (world?.Buildings == null) return list;
+            void Add(Advice a) { if (list.Count < max) list.Add(a); }
+
+            var pop = world.Population;
+            int people = pop?.Total ?? 0;
+
+            // Where to start.
+            if (world.Roads.Count == 0) { Add(new Advice("Start with a road: everything in a town needs one", "Build", "Roads", false)); return list; }
+            if (!HasHomes(world)) Add(new Advice("Zone land for homes beside your road", "Build", "Housing", false));
+
+            // Hunger.
+            var food = world.Food;
+            if (food != null && people > 0)
+            {
+                if (food.ShortLastMonth > 0) Add(new Advice($"{food.ShortLastMonth} people went hungry: zone farmland by a farmhouse, or build fishing huts", "Build", "Farms & food", true));
+                else if (food.MonthsOfFood < 3 && food.ForecastYear < people * GameDateMonths) Add(new Advice($"Food lasts only {food.MonthsOfFood} months: grow more", "Build", "Farms & food", true));
+            }
+
+            // Buildings without a road (D48).
+            int cutOff = 0;
+            foreach (var b in world.Buildings.All)
+                if (BuildingInfo.NeedsRoad(b.Type) && !world.Roads.Touches(b)) cutOff++;
+            if (cutOff > 0) Add(new Advice(cutOff == 1 ? "A building has no road, so it does nothing: draw one that touches it" : $"{cutOff} buildings have no road, so they do nothing: draw roads that touch them", "Build", "Roads", true));
+
+            // Homes lacking needs (D47): the need most homes lack, service needs before goods.
+            if (world.Services != null)
+            {
+                int bestNeed = -1, bestHomes = 0;
+                var totals = new int[Services.NeedCount];
+                for (int level = 1; level <= Housing.MaxLevel; level++)
+                {
+                    var c = world.Services.MissingByNeed(level);
+                    for (int n = 0; n < Services.NeedCount; n++) totals[n] += c[n];
+                }
+                for (int n = 0; n < Services.NeedCount; n++)
+                    if (totals[n] > bestHomes) { bestHomes = totals[n]; bestNeed = n; }
+                if (bestNeed >= 0)
+                {
+                    var need = (Need)bestNeed;
+                    bool goods = Services.IsGoods(need);
+                    Add(new Advice($"{bestHomes} {(bestHomes == 1 ? "home lacks" : "homes lack")} {Services.Name(need).ToLowerInvariant()}: build {Services.Provider(need)}",
+                        "Build", goods ? "Workshops" : "Town services", false));
+                }
+            }
+
+            // People who want homes and have no zoned land.
+            if (pop != null)
+                for (int c = 0; c < Population.ClassCount; c++)
+                    if (pop.NeedsZoning((SocialClass)c))
+                    {
+                        Add(new Advice($"{Population.ClassNames[c]} want homes: zone level {c + 1} housing by a road", "Build", "Housing", false));
+                        break;
+                    }
+
+            // Taxes.
+            if (world.Services != null && world.Services.TaxLastMonth == 0 && world.Services.TaxMissedLastMonth > 0)
+                Add(new Advice("No taxes come in: build a forum or tax office near your homes", "Build", "Town services", false));
+
+            // Full stores.
+            if (world.Storage != null)
+                foreach (var s in Storage.Kinds)
+                    if (world.Storage.Used(s) > 0 && world.Storage.Free(s) == 0)
+                    {
+                        Add(new Advice($"The {Storage.Name(s).ToLowerInvariant()} store is full, so work stops: build {StoreFor(s)}", "Build", "Storage", true));
+                        break;
+                    }
+
+            // Idle workshops.
+            foreach (var b in world.Buildings.All)
+            {
+                var recipes = Workshops.RecipesFor(b.Type);
+                if (recipes.Count == 0 || !world.Roads.Touches(b)) continue;
+                if (!recipes.TrueForAll(r => world.Stockpile.Amount(r.Input) < r.InputPerBatch)) continue;
+                Add(new Advice($"{BuildingInfo.Name(b.Type)} is idle: no {string.Join(" or ", recipes.ConvertAll(r => ResourceKinds.Name(r.Input).ToLowerInvariant()))}", "Resources", null, false));
+                break;
+            }
+            return list;
+        }
+
+        private const int GameDateMonths = 12;
+
+        private static bool HasHomes(World world)
+        {
+            if (world.Zones != null && world.Zones.ZonedCount > 0) return true;
+            foreach (var b in world.Buildings.All) if (b.Type.IsHousing) return true;
+            return false;
+        }
+
+        private static string StoreFor(StorageKind s) => s switch
+        {
+            StorageKind.Food => "a granary",
+            StorageKind.Wood => "a woodyard",
+            StorageKind.Stone => "a stoneyard",
+            StorageKind.Metal => "a strongroom",
+            _ => "a warehouse",
+        };
+    }
+}
