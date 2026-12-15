@@ -35,21 +35,29 @@ namespace MarbleIron.Presentation
             public GroupKind Kind;
             public (string label, ZoneKind zone)[] Zones;   // work land zoned from this group, before its buildings
             public string[] Extra;                          // buildings of another category shown here too
+            public System.Func<BuildingType, bool> Filter;  // which of the category's buildings it shows (null: all)
+            public string Hint;                             // one line under the group's name
         }
 
         /// <summary>The Build window's groups, in order (D43). Trade shows once the catalogue has trade buildings.</summary>
         private static readonly Group[] Groups =
         {
-            new Group { Label = "Roads", Kind = GroupKind.Roads },
-            new Group { Label = "Housing", Kind = GroupKind.Housing },
-            new Group { Label = "Farms & food", Category = "agriculture", Kind = GroupKind.Buildings,
+            new Group { Label = "Roads", Kind = GroupKind.Roads, Hint = "Every building needs one" },
+            new Group { Label = "Housing", Kind = GroupKind.Housing, Hint = "Zone land; homes grow" },
+            new Group { Label = "Farms & food", Category = "agriculture", Kind = GroupKind.Buildings, Hint = "Farms, herds, fishing",
                         Zones = new[] { ("Farmland", ZoneKind.Farmland), ("Pasture", ZoneKind.Pasture) } },
-            new Group { Label = "Industry", Category = "industrial", Kind = GroupKind.Buildings,
+            new Group { Label = "Town services", Category = "civic", Kind = GroupKind.Buildings, Extra = new[] { MarbleIron.Sim.Trade.TradeSystem.MarketId },
+                        Hint = "Water, market, temple, taxes" },   // D47
+            new Group { Label = "Industry", Category = "industrial", Kind = GroupKind.Buildings, Hint = "Quarries, mines, timber",
+                        Filter = t => !MarbleIron.Sim.Economy.Workshops.IsWorkshop(t) && !MarbleIron.Sim.Economy.Storage.IsStorage(t) && !t.Id.Contains("Warehouse"),
                         Zones = new[] { ("Quarry ground", ZoneKind.QuarryArea) } },
-            new Group { Label = "Town services", Category = "civic", Kind = GroupKind.Buildings, Extra = new[] { MarbleIron.Sim.Trade.TradeSystem.MarketId } },   // D47
-            new Group { Label = "Defence", Category = "defence", Kind = GroupKind.Buildings },
-            new Group { Label = "Walls", Kind = GroupKind.Walls },
-            new Group { Label = "Trade", Category = "commerce", Kind = GroupKind.Buildings },
+            new Group { Label = "Workshops", Category = "industrial", Kind = GroupKind.Buildings, Hint = "Planks, metal, goods",
+                        Filter = t => MarbleIron.Sim.Economy.Workshops.IsWorkshop(t) },
+            new Group { Label = "Storage", Category = "industrial", Kind = GroupKind.Buildings, Hint = "Room for what you make",
+                        Filter = t => MarbleIron.Sim.Economy.Storage.IsStorage(t) || t.Id.Contains("Warehouse") },
+            new Group { Label = "Defence", Category = "defence", Kind = GroupKind.Buildings, Hint = "Towers, barracks, arms" },
+            new Group { Label = "Walls", Kind = GroupKind.Walls, Hint = "Draw walls and gates" },
+            new Group { Label = "Trade", Category = "commerce", Kind = GroupKind.Buildings, Hint = "Market, caravans, ships" },
         };
 
         /// <summary>The wall brush's pieces (D36), in the order the Walls tab shows them.</summary>
@@ -427,7 +435,7 @@ namespace MarbleIron.Presentation
                 _button = new GUIStyle(GUI.skin.button) { fontSize = 15, wordWrap = true };
                 _smallButton = new GUIStyle(GUI.skin.button) { fontSize = 12, wordWrap = true };
                 _itemButton = new GUIStyle(GUI.skin.button) { fontSize = 14, wordWrap = true, richText = true };
-                _groupButton = new GUIStyle(GUI.skin.button) { fontSize = 17, fontStyle = FontStyle.Bold, wordWrap = true };
+                _groupButton = new GUIStyle(GUI.skin.button) { fontSize = 17, fontStyle = FontStyle.Bold, wordWrap = true, richText = true };
                 _label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
                 _label.normal.textColor = Color.white;
                 _left = new GUIStyle(_label) { alignment = TextAnchor.MiddleLeft, richText = true };
@@ -531,7 +539,8 @@ namespace MarbleIron.Presentation
                 {
                     int gi = groups[i];
                     var r = new Rect(x + (i % (int)Columns) * (cw + Pad), y + (i / (int)Columns) * (CellH + Pad), cw, CellH);
-                    if (GUI.Button(r, Groups[gi].Label, _groupButton)) OpenGroup(gi);
+                    var grp = Groups[gi];
+                    if (GUI.Button(r, grp.Hint != null ? $"{grp.Label}\n<size=11>{grp.Hint}</size>" : grp.Label, _groupButton)) OpenGroup(gi);
                 }
             }
             else if (g.Kind == GroupKind.Housing) DrawHousing(x, y, iw);
@@ -694,7 +703,7 @@ namespace MarbleIron.Presentation
                 bool show = g.Kind == GroupKind.Roads ? roadTool != null
                     : g.Kind == GroupKind.Housing ? zoneTool != null
                     : g.Kind == GroupKind.Walls ? wallTool != null
-                    : HasCategory(g.Category) || (g.Zones != null && zoneTool != null);
+                    : g.Filter != null ? HasMatching(g) : HasCategory(g.Category) || (g.Zones != null && zoneTool != null);
                 if (show) _visible.Add(i);
             }
             return _visible;
@@ -708,7 +717,8 @@ namespace MarbleIron.Presentation
             if (_group < 0 || catalog == null || Groups[_group].Kind != GroupKind.Buildings) return;
             string cat = Groups[_group].Category;
             foreach (var e in catalog.Entries)
-                if (BuildingCatalog.IsPlaceable(e) && e.category == cat && World.BuildingTypes.TryGet(e.id, out _)
+                if (BuildingCatalog.IsPlaceable(e) && e.category == cat && World.BuildingTypes.TryGet(e.id, out var bt)
+                    && (Groups[_group].Filter == null || Groups[_group].Filter(bt))
                     && (cat != "defence" || ShowDefencePiece(e.id))
                     && !e.id.StartsWith("agr_field_")   // fields grow on farmland; they aren't placed
                     && !e.id.StartsWith("agr_pasture_") && !e.id.StartsWith("agr_herd_")   // D28: pasture and herds grow on pasture,
@@ -720,6 +730,14 @@ namespace MarbleIron.Presentation
                     var e = catalog.Find(id);
                     if (e != null && World.BuildingTypes.TryGet(id, out _) && !_items.Contains(e)) _items.Add(e);
                 }
+        }
+
+        private bool HasMatching(Group g)
+        {
+            if (catalog == null || World == null) return false;
+            foreach (var e in catalog.Entries)
+                if (e != null && e.category == g.Category && World.BuildingTypes.TryGet(e.id, out var t) && g.Filter(t)) return true;
+            return g.Zones != null && zoneTool != null;
         }
 
         private bool HasCategory(string category)
