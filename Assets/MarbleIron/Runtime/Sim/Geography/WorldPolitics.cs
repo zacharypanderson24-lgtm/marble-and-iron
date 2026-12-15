@@ -32,6 +32,8 @@ namespace MarbleIron.Sim.Geography
         public int TributePaid { get; internal set; }
         /// <summary>Grain received from direct tributaries last month.</summary>
         public int TributeReceived { get; internal set; }
+        /// <summary>The tutorial's practice town (D46): a small free village close to home, held by a handful of men.</summary>
+        public bool Practice { get; internal set; }
 
         public bool IsIndependent => OverlordId < 0;
 
@@ -232,6 +234,42 @@ namespace MarbleIron.Sim.Geography
             TakeGrain(world.Stockpile, FoundFood);
             world.Stockpile.TryTake(ResourceKind.Stone, FoundStone);
             return AddSettlement(x, y, SettlementKind.Village, NewVillageSize, overlordId, world.Date.Day);
+        }
+
+        /// <summary>Size of the tutorial's practice town (D46).</summary>
+        public const int PracticeTownSize = 60;
+
+        /// <summary>The tutorial's practice town (D46), or null if there is none yet.</summary>
+        public MapSettlement PracticeTown
+        {
+            get { foreach (var s in List) if (s.Practice) return s; return null; }
+        }
+
+        /// <summary>
+        /// Places the tutorial's practice town (D46): a small free village on open land 3–8 cells (24–64 km) from
+        /// home, the nearest such spot, searched ring by ring in a fixed order so a seed always gives the same one.
+        /// Returns the existing one if it is already there, or null if no spot is free.
+        /// </summary>
+        internal MapSettlement AddPracticeTown(World world)
+        {
+            var existing = PracticeTown;
+            if (existing != null) return existing;
+            var home = PlayerHome.Cell;
+            for (int r = MinSpacing; r <= 8; r++)
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;   // this ring only
+                        int x = home.X + dx, y = home.Y + dy;
+                        if (!_map.InBounds(x, y) || _map.IsWater(x, y)) continue;
+                        var t = _map.Terrain(x, y);
+                        if (t == MapTerrain.Mountains || t == MapTerrain.Desert) continue;
+                        if (Nearest(x, y, MinSpacing - 1) != null) continue;
+                        var s = AddSettlement(x, y, SettlementKind.Village, PracticeTownSize, -1, world.Date.Day);
+                        s.Practice = true;
+                        return s;
+                    }
+            return null;
         }
 
         /// <summary>The defence you must beat to take <paramref name="target"/>: less with a good Envoy (D42), as some submit without a fight.</summary>

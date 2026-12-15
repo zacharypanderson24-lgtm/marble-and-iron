@@ -68,7 +68,7 @@ namespace MarbleIron.Presentation
             Hud.Panel(dock);
             float x = dock.x + Gap, y = dock.y + Gap;
             bool building = Hud.IsOpen(HudPanel.Build) || (buildTool != null && buildTool.Busy && !buildTool.Demolishing);
-            if (DockButton(ref x, y, "Build", building))
+            if (DockButton(ref x, y, "Build", building, hint: HudPanel.Build))
             {
                 if (building) { buildTool?.Cancel(); Hud.Close(); }
                 else { buildTool?.Cancel(); Hud.Show(HudPanel.Build); }
@@ -83,7 +83,7 @@ namespace MarbleIron.Presentation
             foreach (var (panel, label) in Windows)
             {
                 if (!Hud.IsProvided(panel)) continue;
-                if (DockButton(ref x, y, label, Hud.IsOpen(panel)))
+                if (DockButton(ref x, y, label, Hud.IsOpen(panel), hint: panel))
                 {
                     buildTool?.Cancel();
                     Hud.Toggle(panel);
@@ -94,9 +94,9 @@ namespace MarbleIron.Presentation
             DrawKeyNumbers(world, Hud.Scale);
         }
 
-        private bool DockButton(ref float x, float y, string label, bool lit, Color? litColour = null)
+        private bool DockButton(ref float x, float y, string label, bool lit, Color? litColour = null, HudPanel hint = HudPanel.None)
         {
-            GUI.color = lit ? litColour ?? Hud.Lit : Color.white;
+            GUI.color = lit ? litColour ?? Hud.Lit : hint != HudPanel.None && Hud.Hint == hint ? Hud.HintColour : Color.white;
             bool pressed = GUI.Button(new Rect(x, y, ButtonWidth, ButtonHeight), label, _button);
             x += ButtonWidth + Gap;
             return pressed;

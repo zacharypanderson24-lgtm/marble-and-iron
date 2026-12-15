@@ -24,6 +24,12 @@ namespace MarbleIron.Presentation
 
         public static HudPanel Open { get; private set; }
 
+        /// <summary>The dock button the tutorial points at (D46), which pulses; None for none.</summary>
+        public static HudPanel Hint { get; set; }
+
+        /// <summary>The hint colour for this frame: a slow pulse between white and <see cref="Lit"/>.</summary>
+        public static Color HintColour => Color.Lerp(Color.white, new Color(0.55f, 1f, 0.55f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f));
+
         private static readonly HashSet<HudPanel> Provided = new HashSet<HudPanel>();
 
         /// <summary>Opens <paramref name="panel"/> (closing whatever else was open), or closes it if it was open.</summary>
@@ -82,6 +88,6 @@ namespace MarbleIron.Presentation
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetOnPlay() { Open = HudPanel.None; Provided.Clear(); }
+        private static void ResetOnPlay() { Open = HudPanel.None; Hint = HudPanel.None; Provided.Clear(); }
     }
 }

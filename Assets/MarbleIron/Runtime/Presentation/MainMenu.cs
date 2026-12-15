@@ -5,7 +5,7 @@ namespace MarbleIron.Presentation
 {
     /// <summary>
     /// The main menu: shown at start and from the Menu button. New world with a random seed, or a typed
-    /// seed to replay a map; Resume. Pauses the clock while open. Dev-quality IMGUI until 1.10.
+    /// seed to replay a map; Resume; Tutorial (D46). Pauses the clock while open. Dev-quality IMGUI until 1.10.
     /// </summary>
     public sealed class MainMenu : MonoBehaviour
     {
@@ -134,7 +134,7 @@ namespace MarbleIron.Presentation
             GUI.DrawTexture(new Rect(-safe.x / scale, -top / scale, Screen.width / scale, Screen.height / scale), Texture2D.whiteTexture);
             GUI.color = old;
 
-            float pw = Mathf.Min(420f, w - 24f), ph = 400f;
+            float pw = Mathf.Min(420f, w - 24f), ph = 462f;
             var panel = new Rect((w - pw) * 0.5f, Mathf.Max(12f, (h - ph) * 0.5f), pw, ph);
             GUI.Box(panel, GUIContent.none);
             GUI.Box(panel, GUIContent.none);
@@ -159,6 +159,15 @@ namespace MarbleIron.Presentation
             y += 30f;
 
             if (GUI.Button(new Rect(x, y, iw, 52f), _firstTime ? "Play this world" : "Resume", _bigButton)) Close();
+            y += 62f;
+
+            // The tutorial (D46): starts by itself the first time; this replays it in the current world.
+            if (GUI.Button(new Rect(x, y, iw, 44f), "Tutorial", _button))
+            {
+                Close();
+                var tutorial = FindAnyObjectByType<TutorialPanel>();
+                if (tutorial != null) tutorial.Begin();
+            }
         }
     }
 }
