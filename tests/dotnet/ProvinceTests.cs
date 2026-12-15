@@ -151,6 +151,7 @@ namespace MarbleIron.Tests
             Assert.That(!w.Politics.InPlayerRealm(v), "he took the town");
             Assert.That(v.IsIndependent, "free of you");
             Assert.Equal(v.Id, rebel.RebelOf, "he rules it");
+            Assert.Equal(Personality.Conqueror, v.Personality, "and it acts as he would: a conqueror (D51)");
             Assert.That(!w.Court.Living.Contains(rebel) && w.Court.Rebels.Contains(rebel), "he left your court");
             Assert.That(rebel.Post.IsNone, "no post");
             Assert.That(!sim.Submit(new AppointCommand(rebel.Id, Post.Council(Seat.Steward))).Accepted, "a rebel can't be appointed");

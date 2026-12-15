@@ -353,6 +353,7 @@ namespace MarbleIron.Sim.Geography
         {
             var gov = _world.Court.GovernorOf(s.Id);
             s.OverlordId = -1;
+            Politics.SetPersonality(s, RebelPersonality(gov.Temperament));   // the town now acts as he would (D51)
             Politics.Touch();
             _world.Court.Rebel(gov, s);
             AddNews($"{gov.Name}, your {Temperaments.Name(gov.Temperament).ToLowerInvariant()} governor, has risen and rules {s.Name} against you.");
@@ -370,6 +371,16 @@ namespace MarbleIron.Sim.Geography
             AddNews(back ? $"The people of {s.Name} have risen and gone back to {p.Settlements[old].Name}." : $"The people of {s.Name} have risen and thrown off your rule.");
             if (gov != null) _world.Court.Dismiss(gov.Id, $"Fled {s.Name} when its people rose");
         }
+
+        /// <summary>How a town acts once a governor of this temperament rules it against you (D51 personalities).</summary>
+        public static Personality RebelPersonality(Temperament t) => t switch
+        {
+            Temperament.Ambitious => Personality.Conqueror,
+            Temperament.Greedy => Personality.Raider,
+            Temperament.Proud => Personality.Schemer,
+            Temperament.Pious => Personality.Devout,
+            _ => Personality.Builder,
+        };
 
         private void AddNews(string text)
         {
