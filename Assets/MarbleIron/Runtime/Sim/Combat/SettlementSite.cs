@@ -137,13 +137,23 @@ namespace MarbleIron.Sim.Combat
             };
         }
 
+        /// <summary>Men holding the tutorial's practice town (D46). PROVISIONAL.</summary>
+        public const int PracticeDefenders = 6;
+
         /// <summary>The garrison a settlement of this size and kind turns out (one in six), and its armed citizens (one in ten).</summary>
+
         public static List<GroupSpec> Defenders(MapSettlement target)
         {
             var pattern = new List<UnitKind> { UnitKind.Militia, UnitKind.Slingers };
             if (target.Kind != SettlementKind.Village) { pattern.Add(UnitKind.Spearmen); pattern.Add(UnitKind.Archers); }
             if (target.Kind == SettlementKind.City) pattern.Add(UnitKind.HeavyInfantry);
             var list = new List<GroupSpec>();
+            // The tutorial's practice town (D46): a few watchmen and no townsmen, so a first militia can take it.
+            if (target.Practice)
+            {
+                list.Add(new GroupSpec($"{target.Name} watch", UnitKind.Militia, PracticeDefenders, Battle.CitizenMorale, 0));
+                return list;
+            }
             int men = Math.Min(900, Math.Max(20, target.Size / 6)), i = 0;
             while (men >= 10)
             {

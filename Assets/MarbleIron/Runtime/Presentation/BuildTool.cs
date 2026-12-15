@@ -162,6 +162,21 @@ namespace MarbleIron.Presentation
             RefreshPreview();
         }
 
+        /// <summary>
+        /// Opens the Build window at the group with this label ("Roads", "Housing", "Farms & food"...); Roads
+        /// takes up the road tool straight away, as pressing it does. Used by the tutorial's Show me (D46).
+        /// Returns false if the group isn't shown (nothing in the catalogue for it).
+        /// </summary>
+        public bool ShowGroup(string label)
+        {
+            Cancel();
+            Hud.Show(HudPanel.Build);
+            foreach (int gi in VisibleGroups())
+                if (Groups[gi].Label == label) { OpenGroup(gi); return true; }
+            _group = -1;
+            return false;
+        }
+
         public void StartDemolish()
         {
             StopZoning();
