@@ -26,7 +26,7 @@ namespace MarbleIron.Presentation
         private static readonly string[] TabNames = { "Council", "Governors", "Generals", "People" };
         private const float Big = 96f, Small = 48f;   // 2x and 1x the 48 px portraits
 
-        private bool _open { get => HudLayout.IsOpen(this); set => HudLayout.SetOpen(this, value); }
+        private bool _open { get => Hud.IsOpen(HudPanel.Court); set { if (value) Hud.Show(HudPanel.Court); else if (Hud.IsOpen(HudPanel.Court)) Hud.Close(); } }
         private Tab _tab;
         private Vector2 _scroll, _pickScroll;
         private Post _picking;
@@ -46,8 +46,11 @@ namespace MarbleIron.Presentation
             if (game == null) game = FindAnyObjectByType<GameBootstrap>();
         }
 
+        private void OnEnable() => Hud.Provide(HudPanel.Court);
+
         private void OnDisable()
         {
+            Hud.Withdraw(HudPanel.Court);
             PointerBlock.Clear(this);
             PointerBlock.Clear(_panelKey);
         }
@@ -56,7 +59,7 @@ namespace MarbleIron.Presentation
         {
             var sim = game != null ? game.Simulation : null;
             var court = sim?.World.Court;
-            if (court == null || MainMenu.AnyOpen || sim.World.Battle != null) { OnDisable(); return; }
+            if (court == null || MainMenu.AnyOpen || sim.World.Battle != null) { PointerBlock.Clear(this); PointerBlock.Clear(_panelKey); return; }
             float scale = Mathf.Max(1f, Screen.dpi / 160f);
             if (_button == null)
             {
@@ -73,15 +76,10 @@ namespace MarbleIron.Presentation
             GUI.matrix = Matrix4x4.TRS(new Vector3(safe.x, Screen.height - safe.yMax, 0), Quaternion.identity, Vector3.one * scale);
             float w = safe.width / scale, h = safe.height / scale;
 
-            // The button, under the Army button.
-            var br = HudLayout.RightButton(w, HudLayout.CourtSlot);
-            PointerBlock.Set(this, ToScreen(br, safe, scale));
-            GUI.color = _open ? new Color(1f, 0.85f, 0.4f) : Color.white;
-            if (GUI.Button(br, "Court", _button)) Toggle();
-            GUI.color = Color.white;
+            // Opened from the dock (D43).
             if (!_open) { PointerBlock.Clear(_panelKey); return; }
 
-            var panel = HudLayout.Window(w, h, 720f, 640f);
+            var panel = Hud.Window(new Vector2(w, h), 720f, 640f);
             float pw = panel.width, ph = panel.height;
             PointerBlock.Set(_panelKey, ToScreen(panel, safe, scale));
             GUI.Box(panel, GUIContent.none);

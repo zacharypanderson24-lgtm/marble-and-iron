@@ -71,7 +71,7 @@ namespace MarbleIron.Presentation
                 _speed = 1;
                 _accum = 0;
                 _mode = OrderKind.Advance;
-                if (battle != null) { Hook(); FirstSelection(); Say(battle.Kind == BattleKind.Raid ? "Raiders are coming! Select a group, pick an order, tap the map." : "Select a group, pick an order, tap the map. Rams go for gates, ladders for walls.", 5f); }
+                if (battle != null) { Hook(); FirstSelection(); Say(battle.Kind == BattleKind.Raid ? "Raiders are coming! Select a group, pick an order, tap the map." : (battle.Kind == BattleKind.Expedition ? $"Your army reaches {battle.TargetName}. Take the forum to conquer it. " : "") + "Select a group, pick an order, tap the map. Rams go for gates, ladders for walls.", 5f); }
                 else { Unhook(); PointerBlock.Clear(_topKey); PointerBlock.Clear(_leftKey); PointerBlock.Clear(_endKey); }
             }
             if (battle == null || battle.Finished || Speeds[_speed] == 0) return;
@@ -89,7 +89,7 @@ namespace MarbleIron.Presentation
         private void OnTapped(Vector2 screen, int button)
         {
             var b = _battle;
-            var map = World?.Terrain;
+            var map = b?.Site.Terrain;
             if (b == null || b.Finished || map == null || PointerBlock.Contains(screen)) return;
             if (!GroundPick.ScreenToTile(viewCamera, map, screen, out var tile) || !b.InField(tile.X, tile.Y)) return;
             var there = b.GroupAt(tile.X, tile.Y);
@@ -139,7 +139,7 @@ namespace MarbleIron.Presentation
             var r = new Rect((w - tw) * 0.5f, 6, tw, 92);
             PointerBlock.Set(_topKey, ToScreen(r, safe, scale));
             GUI.Box(r, GUIContent.none); GUI.Box(r, GUIContent.none);
-            string what = b.Kind == BattleKind.Raid ? "Raid on your town: you defend" : "Siege exercise: you attack";
+            string what = b.Kind == BattleKind.Raid ? "Raid on your town: you defend" : b.Kind == BattleKind.Expedition ? $"Attack on {b.TargetName}: take the forum" : "Siege exercise: you attack";
             GUI.Label(new Rect(r.x + 10, r.y + 4, tw - 20, 26), what, _title);
             int you = b.MenLeft(b.PlayerSide), them = b.MenLeft(b.PlayerSide == Side.Attackers ? Side.Defenders : Side.Attackers);
             int secondsLeft = (Battle.StepLimit - b.Step) * 2;
@@ -219,7 +219,7 @@ namespace MarbleIron.Presentation
         private void DrawLabels(Battle b, Rect safe, float scale)
         {
             var cam = viewCamera;
-            var map = World?.Terrain;
+            var map = b.Site.Terrain;
             if (cam == null || map == null) return;
             foreach (var g in b.Groups)
             {
@@ -246,7 +246,7 @@ namespace MarbleIron.Presentation
             GUI.Box(r, GUIContent.none); GUI.Box(r, GUIContent.none); GUI.Box(r, GUIContent.none);
             GUI.Label(new Rect(r.x + 16, r.y + 12, pw - 32, 30), won ? "Victory" : "Defeat", _title);
             GUI.Label(new Rect(r.x + 16, r.y + 46, pw - 32, 120), b.Summary, new GUIStyle(_label) { wordWrap = true });
-            if (GUI.Button(new Rect(r.x + 16, r.yMax - 56, pw - 32, 44), "Return to the city", _button)) b.Close();
+            if (GUI.Button(new Rect(r.x + 16, r.yMax - 56, pw - 32, 44), b.IsAway ? "Back to the city" : "Return to the city", _button)) b.Close();
         }
 
         private static string OrderName(OrderKind o) => o switch

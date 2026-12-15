@@ -1789,6 +1789,82 @@
    ]
   },
   {
+   "id": "com_2x2_Market",
+   "category": "commerce",
+   "footprint": 2,
+   "triangles": 4823,
+   "vertices": 10182,
+   "trianglesOriginal": 10740,
+   "source": "public_works_v1/commerce/market/market.glb",
+   "boundsMin": [
+    -0.99,
+    -0.002,
+    -0.99
+   ],
+   "boundsMax": [
+    0.99,
+    0.5037,
+    0.99
+   ]
+  },
+  {
+   "id": "com_3x3_Caravanserai",
+   "category": "commerce",
+   "footprint": 3,
+   "triangles": 7531,
+   "vertices": 15588,
+   "trianglesOriginal": 17256,
+   "source": "public_works_v1/commerce/caravanserai/caravanserai.glb",
+   "boundsMin": [
+    -1.49,
+    0.0,
+    -1.49
+   ],
+   "boundsMax": [
+    1.49,
+    1.269,
+    1.49
+   ]
+  },
+  {
+   "id": "com_3x3_Harbour",
+   "category": "commerce",
+   "footprint": 3,
+   "triangles": 6780,
+   "vertices": 14204,
+   "trianglesOriginal": 14058,
+   "source": "public_works_v1/commerce/harbour/harbour.glb",
+   "boundsMin": [
+    -1.5,
+    -0.25,
+    -1.3208
+   ],
+   "boundsMax": [
+    1.5,
+    1.0276,
+    1.499
+   ]
+  },
+  {
+   "id": "com_3x3_Shipyard",
+   "category": "commerce",
+   "footprint": 3,
+   "triangles": 6830,
+   "vertices": 13491,
+   "trianglesOriginal": 13744,
+   "source": "public_works_v1/commerce/shipyard/shipyard.glb",
+   "boundsMin": [
+    -1.5,
+    -0.395,
+    -1.355
+   ],
+   "boundsMax": [
+    1.5,
+    0.8076,
+    1.499
+   ]
+  },
+  {
    "id": "def_1x1_Ditch_00",
    "category": "defence",
    "footprint": 1,
@@ -4617,6 +4693,63 @@
     0.9405,
     1.9859,
     0.9205
+   ]
+  },
+  {
+   "id": "ship_Coaster",
+   "category": "ship",
+   "footprint": 1,
+   "triangles": 1535,
+   "vertices": 3269,
+   "trianglesOriginal": 2702,
+   "source": "public_works_v1/commerce/coaster/coaster.glb",
+   "boundsMin": [
+    -0.245,
+    -0.0685,
+    -0.4985
+   ],
+   "boundsMax": [
+    0.245,
+    0.72,
+    0.4581
+   ]
+  },
+  {
+   "id": "ship_Galley",
+   "category": "ship",
+   "footprint": 2,
+   "triangles": 1938,
+   "vertices": 3921,
+   "trianglesOriginal": 3718,
+   "source": "public_works_v1/commerce/galley/galley.glb",
+   "boundsMin": [
+    -0.615,
+    -0.0704,
+    -0.92
+   ],
+   "boundsMax": [
+    0.615,
+    0.74,
+    0.9364
+   ]
+  },
+  {
+   "id": "ship_Merchantman",
+   "category": "ship",
+   "footprint": 2,
+   "triangles": 2867,
+   "vertices": 5779,
+   "trianglesOriginal": 4070,
+   "source": "public_works_v1/commerce/merchantman/merchantman.glb",
+   "boundsMin": [
+    -0.476,
+    -0.13,
+    -0.9892
+   ],
+   "boundsMax": [
+    0.476,
+    1.43,
+    0.98
    ]
   },
   {

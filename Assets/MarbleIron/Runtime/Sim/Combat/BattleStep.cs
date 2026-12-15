@@ -417,7 +417,7 @@ namespace MarbleIron.Sim.Combat
             var tb = World(b);
             int c = Terrain.TerrainMovement.StepCost(_map, ta.X, ta.Y, tb.X, tb.Y);
             if (c == Terrain.TerrainMovement.Impassable) c = 8;
-            if (_world.Roads != null && _world.Roads.Has(tb.X, tb.Y)) c = Math.Max(4, c - 2);
+            if (Site.Roads != null && Site.Roads.Has(tb.X, tb.Y)) c = Math.Max(4, c - 2);
             var k = _wall[b];
             if (k == WallKind.Ditch) c += 24;
             else if (WallMap.IsBarrier(k)) c += _wallHp[b] <= 0 ? 16 : k == WallKind.Rampart && side == Side.Attackers ? 32 : 6;

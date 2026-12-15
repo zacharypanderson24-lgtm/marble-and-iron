@@ -11,7 +11,7 @@ namespace MarbleIron.Presentation
     /// tile, one per quarter of the tile, from the tile's tree count. GPU-instanced per 16×16 chunk, culled per
     /// chunk, rebuilt when a chunk's stamp moves (a building clears its trees). Species, spot, turn and size
     /// come from a stable hash of the tile, so the forest looks the same every run. The lower slopes of mountain
-    /// ranges also get a few scenery pines (<see cref="TerrainRelief.MountainTrees"/>, D43).
+    /// ranges also get a few scenery pines (<see cref="TerrainRelief.MountainTrees"/>, D44).
     /// Read-only: it never changes the simulation.
     /// </summary>
     public sealed class TreesView : MonoBehaviour
@@ -112,6 +112,8 @@ namespace MarbleIron.Presentation
 
         private void LateUpdate()
         {
+            var current = game != null ? game.Shown?.Terrain : null;
+            if (current != null && _map != null && current != _map) Show(current);   // an expedition's battlefield, and back (D39)
             if (_map == null || _species.Count == 0 || _material == null || viewCamera == null) return;
             float size = viewCamera.orthographicSize;
             // The terrain tints forest tiles only while the trees themselves are hidden.
@@ -161,7 +163,7 @@ namespace MarbleIron.Presentation
             }
             foreach (var l in chunk.PerSpecies) l.Clear();
             float lo = float.MaxValue, hi = float.MinValue;
-            var buildings = game != null ? game.Simulation?.World.Buildings : null;
+            var buildings = game != null ? game.Shown?.Buildings : null;
             for (int y = cy * n; y < (cy + 1) * n; y++)
                 for (int x = cx * n; x < (cx + 1) * n; x++)
                 {

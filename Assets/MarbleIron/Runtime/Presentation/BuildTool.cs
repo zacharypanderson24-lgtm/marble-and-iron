@@ -26,11 +26,29 @@ namespace MarbleIron.Presentation
         [SerializeField] private RoadTool roadTool;
         [SerializeField] private WallTool wallTool;
 
-        private const string ZoningTab = "zoning", RoadsTab = "roads", WallsTab = "walls";
-        private static readonly (string label, string category)[] Tabs =
+        private enum GroupKind { Roads, Housing, Buildings, Walls }
+
+        /// <summary>A group in the Build window: a catalogue category, or one of the drawing tools.</summary>
+        private sealed class Group
         {
-            ("Roads", RoadsTab), ("Zoning", ZoningTab), ("Farms", "agriculture"), ("Industry", "industrial"),
-            ("Civic", "civic"), ("Defence", "defence"), ("Walls", WallsTab),
+            public string Label, Category;
+            public GroupKind Kind;
+            public (string label, ZoneKind zone)[] Zones;   // work land zoned from this group, before its buildings
+        }
+
+        /// <summary>The Build window's groups, in order (D43). Trade shows once the catalogue has trade buildings.</summary>
+        private static readonly Group[] Groups =
+        {
+            new Group { Label = "Roads", Kind = GroupKind.Roads },
+            new Group { Label = "Housing", Kind = GroupKind.Housing },
+            new Group { Label = "Farms & food", Category = "agriculture", Kind = GroupKind.Buildings,
+                        Zones = new[] { ("Farmland", ZoneKind.Farmland), ("Pasture", ZoneKind.Pasture) } },
+            new Group { Label = "Industry", Category = "industrial", Kind = GroupKind.Buildings,
+                        Zones = new[] { ("Quarry ground", ZoneKind.QuarryArea) } },
+            new Group { Label = "Civic", Category = "civic", Kind = GroupKind.Buildings },
+            new Group { Label = "Defence", Category = "defence", Kind = GroupKind.Buildings },
+            new Group { Label = "Walls", Kind = GroupKind.Walls },
+            new Group { Label = "Trade", Category = "commerce", Kind = GroupKind.Buildings },
         };
 
         /// <summary>The wall brush's pieces (D36), in the order the Walls tab shows them.</summary>
@@ -52,10 +70,10 @@ namespace MarbleIron.Presentation
             return !masked && !id.EndsWith("Gatehouse");
         }
 
-        private const float BarHeight = 52f, ItemHeight = 46f, ItemWidth = 150f, Pad = 6f;
+        private const float ItemHeight = 46f, ItemWidth = 150f, Pad = 6f;
 
         private CameraController _controller;
-        private int _tab = -1, _page;
+        private int _group = -1, _page;
         private bool _demolish;
         private BuildingType _selected;
         private int _rotation;
@@ -71,11 +89,16 @@ namespace MarbleIron.Presentation
         private string _ghostId;
         private GameObject _outline;
         private Mesh _outlineMesh;
-        private GUIStyle _button, _label;
+        private GUIStyle _button, _label, _left, _title, _groupButton;
         private readonly List<BuildingCatalog.Entry> _items = new List<BuildingCatalog.Entry>();
 
         public BuildingType Selected => _selected;
         public bool Demolishing => _demolish;
+
+        /// <summary>A tool is in hand: placing, demolishing, zoning, drawing roads or walls.</summary>
+        public bool Busy => _selected != null || _demolish || Zoning || Roading || Walling;
+
+        private bool _busyLastFrame;
 
         private World World => game != null && game.Simulation != null ? game.Simulation.World : null;
         private TerrainMap Map => World?.Terrain;
@@ -96,7 +119,7 @@ namespace MarbleIron.Presentation
         private void HookZoneTool()
         {
             if (zoneTool == null) zoneTool = FindAnyObjectByType<ZoneTool>();
-            if (zoneTool != null) zoneTool.Reported = r => { if (!r.Accepted) Say(r.Reason, 2.5f); else if (game.Clock.Speed == GameSpeed.Paused) Say("Zoned: homes grow when the game is unpaused", 2.5f); else if (World.Roads.Count == 0 && zoneTool.Zone.Density() != HousingDensity.None) Say("Homes need a road beside the zone: draw one from the Roads tab", 3.5f); };
+            if (zoneTool != null) zoneTool.Reported = r => { if (!r.Accepted) Say(r.Reason, 2.5f); else if (game.Clock.Speed == GameSpeed.Paused) Say("Zoned: homes grow when the game is unpaused", 2.5f); else if (World.Roads.Count == 0 && zoneTool.Zone.Density() != HousingDensity.None) Say("Homes need a road beside the zone: draw one from Build, Roads", 3.5f); };
             if (roadTool == null) roadTool = FindAnyObjectByType<RoadTool>();
             if (roadTool != null) roadTool.Reported = r => { if (!r.Accepted) Say(r.Reason, 2.5f); else if (game.Clock.Speed == GameSpeed.Paused) Say("Ordered: the road appears when the game is unpaused", 2.5f); };
             if (wallTool == null) wallTool = FindAnyObjectByType<WallTool>();
@@ -173,6 +196,13 @@ namespace MarbleIron.Presentation
                 _controller = viewCamera.GetComponent<CameraController>();
                 if (_controller != null) _controller.Tapped += OnTapped;
             }
+            // Opening another window puts the tool away (Demolish closes the windows and keeps its own state).
+            if (Busy && !_demolish && Hud.Open != HudPanel.Build) Cancel();
+            if (_demolish && Hud.Open != HudPanel.None) Cancel();
+            // Esc with a tool in hand puts it away and returns to the Build window (zone, road and wall tools
+            // stop themselves); Esc with the window empty-handed closes it.
+            if (Input.GetKeyDown(KeyCode.Escape) && !_busyLastFrame && !Busy && Hud.IsOpen(HudPanel.Build) && !MainMenu.AnyOpen) Hud.Close();
+
             bool active = _selected != null || _demolish;
             if (!active) return;
 
@@ -268,6 +298,7 @@ namespace MarbleIron.Presentation
 
         private void LateUpdate()
         {
+            _busyLastFrame = Busy;
             // The world may change under a resting preview (a building lands at the tick boundary).
             if (_selected != null && _hasSpot && World != null)
             {
@@ -332,187 +363,204 @@ namespace MarbleIron.Presentation
             OutlineMesh.Build(_outlineMesh, Map, _origin, f, color);
         }
 
-        // ---- Build bar ----
+        // ---- Build menu (D43) ----
+        // The dock's Build button opens a grid of groups; a group shows its buildings (or zones, roads, walls);
+        // picking one shrinks the window to a one-line strip (what, Turn, Back, Done) so the map stays clear.
 
         private void OnGUI()
         {
-            if (MainMenu.AnyOpen || (World != null && World.Battle != null)) { PointerBlock.Clear(this); if (World?.Battle != null) Cancel(); return; }   // no building during a battle (D37)
+            if (MainMenu.AnyOpen || (World != null && World.Battle != null) || (game != null && game.Visiting != null)) { PointerBlock.Clear(this); if (World?.Battle != null || game?.Visiting != null) Cancel(); return; }   // no building during a battle (D37) or while looking at another town   // no building during a battle (D37)
             if (World == null || World.BuildingTypes.Count == 0)
             {
                 if (World != null && catalog == null)
                 {
-                    GUI.Label(new Rect(10, Screen.height - 30, 600, 24), "No building catalogue: run Marble & Iron > Setup > Rebuild Building Catalog");
+                    GUI.Label(new Rect(10, Screen.height - 120, 600, 24), "No building catalogue: run Marble & Iron > Setup > Rebuild Building Catalog");
                 }
                 return;
             }
-            float scale = Mathf.Max(1f, Screen.dpi / 160f);
             if (_button == null)
             {
                 _button = new GUIStyle(GUI.skin.button) { fontSize = 15, wordWrap = true };
                 _smallButton = new GUIStyle(GUI.skin.button) { fontSize = 12, wordWrap = true };
+                _groupButton = new GUIStyle(GUI.skin.button) { fontSize = 17, fontStyle = FontStyle.Bold, wordWrap = true };
                 _label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
                 _label.normal.textColor = Color.white;
+                _left = new GUIStyle(_label) { alignment = TextAnchor.MiddleLeft, richText = true };
+                _title = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold };
+                _title.normal.textColor = new Color(0.96f, 0.9f, 0.76f);
             }
-            var safe = Screen.safeArea;
-            float width = safe.width / scale;
-            // GUI space: origin top left. Put the bar on the safe area's bottom edge.
-            float bottomGui = (Screen.height - safe.yMin) / scale;
-            GUI.matrix = Matrix4x4.TRS(new Vector3(safe.x, 0, 0), Quaternion.identity, Vector3.one * scale);
+            float scale = Hud.Scale;
+            var size = Hud.Begin(scale);
+            float bottom = size.y - Hud.DockSpace;   // the dock's top edge
+            float top;
 
-            bool open = _tab >= 0;
-            float panel = !open ? 0f : Tabs[_tab].category == ZoningTab ? 3 * (ItemHeight + Pad) : ItemHeight + Pad;
-            float total = BarHeight + panel + 30f;
-            // Input coordinates: origin bottom left, pixels.
-            PointerBlock.Set(this, new Rect(safe.x, safe.yMin, safe.width, (BarHeight + panel) * scale));
-
-            float y = bottomGui - BarHeight;
-            GUI.Box(new Rect(0, y, width, BarHeight), GUIContent.none);
-            float bw = Mathf.Min(120f, (width - Pad * (Tabs.Length + 4)) / (Tabs.Length + 3));
-            float x = Pad;
-            for (int i = 0; i < Tabs.Length; i++)
-            {
-                if (Tabs[i].category == "defence" && !HasCategory("defence")) continue;
-                bool lit = _tab == i || (Tabs[i].category == RoadsTab && Roading);
-                GUI.color = lit ? new Color(1f, 0.85f, 0.4f) : Color.white;
-                if (GUI.Button(new Rect(x, y + 4, bw, BarHeight - 8), Tabs[i].label, _button))
-                {
-                    Cancel();   // switching tabs puts the current tool away
-                    _message = null;   // and its hint with it
-                    _tab = _tab == i ? -1 : i;
-                    _page = 0;
-                    FillItems();
-                    if (_tab == i && Tabs[i].category == RoadsTab && roadTool != null)
-                    {
-                        _tab = -1;   // no item row: the tab itself is the tool
-                        roadTool.Begin();
-                        Say(Input.touchSupported && !Input.mousePresent ? "Drag a finger to draw a road; two fingers move the map" : "Drag to draw a road; right-drag moves the map; Esc to stop", 3f);
-                    }
-                }
-                x += bw + Pad;
-            }
-            GUI.color = _demolish ? new Color(1f, 0.5f, 0.4f) : Color.white;
-            if (GUI.Button(new Rect(x, y + 4, bw, BarHeight - 8), "Demolish", _button))
-            {
-                if (_demolish) Cancel(); else { StartDemolish(); _tab = -1; }
-            }
-            x += bw + Pad;
-            GUI.color = Color.white;
-            if (_selected != null && GUI.Button(new Rect(x, y + 4, bw, BarHeight - 8), "Turn (R)", _button)) Rotate();
-            x += bw + Pad;
-            if ((_selected != null || _demolish || Zoning || Roading || Walling) && GUI.Button(new Rect(x, y + 4, bw, BarHeight - 8), "Done", _button)) { Cancel(); _tab = -1; }
-
-            if (open && Tabs[_tab].category == WallsTab) DrawWallRow(width, y);
-            else if (open && Tabs[_tab].category == ZoningTab)
-            {
-                // Rows: houses (low density) and apartments (dense), each with levels 1–4; then farmland and
-                // quarry ground; Unzone on the right.
-                float iy = y - 3 * (ItemHeight + Pad);
-                GUI.Box(new Rect(0, iy - 2, width, 3 * (ItemHeight + Pad)), GUIContent.none);
-                float rowLabel = 104f, zw = Mathf.Min(ItemWidth * 0.62f, (width - rowLabel - 3 * Pad - 100f) / 4f - Pad);
-                for (int row = 0; row < 2; row++)
-                {
-                    var zone = row == 0 ? ZoneKind.LowDensityHousing : ZoneKind.DenseHousing;
-                    float ry = iy + row * (ItemHeight + Pad);
-                    GUI.Label(new Rect(Pad, ry, rowLabel, ItemHeight), row == 0 ? "Houses" : "Apartments", _label);
-                    float ix = Pad + rowLabel;
-                    for (int level = 1; level <= Housing.MaxLevel; level++)
-                    {
-                        bool on = Zoning && zoneTool.Zone == zone && zoneTool.Level == level;
-                        GUI.color = on ? new Color(1f, 0.85f, 0.4f) : (Color)ZoneTool.ColorFor(zone, level) * 0.5f + Color.white * 0.5f;
-                        if (GUI.Button(new Rect(ix, ry, zw, ItemHeight), "Level " + level, _button))
-                        {
-                            if (on) Cancel();
-                            else if (zoneTool != null) { Cancel(); zoneTool.Begin(zone, level); Say(DragHint, 3f); }
-                        }
-                        ix += zw + Pad;
-                    }
-                }
-                {
-                    float ry = iy + 2 * (ItemHeight + Pad);
-                    GUI.Label(new Rect(Pad, ry, rowLabel, ItemHeight), "Work land", _label);
-                    float ix = Pad + rowLabel;
-                    float ww = (4 * (zw + Pad)) / 3f - Pad;   // three buttons in the four level columns
-                    foreach (var (label, zone) in new[] { ("Farmland", ZoneKind.Farmland), ("Pasture", ZoneKind.Pasture), ("Quarry ground", ZoneKind.QuarryArea) })
-                    {
-                        bool on = Zoning && zoneTool.Zone == zone;
-                        GUI.color = on ? new Color(1f, 0.85f, 0.4f) : (Color)ZoneTool.ColorFor(zone, 1) * 0.5f + Color.white * 0.5f;
-                        if (GUI.Button(new Rect(ix, ry, ww, ItemHeight), label, _button))
-                        {
-                            if (on) Cancel();
-                            else if (zoneTool != null)
-                            {
-                                Cancel(); zoneTool.Begin(zone, 1);
-                                Say(zone == ZoneKind.Farmland ? "Farmland: pick a crop on the right; within 16×16 tiles of a farmhouse that has a road"
-                                    : zone == ZoneKind.Pasture ? "Pasture: pick a herd on the right; within 16×16 tiles of a livestock farm that has a road"
-                                    : "Quarry ground: within 16×16 tiles of a quarry that has a road", 3.5f);
-                            }
-                        }
-                        ix += ww + Pad;
-                    }
-                }
-                bool unzoning = Zoning && zoneTool.Zone == ZoneKind.None;
-                GUI.color = unzoning ? new Color(1f, 0.85f, 0.4f) : Color.white;
-                float ux = Pad + rowLabel + 4 * (zw + Pad);
-                if (GUI.Button(new Rect(ux, iy, width - ux - Pad, ItemHeight), "Unzone", _button))
-                {
-                    if (unzoning) Cancel();
-                    else if (zoneTool != null) { Cancel(); zoneTool.Begin(ZoneKind.None, 0); Say(DragHint, 3f); }
-                }
-                GUI.color = Color.white;
-                GUI.Label(new Rect(ux, iy + ItemHeight + Pad, width - ux - Pad, ItemHeight), HomesSummary(), _label);
-            }
-            else if (open)
-            {
-                float iy = y - ItemHeight - Pad;
-                GUI.Box(new Rect(0, iy - 2, width, ItemHeight + Pad), GUIContent.none);
-                int perPage = Mathf.Max(1, (int)((width - 2 * 44f - 4 * Pad) / (ItemWidth + Pad)));
-                int pages = Mathf.Max(1, (_items.Count + perPage - 1) / perPage);
-                _page = Mathf.Clamp(_page, 0, pages - 1);
-                GUI.enabled = _page > 0;
-                if (GUI.Button(new Rect(Pad, iy, 44f, ItemHeight), "<", _button)) _page--;
-                GUI.enabled = _page < pages - 1;
-                if (GUI.Button(new Rect(width - 44f - Pad, iy, 44f, ItemHeight), ">", _button)) _page++;
-                GUI.enabled = true;
-                float ix = 44f + 2 * Pad;
-                for (int k = _page * perPage; k < Mathf.Min(_items.Count, (_page + 1) * perPage); k++)
-                {
-                    var e = _items[k];
-                    bool on = _selected != null && _selected.Id == e.id;
-                    GUI.color = on ? new Color(1f, 0.85f, 0.4f) : Color.white;
-                    if (GUI.Button(new Rect(ix, iy, ItemWidth, ItemHeight), $"{Pretty(e.id)} ({e.footprint}×{e.footprint})", _button))
-                    {
-                        if (on) Cancel(); else Select(e.id);
-                    }
-                    ix += ItemWidth + Pad;
-                }
-                GUI.color = Color.white;
-            }
+            if (Busy) top = DrawStrip(size, bottom, scale);
+            else if (Hud.IsOpen(HudPanel.Build)) top = DrawMenu(size, bottom, scale);
+            else { PointerBlock.Clear(this); top = bottom; }
 
             if (_message != null && Time.unscaledTime < _messageUntil)
-                GUI.Label(new Rect(0, bottomGui - total, width, 26), _message, _label);
+            {
+                GUI.color = new Color(0, 0, 0, 0.55f);
+                var m = new Rect(size.x * 0.5f - 300f, top - 34f, 600f, 28f);
+                GUI.DrawTexture(m, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUI.Label(m, _message, _label);
+            }
         }
 
-        /// <summary>The Walls tab's row: one button per piece (greyed with its technology until known), and Remove.</summary>
-        private void DrawWallRow(float width, float y)
+        /// <summary>The one-line strip while a tool is in hand. Returns its top edge.</summary>
+        private float DrawStrip(Vector2 size, float bottom, float scale)
         {
-            float iy = y - ItemHeight - Pad;
-            GUI.Box(new Rect(0, iy - 2, width, ItemHeight + Pad), GUIContent.none);
-            int n = WallPieces.Length + 1;
-            float bw = Mathf.Min(ItemWidth, (width - Pad * (n + 1)) / n), ix = Pad;
+            string what;
+            if (_demolish) what = "Demolish: " + (TouchOnly ? "tap" : "click") + " a building to remove it";
+            else if (_selected != null) what = $"Placing <b>{Pretty(_selected.Id)}</b> ({_selected.Footprint}×{_selected.Footprint})";
+            else if (Roading) what = "Drawing <b>roads</b>: " + (TouchOnly ? "drag a finger" : "drag");
+            else if (Walling) what = wallTool.Kind == WallKind.None ? "Removing <b>walls</b>: drag over them" : $"Drawing <b>{WallMap.Name(wallTool.Kind)}</b>: drag";
+            else if (Zoning) what = ZoneName(zoneTool.Zone, zoneTool.Level) + ": " + (TouchOnly ? "drag a finger" : "drag");
+            else what = "";
+            int buttons = (_selected != null ? 1 : 0) + (_demolish ? 0 : 1) + 1;
+            float bw = 96f, sw = Mathf.Min(size.x - 16f, 380f + buttons * (bw + Pad));
+            var strip = new Rect((size.x - sw) * 0.5f, bottom - ItemHeight - 2 * Pad - 4f, sw, ItemHeight + 2 * Pad);
+            PointerBlock.Set(this, Hud.ToScreen(strip, scale));
+            Hud.Panel(strip);
+            float x = strip.xMax - Pad - bw, y = strip.y + Pad;
+            if (GUI.Button(new Rect(x, y, bw, ItemHeight), "Done", _button)) { Cancel(); Hud.Close(); }
+            x -= bw + Pad;
+            if (!_demolish)
+            {
+                if (GUI.Button(new Rect(x, y, bw, ItemHeight), "Back", _button)) { Cancel(); Hud.Show(HudPanel.Build); }
+                x -= bw + Pad;
+            }
+            if (_selected != null)
+            {
+                if (GUI.Button(new Rect(x, y, bw, ItemHeight), TouchOnly ? "Turn" : "Turn (R)", _button)) Rotate();
+                x -= bw + Pad;
+            }
+            GUI.Label(new Rect(strip.x + 10f, y, x - strip.x - 4f, ItemHeight), what, _left);
+            return strip.y;
+        }
+
+        /// <summary>The Build window: the groups, or the open group's contents. Returns its top edge.</summary>
+        private float DrawMenu(Vector2 size, float bottom, float scale)
+        {
+            var groups = VisibleGroups();
+            if (_group >= Groups.Length) _group = -1;
+            var g = _group >= 0 ? Groups[_group] : null;
+            const float Columns = 4, CellW = 150f, CellH = 64f, Head = 40f;
+            float pw = Mathf.Min(size.x - 16f, Columns * (CellW + Pad) + Pad + 8f);
+            float bodyH;
+            if (g == null) bodyH = Mathf.Ceil(groups.Count / Columns) * (CellH + Pad);
+            else if (g.Kind == GroupKind.Housing) bodyH = 3 * (ItemHeight + Pad) + 24f;
+            else if (g.Kind == GroupKind.Walls) bodyH = Mathf.Ceil((WallPieces.Length + 1) / Columns) * (ItemHeight + Pad);
+            else
+            {
+                int count = _items.Count + (g.Zones?.Length ?? 0), perPage = ItemColumns(pw) * ItemRows(pw);
+                _pages = Mathf.Max(1, (count + perPage - 1) / perPage);
+                bodyH = ItemRows(pw) * (ItemHeight + Pad) + (_pages > 1 ? ItemHeight + Pad : 0f);
+            }
+            float ph = Head + bodyH + Pad + 4f;
+            var panel = new Rect((size.x - pw) * 0.5f, bottom - ph - 4f, pw, ph);
+            PointerBlock.Set(this, Hud.ToScreen(panel, scale));
+            Hud.Panel(panel);
+
+            float x = panel.x + Pad + 4f, y = panel.y + Pad, iw = pw - 2 * Pad - 8f;
+            if (g == null) GUI.Label(new Rect(x + 4f, y, iw, 30f), "Build", _title);
+            else
+            {
+                if (GUI.Button(new Rect(x, y, 84f, 32f), "‹ Back", _button)) { _group = -1; _message = null; }
+                GUI.Label(new Rect(x + 96f, y, iw - 150f, 30f), g.Label, _title);
+            }
+            if (GUI.Button(new Rect(panel.xMax - Pad - 44f, y, 40f, 32f), "X", _button)) { Hud.Close(); return bottom; }
+            y += Head;
+
+            if (g == null)
+            {
+                float cw = (iw - (Columns - 1) * Pad) / Columns;
+                for (int i = 0; i < groups.Count; i++)
+                {
+                    int gi = groups[i];
+                    var r = new Rect(x + (i % (int)Columns) * (cw + Pad), y + (i / (int)Columns) * (CellH + Pad), cw, CellH);
+                    if (GUI.Button(r, Groups[gi].Label, _groupButton)) OpenGroup(gi);
+                }
+            }
+            else if (g.Kind == GroupKind.Housing) DrawHousing(x, y, iw);
+            else if (g.Kind == GroupKind.Walls) DrawWalls(x, y, iw);
+            else DrawItems(g, x, y, iw, pw);
+            GUI.color = Color.white;
+            return panel.y;
+        }
+
+        private void OpenGroup(int gi)
+        {
+            var g = Groups[gi];
+            _message = null;
+            if (g.Kind == GroupKind.Roads)
+            {
+                if (roadTool == null) return;
+                Cancel();
+                roadTool.Begin();
+                Say(TouchOnly ? "Drag a finger to draw a road; two fingers move the map" : "Drag to draw a road; right-drag moves the map; Esc to stop", 3f);
+                return;
+            }
+            _group = gi;
+            _page = 0;
+            FillItems();
+        }
+
+        private void DrawHousing(float x, float y, float iw)
+        {
+            // Rows: houses (low density) and apartments (dense), each with levels 1–4; Unzone and the demand below.
+            float rowLabel = 104f, zw = (iw - rowLabel - 4 * Pad) / 4f;
+            for (int row = 0; row < 2; row++)
+            {
+                var zone = row == 0 ? ZoneKind.LowDensityHousing : ZoneKind.DenseHousing;
+                float ry = y + row * (ItemHeight + Pad);
+                GUI.Label(new Rect(x, ry, rowLabel, ItemHeight), row == 0 ? "Houses" : "Apartments", _left);
+                float ix = x + rowLabel;
+                for (int level = 1; level <= Housing.MaxLevel; level++)
+                {
+                    GUI.color = (Color)ZoneTool.ColorFor(zone, level) * 0.5f + Color.white * 0.5f;
+                    if (GUI.Button(new Rect(ix, ry, zw, ItemHeight), "Level " + level, _button)) StartZone(zone, level);
+                    ix += zw + Pad;
+                }
+            }
+            GUI.color = Color.white;
+            float uy = y + 2 * (ItemHeight + Pad);
+            GUI.Label(new Rect(x, uy, rowLabel, ItemHeight), "Clear", _left);
+            if (GUI.Button(new Rect(x + rowLabel, uy, zw, ItemHeight), "Unzone", _button)) StartZone(ZoneKind.None, 0);
+            GUI.Label(new Rect(x + rowLabel + zw + 2 * Pad, uy - 4f, iw - rowLabel - zw - 2 * Pad, ItemHeight + 28f), HomesSummary(), _left);
+        }
+
+        private void StartZone(ZoneKind zone, int level)
+        {
+            if (zoneTool == null) return;
+            Cancel();
+            zoneTool.Begin(zone, level);
+            Say(zone == ZoneKind.Farmland ? "Farmland: pick a crop on the right; within 16×16 tiles of a farmhouse that has a road"
+                : zone == ZoneKind.Pasture ? "Pasture: pick a herd on the right; within 16×16 tiles of a livestock farm that has a road"
+                : zone == ZoneKind.QuarryArea ? "Quarry ground: within 16×16 tiles of a quarry that has a road"
+                : DragHint, 3.5f);
+        }
+
+        /// <summary>The Walls group: one button per piece (greyed with its technology until known), and Remove.</summary>
+        private void DrawWalls(float x, float y, float iw)
+        {
+            const int Columns = 4;
+            float bw = (iw - (Columns - 1) * Pad) / Columns;
             var research = World.Research;
+            int n = WallPieces.Length + 1;
             for (int i = 0; i < n; i++)
             {
                 var kind = i < WallPieces.Length ? WallPieces[i] : WallKind.None;
                 var tech = WallMap.RequiredTech(kind);
                 bool known = research == null || research.Knows(tech);
-                bool on = Walling && wallTool.Kind == kind;
-                GUI.color = on ? new Color(1f, 0.85f, 0.4f) : known ? (Color)WallTool.ColorFor(kind) * 0.45f + Color.white * 0.55f : new Color(0.6f, 0.6f, 0.6f);
-                string label = kind == WallKind.None ? "Remove" : known ? WallMap.Name(kind) : WallMap.Name(kind) + "\n(" + MarbleIron.Sim.Tech.TechTree.Get(tech).Name + ")";
+                GUI.color = known ? (Color)WallTool.ColorFor(kind) * 0.45f + Color.white * 0.55f : new Color(0.6f, 0.6f, 0.6f);
+                string label = kind == WallKind.None ? "Remove walls" : known ? WallMap.Name(kind) : WallMap.Name(kind) + "\n(" + MarbleIron.Sim.Tech.TechTree.Get(tech).Name + ")";
+                var r = new Rect(x + (i % Columns) * (bw + Pad), y + (i / Columns) * (ItemHeight + Pad), bw, ItemHeight);
                 // Locked pieces carry their technology on a second line, so they use the smaller type to fit.
-                if (GUI.Button(new Rect(ix, iy, bw, ItemHeight), label, known && bw >= 110f ? _button : _smallButton))
+                if (GUI.Button(r, label, known ? _button : _smallButton))
                 {
-                    if (on) Cancel();
-                    else if (!known) Say($"{WallMap.Name(kind)} needs {MarbleIron.Sim.Tech.TechTree.Get(tech).Name}: research it in the Army window", 3f);
+                    if (!known) Say($"{WallMap.Name(kind)} needs {MarbleIron.Sim.Tech.TechTree.Get(tech).Name}: research it in the Army window", 3f);
                     else if (wallTool != null)
                     {
                         Cancel();
@@ -520,16 +568,91 @@ namespace MarbleIron.Presentation
                         Say(kind == WallKind.None ? "Drag over walls to remove them" : WallMap.IsGate(kind) ? "Gates go where a wall crosses a road" : DragHint, 3f);
                     }
                 }
-                ix += bw + Pad;
             }
             GUI.color = Color.white;
         }
 
+        private int _pages = 1;
+
+        private int ItemColumns(float pw) => Mathf.Max(1, (int)((pw - 2 * Pad - 8f + Pad) / (ItemWidth + Pad)));
+
+        /// <summary>Rows of buildings the open group shows on a page: as many as it needs, at most three.</summary>
+        private int ItemRows(float pw)
+        {
+            var g = _group >= 0 ? Groups[_group] : null;
+            int count = _items.Count + (g?.Zones?.Length ?? 0);
+            return Mathf.Clamp((count + ItemColumns(pw) - 1) / ItemColumns(pw), 1, 3);
+        }
+
+        /// <summary>A building group: its zones first (farmland, pasture, quarry ground), then its buildings, in pages.</summary>
+        private void DrawItems(Group g, float x, float y, float iw, float pw)
+        {
+            int columns = ItemColumns(pw), perPage = columns * ItemRows(pw);
+            float cw = (iw - (columns - 1) * Pad) / columns;
+            int zones = g.Zones?.Length ?? 0, count = zones + _items.Count;
+            _pages = Mathf.Max(1, (count + perPage - 1) / perPage);
+            _page = Mathf.Clamp(_page, 0, _pages - 1);
+            if (count == 0) GUI.Label(new Rect(x, y, iw, ItemHeight), "Nothing to build here yet.", _left);
+            for (int k = _page * perPage, slot = 0; k < Mathf.Min(count, (_page + 1) * perPage); k++, slot++)
+            {
+                var r = new Rect(x + (slot % columns) * (cw + Pad), y + (slot / columns) * (ItemHeight + Pad), cw, ItemHeight);
+                if (k < zones)
+                {
+                    var (label, zone) = g.Zones[k];
+                    GUI.color = (Color)ZoneTool.ColorFor(zone, 1) * 0.5f + Color.white * 0.5f;
+                    if (GUI.Button(r, label, _button)) StartZone(zone, 1);
+                    GUI.color = Color.white;
+                    continue;
+                }
+                var e = _items[k - zones];
+                if (GUI.Button(r, $"{Pretty(e.id)} ({e.footprint}×{e.footprint})", _button)) Select(e.id);
+            }
+            if (_pages > 1)
+            {
+                float py = y + ItemRows(pw) * (ItemHeight + Pad);
+                GUI.enabled = _page > 0;
+                if (GUI.Button(new Rect(x, py, 84f, ItemHeight), "‹", _button)) _page--;
+                GUI.enabled = _page < _pages - 1;
+                if (GUI.Button(new Rect(x + iw - 84f, py, 84f, ItemHeight), "›", _button)) _page++;
+                GUI.enabled = true;
+                GUI.Label(new Rect(x + 90f, py, iw - 180f, ItemHeight), $"Page {_page + 1} of {_pages}", _label);
+            }
+        }
+
+        private static string ZoneName(ZoneKind zone, int level) =>
+            zone == ZoneKind.None ? "<b>Unzoning</b>"
+            : zone == ZoneKind.LowDensityHousing ? $"Zoning <b>houses, level {level}</b>"
+            : zone == ZoneKind.DenseHousing ? $"Zoning <b>apartments, level {level}</b>"
+            : zone == ZoneKind.Farmland ? "Zoning <b>farmland</b>"
+            : zone == ZoneKind.Pasture ? "Zoning <b>pasture</b>"
+            : zone == ZoneKind.QuarryArea ? "Zoning <b>quarry ground</b>"
+            : "Zoning";
+
+        private static bool TouchOnly => Input.touchSupported && !Input.mousePresent;
+
+        /// <summary>The groups the Build window shows: building groups only when the catalogue has something in them.</summary>
+        private List<int> VisibleGroups()
+        {
+            _visible.Clear();
+            for (int i = 0; i < Groups.Length; i++)
+            {
+                var g = Groups[i];
+                bool show = g.Kind == GroupKind.Roads ? roadTool != null
+                    : g.Kind == GroupKind.Housing ? zoneTool != null
+                    : g.Kind == GroupKind.Walls ? wallTool != null
+                    : HasCategory(g.Category) || (g.Zones != null && zoneTool != null);
+                if (show) _visible.Add(i);
+            }
+            return _visible;
+        }
+
+        private readonly List<int> _visible = new List<int>();
+
         private void FillItems()
         {
             _items.Clear();
-            if (_tab < 0 || catalog == null) return;
-            string cat = Tabs[_tab].category;
+            if (_group < 0 || catalog == null || Groups[_group].Kind != GroupKind.Buildings) return;
+            string cat = Groups[_group].Category;
             foreach (var e in catalog.Entries)
                 if (BuildingCatalog.IsPlaceable(e) && e.category == cat && World.BuildingTypes.TryGet(e.id, out _)
                     && (cat != "defence" || ShowDefencePiece(e.id))

@@ -123,7 +123,7 @@ namespace MarbleIron.Sim.Buildings
                 for (int a = x; a <= x + f; a++)
                     lo = Math.Min(lo, _map.VertexHeight(a, b));
             // D28: a shore building turns to face the water and stands at its land half's height.
-            if (Food.Shore.IsShoreBuilding(type) && Food.Shore.TryFacing(_map, x, y, f, out int facing))
+            if (Food.Shore.IsShoreBuilding(type) && Food.Shore.TryFacing(_map, x, y, f, Food.Shore.NeedsSea(type), out int facing))
             {
                 rotation = facing;
                 lo = Food.Shore.LandBase(_map, x, y, f, facing);

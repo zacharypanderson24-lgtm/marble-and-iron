@@ -53,7 +53,7 @@ namespace MarbleIron.Presentation
 
         private void LateUpdate()
         {
-            var world = game != null && game.Simulation != null ? game.Simulation.World : null;
+            var world = game != null ? game.Shown : null;
             if (world?.Roads == null) return;
             if (world != _world) { _world = world; _revision = -1; }
             if (world.Roads.Revision == _revision) return;

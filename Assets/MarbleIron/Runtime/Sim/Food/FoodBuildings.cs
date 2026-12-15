@@ -57,7 +57,10 @@ namespace MarbleIron.Sim.Food
     /// </summary>
     public static class Shore
     {
-        public static bool IsShoreBuilding(BuildingType t) => FoodBuildings.IsFishingHut(t);
+        public static bool IsShoreBuilding(BuildingType t) => FoodBuildings.IsFishingHut(t) || NeedsSea(t);
+
+        /// <summary>Harbours and shipyards (D41) stand on the sea, not on a river.</summary>
+        public static bool NeedsSea(BuildingType t) => t != null && (t.Id == Trade.TradeSystem.HarbourId || t.Id == Trade.TradeSystem.ShipyardId);
 
         /// <summary>Whether tile (tx, ty) of the footprint at (x, y) is in the water half for <paramref name="rotation"/>.</summary>
         public static bool InWaterHalf(int x, int y, int f, int rotation, int tx, int ty)
@@ -73,7 +76,10 @@ namespace MarbleIron.Sim.Food
         }
 
         /// <summary>The first rotation (0–3) whose water half is all water and land half all dry land; false if none.</summary>
-        public static bool TryFacing(TerrainMap map, int x, int y, int f, out int rotation)
+        public static bool TryFacing(TerrainMap map, int x, int y, int f, out int rotation) => TryFacing(map, x, y, f, false, out rotation);
+
+        /// <summary>As above; with <paramref name="sea"/> the water half must be open sea.</summary>
+        public static bool TryFacing(TerrainMap map, int x, int y, int f, bool sea, out int rotation)
         {
             for (rotation = 0; rotation < 4; rotation++)
             {
@@ -81,7 +87,8 @@ namespace MarbleIron.Sim.Food
                 for (int ty = y; ty < y + f && ok; ty++)
                     for (int tx = x; tx < x + f && ok; tx++)
                     {
-                        bool wet = map.IsWater(tx, ty);
+                        bool wet = sea ? map.Water(tx, ty) == WaterKind.Sea : map.IsWater(tx, ty);
+                        if (sea && !wet && map.IsWater(tx, ty)) { ok = false; break; }
                         ok = InWaterHalf(x, y, f, rotation, tx, ty) ? wet : !wet && !map.IsMountain(tx, ty);
                     }
                 if (ok) return true;
@@ -101,7 +108,9 @@ namespace MarbleIron.Sim.Food
                     if (roads != null && roads.Has(tx, ty)) return CommandResult.Reject("A road is in the way");
                     if (buildings.At(tx, ty) != null) return CommandResult.Reject("Something is already built here");
                 }
-            if (!TryFacing(map, x, y, f, out int rotation)) return CommandResult.Reject("A fishing hut goes on the shore: half on land, half over water");
+            bool sea = NeedsSea(type);
+            if (!TryFacing(map, x, y, f, sea, out int rotation))
+                return CommandResult.Reject(sea ? "Harbours and shipyards go on the sea shore: half on land, half over the sea" : "A fishing hut goes on the shore: half on land, half over water");
             if (LandSpread(map, x, y, f, rotation) > BuildingRegistry.MaxSlope) return CommandResult.Reject("The ground is too steep");
             return CommandResult.Ok;
         }

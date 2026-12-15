@@ -13,7 +13,7 @@ namespace MarbleIron.Presentation
     /// averaged over the land tiles that share the corner, so materials blend across tile edges) and a smooth
     /// slope shade in the vertex colour. Water and the start site stay flat colours (weights 0). UV channel 3 x is
     /// the tile's forest density, tinted by the shader only when trees are hidden at far zoom.
-    /// Heights are drawn with the mountain relief (<see cref="TerrainRelief"/>, D43) added inside mountain ranges.
+    /// Heights are drawn with the mountain relief (<see cref="TerrainRelief"/>, D44) added inside mountain ranges.
     /// </summary>
     public static class TerrainMeshBuilder
     {

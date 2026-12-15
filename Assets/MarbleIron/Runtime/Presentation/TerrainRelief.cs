@@ -7,7 +7,7 @@ using UnityEngine;
 namespace MarbleIron.Presentation
 {
     /// <summary>
-    /// Mountain relief (D43): extra height that the view adds to the inside of mountain ranges, so they rise as
+    /// Mountain relief (D44): extra height that the view adds to the inside of mountain ranges, so they rise as
     /// real peaks and ridges instead of grey plateaus. Presentation only: the simulation's heights, the map hash
     /// and every rule that reads heights are unchanged.
     ///
@@ -26,7 +26,7 @@ namespace MarbleIron.Presentation
         /// <summary>The most any corner is raised, in world units (tiles). Bounds and picking allow for it.</summary>
         public const float MaxUplift = 26f;
 
-        // PROVISIONAL (D43): tuned by eye on seed 42's 512-tile map.
+        // PROVISIONAL (D44): tuned by eye on seed 42's 512-tile map.
         // Owner 2026-12-15: realistic heights, a range of steepness; peaks end up about 15-18 units (120-140 m).
         private const float Peak = 18f;          // height scale of the uplift
         private const float Rise = 20f;          // tiles over which the uplift approaches Peak

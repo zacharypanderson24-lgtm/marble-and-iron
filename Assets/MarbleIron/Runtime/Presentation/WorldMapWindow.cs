@@ -1,6 +1,10 @@
+using System.Collections.Generic;
 using System.Linq;
 using MarbleIron.Sim;
 using MarbleIron.Sim.Geography;
+using MarbleIron.Sim.Trade;
+using MarbleIron.Sim.Economy;
+using MarbleIron.Sim.Military;
 using UnityEngine;
 
 namespace MarbleIron.Presentation
@@ -21,9 +25,10 @@ namespace MarbleIron.Presentation
 
         /// <summary>Pixels per cell in the texture.</summary>
         public const int TextureScale = 4;
-        private const float TopBar = HudLayout.WindowTop, DragThreshold = 10f, MaxZoom = 8f;
+        private const float DragThreshold = 10f, MaxZoom = 8f;
 
-        private bool _open { get => HudLayout.IsOpen(this); set => HudLayout.SetOpen(this, value); }
+        private bool _open { get => Hud.IsOpen(HudPanel.Map); set { if (value) Hud.Show(HudPanel.Map); else if (Hud.IsOpen(HudPanel.Map)) Hud.Close(); } }
+        private bool _wasOpen;
         private Texture2D _texture;
         private WorldMap _paintedFor;
         private WorldMapLayer _paintedLayer, _layer = WorldMapLayer.Realms;
@@ -38,13 +43,14 @@ namespace MarbleIron.Presentation
         private float _pinchDistance;
         private MapRegion _selected;
         private GUIStyle _title, _button, _label, _small, _city, _playerCity, _messageStyle;
+        private Rect _panel;               // GUI units, the whole window (not the dock below it)
         private Rect _mapArea;             // GUI units, set each OnGUI
         private float _guiScale = 1f;
 
         public bool IsOpen => _open;
 
         /// <summary>True while the map covers the screen, so other on-screen controls can stand aside.</summary>
-        public static bool AnyOpen => HudLayout.OpenWindow is WorldMapWindow;
+        public static bool AnyOpen => Hud.IsOpen(HudPanel.Map);
 
         private void Awake()
         {
@@ -62,8 +68,11 @@ namespace MarbleIron.Presentation
             if (_texture != null) Destroy(_texture);
         }
 
+        private void OnEnable() => Hud.Provide(HudPanel.Map);
+
         private void OnDisable()
         {
+            Hud.Withdraw(HudPanel.Map);
             PointerBlock.Clear(this);
         }
 
@@ -77,16 +86,7 @@ namespace MarbleIron.Presentation
             ResetView();
         }
 
-        public void Toggle()
-        {
-            _open = !_open;
-            if (_open)
-            {
-                ResetView();
-                var tool = FindAnyObjectByType<BuildTool>();
-                if (tool != null) tool.Cancel();
-            }
-        }
+        public void Toggle() => _open = !_open;   // the view resets when it opens; BuildTool puts its tool away
 
         private WorldMap Map => game != null && game.Simulation != null ? game.Simulation.World.Map : null;
         private WorldPolitics Politics => game != null && game.Simulation != null ? game.Simulation.World.Politics : null;
@@ -152,20 +152,14 @@ namespace MarbleIron.Presentation
             GUI.matrix = Matrix4x4.TRS(new Vector3(safe.x, Screen.height - safe.yMax, 0), Quaternion.identity, Vector3.one * _guiScale);
             float w = safe.width / _guiScale, h = safe.height / _guiScale;
 
-            // The button, left of the Population button.
-            var br = HudLayout.RightButton(w, HudLayout.MapSlot);
-            GUI.color = _open ? new Color(1f, 0.85f, 0.4f) : Color.white;
-            if (GUI.Button(br, "Map", _button)) Toggle();
-            GUI.color = Color.white;
-            if (!_open)
-            {
-                PointerBlock.Set(this, ToScreen(br, safe));
-                return;
-            }
+            // Opened from the dock (D43); a fresh view each time it opens.
+            if (!_open) { _wasOpen = false; PointerBlock.Clear(this); return; }
+            if (!_wasOpen) { _wasOpen = true; ResetView(); }
 
-            // Everything below the top bar belongs to the map.
-            var panel = new Rect(4, TopBar, w - 8, h - TopBar - 4);
-            PointerBlock.Set(this, new Rect(0, 0, Screen.width, Screen.height));
+            // Everything between the top row and the dock belongs to the map.
+            var panel = Hud.Full(new Vector2(w, h));
+            _panel = panel;
+            PointerBlock.Set(this, ToScreen(panel, safe));
             GUI.Box(panel, GUIContent.none);
             GUI.Box(panel, GUIContent.none);
 
@@ -199,10 +193,11 @@ namespace MarbleIron.Presentation
             GUI.BeginGroup(_mapArea);
             var local = origin - _mapArea.position;
             GUI.DrawTexture(new Rect(local.x, local.y, map.Width * ppc, map.Height * ppc), _texture, ScaleMode.StretchToFill, false);
-            if (Politics != null) DrawSettlements(Politics, local, ppc); else DrawCities(map, local, ppc);
+            if (Politics != null) { DrawTradeRoutes(local, ppc); DrawSettlements(Politics, local, ppc); } else DrawCities(map, local, ppc);
             GUI.EndGroup();
 
             HandleInput(map, ppc, origin);
+            _infoRect = _pickerRect = Rect.zero;
             if (_selectedSettlement != null && Politics != null) DrawSettlementInfo(map, Politics);
             else DrawInfo(map);
             if (_layer == WorldMapLayer.Terrain) DrawLegend();
@@ -279,9 +274,10 @@ namespace MarbleIron.Presentation
             var s = _selectedSettlement;
             var realm = p.RealmOf(s);
             bool mine = p.InPlayerRealm(s);
-            var box = new Rect(_mapArea.x + 8, _mapArea.yMax - 160, Mathf.Min(440f, _mapArea.width - 16), 152);
+            var box = new Rect(_mapArea.x + 8, _mapArea.yMax - 206, Mathf.Min(440f, _mapArea.width - 16), 198);
             GUI.Box(box, GUIContent.none);
             GUI.Box(box, GUIContent.none);
+            _infoRect = box;
             float x = box.x + 10, y = box.y + 6, iw = box.width - 20;
             GUI.Label(new Rect(x, y, iw, 24), $"{s.Name}, {MapSettlement.KindName(s.Kind).ToLowerInvariant()} of {s.Size:N0}" + (s.IsPlayerHome ? " (your home)" : ""), _label); y += 24;
             var region = map.RegionAt(s.Cell.X, s.Cell.Y);
@@ -299,21 +295,132 @@ namespace MarbleIron.Presentation
                     ? $"Governor: {gov.Name} (Administration {gov.SkillOf(MarbleIron.Sim.People.Skill.Administration)})"
                     : "No governor: appoint one from the Court window", _small);
             }
+            if (!s.IsPlayerHome && GUI.Button(new Rect(box.xMax - 150, box.y + 6, 140, 36), "View town", _button))
+            {
+                game.Visit(s);   // its street plan, in place of the city, until Back to your city
+                Toggle();
+                return;
+            }
             if (!mine)
             {
                 var world = game.Simulation.World;
-                var check = p.CanConquer(world, s);
-                GUI.enabled = check.Accepted;
-                if (GUI.Button(new Rect(x, y, 150, 40), "Conquer", _button))
-                {
-                    var r = game.Simulation.Submit(new ConquerSettlementCommand(s.Id));
-                    _message = r.Accepted ? $"{s.Name} will pay you tribute from tomorrow." : r.Reason;
-                }
-                GUI.enabled = true;
-                GUI.Label(new Rect(x + 160, y, iw - 160, 40), check.Accepted
-                    ? $"Your levy {p.PlayerStrength(world)} against {p.DefenceAgainstPlayer(world, s)}. Costs {p.ConquerGrain(world)} grain."
-                    : check.Reason + ". (Armies will do this later.)", _small);
+                if (world.Expeditions == null) return;
+                if (GUI.Button(new Rect(x, y, 170, 40), _picking ? "Cancel" : "Send an army", _button)) { _picking = !_picking; _pick.Clear(); }
+                GUI.Label(new Rect(x + 180, y, iw - 180, 40), "Take its forum to conquer it and carry off its stores (D39).", _small);
+                if (_picking) DrawArmyPicker(world, s, new Rect(box.x, box.y - 8 - PickerHeight(world), box.width, PickerHeight(world)));
             }
+            else
+            {
+                var held = game.Simulation.World.Expeditions?.HoldingAt(s.Id);
+                if (held != null) GUI.Label(new Rect(x, y, iw, 20), "Held by your army: " + held.Report, _small);
+            }
+            if (!s.IsPlayerHome) DrawTradeInfo(s, x, box.yMax - 48, iw);
+        }
+
+        // ---- Trade (D40, D41) --------------------------------------------------------------------
+
+        /// <summary>What the settlement's market is known for, and a button to open a route to it.</summary>
+        private void DrawTradeInfo(MapSettlement s, float x, float y, float iw)
+        {
+            var trade = game.Simulation.World.Trade;
+            if (trade == null) return;
+            var m = trade.MarketOf(s);
+            string cheap = "", dear = "";
+            foreach (var k in TradeGoods.All.OrderBy(k => m.PricePercent(k)).Take(3)) cheap += (cheap.Length > 0 ? ", " : "") + ResourceKinds.Name(k).ToLowerInvariant();
+            foreach (var k in TradeGoods.All.OrderByDescending(k => m.PricePercent(k)).Take(3)) dear += (dear.Length > 0 ? ", " : "") + ResourceKinds.Name(k).ToLowerInvariant();
+            if (GUI.Button(new Rect(x, y, 150, 40), "Trade", _button))
+            {
+                var window = FindAnyObjectByType<TradeWindow>();
+                if (window != null) window.OpenFor(s);
+            }
+            string port = Routing.IsPort(game.Simulation.World.Map, s.Cell) ? "Port. " : "Inland. ";
+            GUI.Label(new Rect(x + 160, y, iw - 160, 44), $"{port}Cheap here: {cheap}. Wanted: {dear}.", _small);
+        }
+
+        /// <summary>Your trade routes as dotted lines (brown by land, blue by sea), with the caravan or fleet on its way.</summary>
+        private void DrawTradeRoutes(Vector2 origin, float ppc)
+        {
+            var trade = game.Simulation.World.Trade;
+            if (trade == null) return;
+            float dot = Mathf.Clamp(ppc * 0.35f, 2f, 5f);
+            foreach (var r in trade.Routes)
+            {
+                if (r.Path == null) continue;
+                var colour = r.Mode == TradeMode.Land ? new Color(0.55f, 0.32f, 0.12f) : new Color(0.12f, 0.3f, 0.75f);
+                GUI.color = colour;
+                var cells = r.Path.Cells;
+                int every = ppc >= 6f ? 1 : 2;
+                for (int i = 0; i < cells.Count; i += every)
+                {
+                    Vector2 c = origin + new Vector2((cells[i].X + 0.5f) * ppc, (cells[i].Y + 0.5f) * ppc);
+                    GUI.DrawTexture(new Rect(c.x - dot / 2, c.y - dot / 2, dot, dot), Texture2D.whiteTexture);
+                }
+                if (r.Phase != TripPhase.Home)
+                {
+                    var at = r.Position;
+                    Vector2 c = origin + new Vector2((at.X + 0.5f) * ppc, (at.Y + 0.5f) * ppc);
+                    float s = Mathf.Clamp(ppc * 1.2f, 8f, 14f);
+                    GUI.color = Color.white;
+                    GUI.DrawTexture(new Rect(c.x - s / 2 - 1, c.y - s / 2 - 1, s + 2, s + 2), Texture2D.whiteTexture);
+                    GUI.color = colour;
+                    GUI.DrawTexture(new Rect(c.x - s / 2, c.y - s / 2, s, s), Texture2D.whiteTexture);
+                }
+            }
+            GUI.color = Color.white;
+        }
+
+        // ---- Sending an army (D39) ----
+
+        private bool _picking;
+        private Rect _infoRect, _pickerRect;
+        private readonly List<int> _pick = new List<int>();
+
+        private static float PickerHeight(MarbleIron.Sim.World world)
+        {
+            int n = 0;
+            foreach (var f in world.Army.Formations) if (f.AtHome && f.Strength > 0) n++;
+            return 92 + Mathf.Max(1, n) * 30;
+        }
+
+        private void DrawArmyPicker(MarbleIron.Sim.World world, MapSettlement target, Rect r)
+        {
+            GUI.Box(r, GUIContent.none);
+            GUI.Box(r, GUIContent.none);
+            _pickerRect = r;
+            float x = r.x + 10, y = r.y + 6, w = r.width - 20;
+            GUI.Label(new Rect(x, y, w, 22), $"Send against {target.Name}:", _label); y += 26;
+            bool any = false;
+            foreach (var f in world.Army.Formations)
+            {
+                if (!f.AtHome || f.Strength == 0) continue;
+                any = true;
+                bool on = _pick.Contains(f.Id);
+                string what = f.Type.IsBaggage ? $"{f.Name}: {f.Strength} × {f.Type.Carry} = {f.Strength * f.Type.Carry} goods" : $"{f.Name}: {f.Strength} men";
+                bool now = GUI.Toggle(new Rect(x, y, w, 28), on, " " + what);
+                if (now != on) { if (now) _pick.Add(f.Id); else _pick.Remove(f.Id); }
+                y += 30;
+            }
+            if (!any) { GUI.Label(new Rect(x, y, w, 28), "Every formation is away or empty. Raise troops in the Army window.", _small); y += 30; }
+            var ex = world.Expeditions;
+            string plan = _pick.Count == 0 ? "Pick formations (pack animals and carts carry the plunder)."
+                : $"Carries {ex.Capacity(_pick):N0} goods · {ex.MarchDays(target, _pick)} days' march" + (HasEngines(world) ? " (with the siege train)" : "");
+            GUI.Label(new Rect(x, y, w, 22), plan, _small); y += 24;
+            var check = ex.CanLaunch(target.Id, _pick);
+            GUI.enabled = check.Accepted;
+            if (GUI.Button(new Rect(x, y, 150, 36), "March", _button))
+            {
+                var res = game.Simulation.Submit(new LaunchExpeditionCommand(target.Id, new List<int>(_pick)));
+                _message = res.Accepted ? $"The army marches on {target.Name}." : res.Reason;
+                if (res.Accepted) { _picking = false; _pick.Clear(); }
+            }
+            GUI.enabled = true;
+            if (!check.Accepted && _pick.Count > 0) GUI.Label(new Rect(x + 160, y, w - 160, 36), check.Reason, _small);
+        }
+
+        private static bool HasEngines(MarbleIron.Sim.World world)
+        {
+            foreach (var e in SiegeEngines.All) if (world.Army.SiegeTrain(e.Engine) > 0) return true;
+            return false;
         }
 
         private void DrawInfo(WorldMap map)
@@ -358,6 +465,8 @@ namespace MarbleIron.Presentation
         private void HandleInput(WorldMap map, float ppc, Vector2 origin)
         {
             var e = Event.current;
+            // Panels drawn over the map (settlement info, the army picker) take their own clicks.
+            if ((e.type == EventType.MouseDown || e.type == EventType.ScrollWheel) && (_infoRect.Contains(e.mousePosition) || _pickerRect.Contains(e.mousePosition))) return;
             if (e.type == EventType.ScrollWheel && _mapArea.Contains(e.mousePosition))
             {
                 ZoomAbout(e.mousePosition, e.delta.y < 0 ? 1.2f : 1f / 1.2f);
@@ -388,7 +497,7 @@ namespace MarbleIron.Presentation
                 e.Use();
             }
             // Clicks anywhere on the map panel stop here, so controls underneath don't react.
-            else if ((e.type == EventType.MouseDown || e.type == EventType.MouseUp) && e.mousePosition.y > TopBar) e.Use();
+            else if ((e.type == EventType.MouseDown || e.type == EventType.MouseUp) && _panel.Contains(e.mousePosition)) e.Use();
         }
 
         /// <summary>A tap on the map: found a village there, or pick the settlement or region under the finger.</summary>
@@ -409,6 +518,7 @@ namespace MarbleIron.Presentation
             {
                 int radius = Mathf.Max(1, Mathf.CeilToInt(12f / ppc));
                 var s = p.Nearest(cx, cy, radius);
+                if (s != _selectedSettlement) { _picking = false; _pick.Clear(); }
                 _selectedSettlement = s;
                 if (s != null) return;
             }

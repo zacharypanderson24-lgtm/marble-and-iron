@@ -121,6 +121,13 @@ namespace MarbleIron.Presentation
 
         private void LateUpdate()
         {
+            // An expedition's battle is fought on another town's map (D39): show it, and the city again after.
+            var shown = game != null ? game.Shown?.Terrain : null;
+            if (shown != null && _map != null && shown != _map)
+            {
+                Show(shown);
+                FrameStartSite();
+            }
             if (_map == null) return;
             for (int cy = 0; cy < _map.ChunksY; cy++)
                 for (int cx = 0; cx < _map.ChunksX; cx++)

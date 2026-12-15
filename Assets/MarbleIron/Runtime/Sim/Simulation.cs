@@ -40,7 +40,9 @@ namespace MarbleIron.Sim
             Buildings.WallMap.Register(this);
             Military.Army.Register(this);       // after food, so pay day sees last month's hunger
             People.Court.Register(this);
+            Military.Expeditions.Register(this);
             Geography.WorldPolitics.Register(this);
+            Trade.TradeSystem.Register(this);   // after the army, so caravans see today's formations
         }
 
         /// <summary>

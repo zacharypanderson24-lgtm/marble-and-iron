@@ -15,8 +15,8 @@ namespace MarbleIron.Presentation
     {
         [SerializeField] private GameBootstrap game;
 
-        private const float Left = 8f, Top = 204f, Width = 260f, ButtonHeight = 52f, PanelWidth = 380f;
-        private bool _open;
+        private const float PanelWidth = 420f;
+        private bool _open { get => Hud.IsOpen(HudPanel.Food); set { if (value) Hud.Show(HudPanel.Food); else if (Hud.IsOpen(HudPanel.Food)) Hud.Close(); } }
         private Vector2 _scroll;
         private GUIStyle _big, _label, _small, _right, _title, _button;
         private readonly object _panelKey = new object();
@@ -28,8 +28,11 @@ namespace MarbleIron.Presentation
             if (game == null) game = FindAnyObjectByType<GameBootstrap>();
         }
 
+        private void OnEnable() => Hud.Provide(HudPanel.Food);
+
         private void OnDisable()
         {
+            Hud.Withdraw(HudPanel.Food);
             PointerBlock.Clear(this);
             PointerBlock.Clear(_panelKey);
         }
@@ -38,7 +41,7 @@ namespace MarbleIron.Presentation
         {
             var world = game != null && game.Simulation != null ? game.Simulation.World : null;
             var food = world?.Food;
-            if (food == null || MainMenu.AnyOpen) { OnDisable(); return; }
+            if (food == null || MainMenu.AnyOpen || world.Battle != null || !_open) { PointerBlock.Clear(this); PointerBlock.Clear(_panelKey); return; }
             float scale = Mathf.Max(1f, Screen.dpi / 160f);
             if (_button == null)
             {
@@ -55,20 +58,9 @@ namespace MarbleIron.Presentation
             var safe = Screen.safeArea;
             GUI.matrix = Matrix4x4.TRS(new Vector3(safe.x, Screen.height - safe.yMax, 0), Quaternion.identity, Vector3.one * scale);
 
-            // The always-visible total.
-            var br = new Rect(Left, Top, Width, ButtonHeight);
-            PointerBlock.Set(this, ToScreen(br, safe, scale));
-            int months = food.MonthsOfFood;
-            string colour = food.ShortLastMonth > 0 || months < 2 ? "#ff8a70" : months < 6 ? "#ffd070" : "#b8f0a0";
-            string lasts = months >= 99 ? "" : $"  <color={colour}>{months} mo</color>";
-            GUI.color = _open ? new Color(1f, 0.85f, 0.4f) : Color.white;
-            if (GUI.Button(br, $"  Food <b>{food.Total:N0}</b>{lasts}", _big)) _open = !_open;
-            GUI.color = Color.white;
-            if (!_open) { PointerBlock.Clear(_panelKey); return; }
-
             // The expanded food menu.
-            float h = Mathf.Min(560f, safe.height / scale - Top - ButtonHeight - 120f);
-            var panel = new Rect(Left, Top + ButtonHeight + 6, Mathf.Min(PanelWidth, safe.width / scale - 16), Mathf.Max(220f, h));
+            // Opened from the dock or the food number at the top (D43).
+            var panel = Hud.Window(new Vector2(safe.width / scale, safe.height / scale), PanelWidth, 560f);
             PointerBlock.Set(_panelKey, ToScreen(panel, safe, scale));
             GUI.Box(panel, GUIContent.none);
             GUI.Box(panel, GUIContent.none);   // twice: the default skin's box is very light
