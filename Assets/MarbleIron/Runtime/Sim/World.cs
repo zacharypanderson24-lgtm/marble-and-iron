@@ -99,6 +99,9 @@ namespace MarbleIron.Sim
         /// <summary>Settlements and realms on the world map (D35). Null when there is no world map.</summary>
         public Geography.WorldPolitics Politics { get; }
 
+        /// <summary>The settlements of your realm: their orders, contentment and governors' loyalty (D52). Null without a world map.</summary>
+        public Geography.Provinces Provinces { get; }
+
         /// <summary>How much of each kind of resource the settlement can keep (D38). Null only in bare test worlds without terrain.</summary>
         public Storage Storage { get; }
         /// <summary>Markets, caravans, ships and trade routes (D40, D41). Null without terrain or a world map.</summary>
@@ -125,7 +128,11 @@ namespace MarbleIron.Sim
             Date = GameDate.Start;
             Terrain = terrain;
             Map = map;
-            if (map != null) Politics = Geography.WorldPoliticsGenerator.Generate(seed, map);
+            if (map != null)
+            {
+                Politics = Geography.WorldPoliticsGenerator.Generate(seed, map);
+                Provinces = new Geography.Provinces(this);
+            }
             if (terrain != null)
             {
                 Roads = new RoadMap(terrain);

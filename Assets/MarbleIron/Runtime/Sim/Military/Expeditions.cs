@@ -87,7 +87,7 @@ namespace MarbleIron.Sim.Military
     /// street plan of that town (see Combat.SettlementSite); taking its forum conquers it, for now, and lets the
     /// baggage (pack donkeys, mules, ox carts, horse wagons) and the men carry off its stores up to what they can
     /// carry. The army holds the town until sent home; one formation can stay as a garrison. A conquered town
-    /// with no garrison may go back to its old overlord any month. Loot goes into the stockpile when they get
+    /// becomes a tributary province (D52): with no garrison its people or its governor may rise. Loot goes into the stockpile when they get
     /// home (what doesn't fit is lost). Every number is PROVISIONAL.
     /// </summary>
     public sealed class Expeditions
@@ -95,15 +95,12 @@ namespace MarbleIron.Sim.Military
         public const int MaxActive = 4;
         /// <summary>Goods a fighting man carries home himself.</summary>
         public const int CarryPerSoldier = 1;
-        /// <summary>Chance a month that an ungarrisoned conquest goes back to its old overlord.</summary>
-        public const int SlipBackPercent = 20;
 
         private readonly World _world;
         private readonly List<Expedition> _list = new List<Expedition>();
         private readonly Dictionary<int, int> _previousOverlord = new Dictionary<int, int>();
         private readonly Dictionary<int, int> _plunderedDay = new Dictionary<int, int>();
         private int _nextId = 1;
-        private Pcg32 _rng;
 
         public Expeditions(World world) { _world = world; }
 
@@ -253,8 +250,10 @@ namespace MarbleIron.Sim.Military
                 return;
             }
             // The forum is ours: the town is conquered (for now), and the stores are there for the taking.
-            if (!_previousOverlord.ContainsKey(target.Id)) _previousOverlord[target.Id] = target.OverlordId;
+            int before = target.OverlordId;
+            if (!_previousOverlord.ContainsKey(target.Id)) _previousOverlord[target.Id] = before;
             _world.Politics.Subjugate(target, _world.Politics.PlayerHome);
+            _world.Provinces?.Annexed(target, before);   // a tributary now, resentful at first (D52)
             int room = Capacity(e.FormationIds), taken = 0;
             foreach (var (kind, units) in Combat.SettlementSite.Stores(target, _world.Date.Day, PlunderedDay(target.Id)))
             {
@@ -320,29 +319,17 @@ namespace MarbleIron.Sim.Military
             Touch();
         }
 
-        /// <summary>Monthly: conquests with nobody holding them may go back to their old overlord.</summary>
+        /// <summary>
+        /// Monthly: forget conquests that have left the realm. Whether a conquest stays is now up to its people's
+        /// contentment and its governor's loyalty (D52, <see cref="Geography.Provinces"/>); holding it stops both.
+        /// </summary>
         public void Monthly()
         {
             if (_world.Politics == null || _previousOverlord.Count == 0) return;
-            _rng ??= _world.Random(RandomStreams.Combat ^ 0x39UL);
-            var politics = _world.Politics;
             foreach (var id in new List<int>(_previousOverlord.Keys))
-            {
-                var s = politics.Settlements[id];
-                if (!politics.InPlayerRealm(s)) { _previousOverlord.Remove(id); continue; }
-                if (HoldingAt(id) != null) continue;
-                if (_rng.NextInt(100) >= SlipBackPercent) continue;
-                int old = _previousOverlord[id];
-                _previousOverlord.Remove(id);
-                s.OverlordId = old >= 0 && old != s.Id && !politics.InPlayerRealm(politics.Settlements[old]) ? old : -1;
-                politics.Touch();
-                LastNews = old >= 0 && s.OverlordId == old ? $"{s.Name} has gone back to {politics.Settlements[old].Name}." : $"{s.Name} has thrown off your rule.";
-                Touch();
-            }
+                if (!_world.Politics.InPlayerRealm(_world.Politics.Settlements[id])) _previousOverlord.Remove(id);
         }
 
-        /// <summary>The last conquest that slipped away, for a message.</summary>
-        public string LastNews { get; private set; } = "";
     }
 
     public sealed class LaunchExpeditionCommand : ICommand

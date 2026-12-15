@@ -114,7 +114,7 @@ namespace MarbleIron.Sim.Military
         public int People => PeopleOverride >= 0 ? PeopleOverride : _world.Population?.Total ?? 0;
         public int Adults => People * AdultPercent / 100;
         /// <summary>The most men who can serve at once (one in <see cref="MaxShare"/> people).</summary>
-        public int MaxSoldiers => People / MaxShare;
+        public int MaxSoldiers => People / MaxShare + (_world.Provinces?.LevyMen ?? 0);   // men of levying tributaries (D52)
 
         /// <summary>
         /// Share of the work that still gets done, 0–100: 100 minus the share of adults under arms. A stand-in for
@@ -169,7 +169,8 @@ namespace MarbleIron.Sim.Military
             get
             {
                 int perHq = TrainingPerHeadquarters * (Knows(TechId.StandingArmy) ? 2 : 1);
-                return LevyPerDay + Headquarters * perHq + (_world.Court?.ExtraTrainingPerDay ?? 0);   // Marshal (D42)
+                return LevyPerDay + Headquarters * perHq + (_world.Court?.ExtraTrainingPerDay ?? 0)   // Marshal (D42)
+                    + (_world.Provinces?.LevyTrainingPerDay ?? 0);   // levying tributaries (D52)
             }
         }
 

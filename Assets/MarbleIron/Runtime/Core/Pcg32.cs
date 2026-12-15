@@ -98,5 +98,7 @@ namespace MarbleIron.Core
         public const ulong WorldPolitics = 17;
         /// <summary>Caravans and ships: bandits, pirates and storms (D40, D41).</summary>
         public const ulong Trade = 18;
+        /// <summary>Tributary settlements of your realm: unrest, governors' loyalty and revolts (D52).</summary>
+        public const ulong Provinces = 20;
     }
 }

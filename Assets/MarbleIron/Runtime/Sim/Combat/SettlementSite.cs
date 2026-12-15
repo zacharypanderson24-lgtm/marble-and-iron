@@ -155,6 +155,7 @@ namespace MarbleIron.Sim.Combat
                 return list;
             }
             int men = Math.Min(900, Math.Max(20, target.Size / 6)), i = 0;
+            men += men * target.Fortification * 10 / 100;   // walls raised on a governor's orders hold more men (D52)
             while (men >= 10)
             {
                 var kind = pattern[i % pattern.Count];

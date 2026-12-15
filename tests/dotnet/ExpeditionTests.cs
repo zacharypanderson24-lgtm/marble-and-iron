@@ -146,12 +146,18 @@ namespace MarbleIron.Tests
             Assert.That(w.Army.Find(garrison).AwayOn == e.Id, "the garrison stays");
             Assert.That(w.Army.Formations.Count(f => f.AtHome) == w.Army.Formations.Count - 1, "the rest are home");
 
-            // Held, it stays; left alone, sooner or later it slips back.
+            // A tributary now (D52): resentful at first, settling while held; squeezed and left alone, its people rise.
+            var prov = w.Provinces.Of(target.Id);
+            Assert.That(prov != null && prov.Conquered, "a conquered province");
             sim.RunDays(360);
             Assert.That(w.Politics.InPlayerRealm(target), "held by a garrison");
+            Assert.That(prov.Contentment > Provinces.ConqueredContentment, "its people settled under the garrison: " + prov.Contentment);
             Assert.That(sim.Submit(new SendExpeditionHomeCommand(e.Id)).Accepted, "garrison recalled");
-            sim.RunDays(360 * 4);
-            Assert.That(!w.Politics.InPlayerRealm(target), "without a garrison the conquest slipped away");
+            Assert.That(sim.Submit(new SetProvinceOrderCommand(target.Id, ProvinceOrder.Tribute)).Accepted, "squeeze it");
+            sim.Tick();
+            prov.Contentment = 0;
+            sim.RunDays(360 * 2);
+            Assert.That(!w.Politics.InPlayerRealm(target), "without a garrison its people threw off your rule");
         }
 
         [Test]

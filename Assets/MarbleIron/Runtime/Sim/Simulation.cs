@@ -44,6 +44,7 @@ namespace MarbleIron.Sim
             People.Court.Register(this);
             Military.Expeditions.Register(this);
             Combat.Siege.Register(this);
+            Geography.Provinces.Register(this);   // day 28, before the world's tribute on day 29
             Geography.WorldPolitics.Register(this);
             Trade.TradeSystem.Register(this);   // after the army, so caravans see today's formations
         }

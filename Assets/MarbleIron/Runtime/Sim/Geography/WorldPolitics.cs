@@ -34,11 +34,16 @@ namespace MarbleIron.Sim.Geography
         public int TributeReceived { get; internal set; }
         /// <summary>The tutorial's practice town (D46): a small free village close to home, held by a handful of men.</summary>
         public bool Practice { get; internal set; }
+        /// <summary>Walls raised on your orders (D52), 0–5; they stay if it leaves your realm.</summary>
+        public int Fortification { get; internal set; }
 
         public bool IsIndependent => OverlordId < 0;
 
         /// <summary>How hard it is to take, a stand-in until armies march on the map: its people and its walls.</summary>
-        public int Defence => Size / 8 + (Kind == SettlementKind.City ? 60 : Kind == SettlementKind.Town ? 20 : 0);
+        public int Defence => Size / 8 + (Kind == SettlementKind.City ? 60 : Kind == SettlementKind.Town ? 20 : 0) + Fortification * FortificationDefence;
+
+        /// <summary>Defence each level of walls adds (D52). PROVISIONAL.</summary>
+        public const int FortificationDefence = 15;
 
         public static string KindName(SettlementKind k) => k == SettlementKind.City ? "City" : k == SettlementKind.Town ? "Town" : "Village";
     }
@@ -297,7 +302,9 @@ namespace MarbleIron.Sim.Geography
         internal void ConquerForPlayer(World world, MapSettlement target)
         {
             TakeGrain(world.Stockpile, ConquerGrain(world));
+            int before = target.OverlordId;
             Subjugate(target, PlayerHome);
+            world.Provinces?.Annexed(target, before);   // D52
         }
 
         /// <summary>
@@ -352,6 +359,7 @@ namespace MarbleIron.Sim.Geography
                 if (s.OverlordId < 0 || s.IsPlayerHome) { s.TributePaid = 0; continue; }
                 int t = s.Size / TributeDivisor;
                 if (world.Court != null) t += t * world.Court.GovernorTributePercent(s.Id) / 100;   // its governor (D42)
+                if (world.Provinces != null && RealmOf(s) == RealmOf(home)) t = world.Provinces.Tribute(s, t);   // its orders (D52)
                 s.TributePaid = t;
                 List[s.OverlordId].TributeReceived += t;
             }
@@ -367,6 +375,7 @@ namespace MarbleIron.Sim.Geography
                 if (s.IsPlayerHome) continue;
                 int fert = _map.Fertility(s.Cell.X, s.Cell.Y);
                 int governed = world.Court != null ? world.Court.GovernorGrowthPercent(s.Id) : 0;   // its governor (D42)
+                governed += world.Provinces?.GrowthPercent(s.Id) ?? 0;   // its orders (D52)
                 s.Size += s.Size * (1 + fert / 40 + governed) / 100 + _rng.NextInt(3);
                 var before = s.Kind;
                 if (s.Kind == SettlementKind.Village && s.Size >= 1000) s.Kind = SettlementKind.Town;
@@ -464,7 +473,11 @@ namespace MarbleIron.Sim.Geography
         public CommandResult Validate(World world) =>
             world.Politics == null ? CommandResult.Reject("No world map") : world.Politics.CanFound(world, X, Y);
 
-        public void Apply(World world) => world.Politics.Found(world, X, Y, world.Politics.PlayerHomeId);
+        public void Apply(World world)
+        {
+            var s = world.Politics.Found(world, X, Y, world.Politics.PlayerHomeId);
+            world.Provinces?.Founded(s);   // D52
+        }
     }
 
     /// <summary>
