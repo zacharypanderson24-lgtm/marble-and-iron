@@ -25,6 +25,7 @@ namespace MarbleIron.Presentation
         private enum Tab { Council, Governors, Generals, People }
         private static readonly string[] TabNames = { "Council", "Governors", "Generals", "People" };
         private const float Big = 96f, Small = 48f;   // 2x and 1x the 48 px portraits
+        private const float ProvinceH = 118f;         // orders, contentment and loyalty under each governed settlement (D52)
 
         private bool _open { get => Hud.IsOpen(HudPanel.Court); set { if (value) Hud.Show(HudPanel.Court); else if (Hud.IsOpen(HudPanel.Court)) Hud.Close(); } }
         private Tab _tab;
@@ -100,7 +101,7 @@ namespace MarbleIron.Presentation
             var view = new Rect(x, y, iw, panel.yMax - y - 10);
             if (!_picking.IsNone) { DrawPicker(sim, view); return; }
 
-            float rowH = Big + 12;
+            float rowH = Big + 12 + (_tab == Tab.Governors ? ProvinceH : 0);
             int rows = _tab switch
             {
                 Tab.Council => Archetypes.Seats.Length,
@@ -108,7 +109,7 @@ namespace MarbleIron.Presentation
                 Tab.Generals => Math.Max(1, sim.World.Army?.Formations.Count ?? 0),
                 _ => court.LivingCount,
             };
-            float contentH = 60 + rows * rowH + (_tab == Tab.People && _expanded >= 0 ? 20 * (court.Find(_expanded)?.Events.Count ?? 0) + 10 : 0);
+            float contentH = 60 + rows * rowH + (_tab == Tab.Governors ? NewsH(sim.World) : 0) + (_tab == Tab.People && _expanded >= 0 ? 20 * (court.Find(_expanded)?.Events.Count ?? 0) + 30 : 0);
             _scroll = GUI.BeginScrollView(view, _scroll, new Rect(0, 0, iw - 20, contentH));
             float cw = iw - 20;
             switch (_tab)
@@ -145,9 +146,9 @@ namespace MarbleIron.Presentation
             var world = sim.World;
             var list = Governed(world);
             float y = 0;
-            GUI.Label(new Rect(0, y, w, 40), "Settlements of your realm on the world map (conquered or founded). A governor's Administration raises the tribute they pay; Influence helps them grow.", _small);
+            GUI.Label(new Rect(0, y, w, 40), "Settlements of your realm (conquered or founded). Give each an order; a governor's Administration raises tribute, Influence calms the people. Unhappy people, or a disloyal governor, may break away unless your army holds the town.", _small);
             y += 44;
-            if (list.Count == 0) { GUI.Label(new Rect(0, y, w, 22), "None yet. Conquer or found settlements from the Map.", _label); return; }
+            if (list.Count == 0) { GUI.Label(new Rect(0, y, w, 22), "None yet. Conquer or found settlements from the Map.", _label); y += 30; }
             foreach (var s in list)
             {
                 var post = Post.Governor(s.Id);
@@ -155,8 +156,76 @@ namespace MarbleIron.Presentation
                 string title = $"{s.Name} <color=#c8c8c8>{MapSettlement.KindName(s.Kind).ToLowerInvariant()} of {s.Size:N0}, pays {s.TributePaid:N0} grain a month</color>";
                 string effect = c != null ? Court.GovernorEffect(c.SkillOf(Skill.Administration), c.SkillOf(Skill.Influence)) : "No governor";
                 y = PostRow(sim, y, w, post, c, title, effect);
+                y = ProvinceRows(sim, y, w, s, c);
+            }
+            DrawNews(world, y, w);
+        }
+
+        /// <summary>Under a governed settlement (D52): its order buttons, its people's contentment, the governor's loyalty and risk.</summary>
+        private float ProvinceRows(Simulation sim, float y, float w, MapSettlement s, Character gov)
+        {
+            var provinces = sim.World.Provinces;
+            var prov = provinces?.Of(s.Id);
+            if (prov == null) return y + ProvinceH;
+            float x = Big + 12, bw = Math.Min(120f, (w - x) / Provinces.Orders.Length - 4);
+            GUI.Label(new Rect(0, y + 4, x, 22), "Orders", _bold);
+            for (int i = 0; i < Provinces.Orders.Length; i++)
+            {
+                var o = Provinces.Orders[i];
+                GUI.color = prov.Order == o ? new Color(1f, 0.85f, 0.4f) : Color.white;
+                if (GUI.Button(new Rect(x + i * (bw + 4), y, bw, 30), Provinces.OrderName(o), _button) && prov.Order != o)
+                    Report(sim.Submit(new SetProvinceOrderCommand(s.Id, o)), $"{s.Name}: {Provinces.OrderName(o)}");
+            }
+            GUI.color = Color.white;
+            y += 32;
+            GUI.Label(new Rect(x, y, w - x, 20), $"<color=#ffd27a>{Provinces.OrderEffect(prov.Order)}</color>", _small);
+            y += 20;
+            var why = new List<string>();
+            int dc = provinces.ContentmentOutlook(prov, why);
+            int unrest = provinces.UnrestChance(prov);
+            string held = provinces.Garrisoned(s.Id) ? " · held by your army" : "";
+            GUI.Label(new Rect(x, y, w - x, 20), $"People: contentment <b>{prov.Contentment}</b>/100 ({Signed(dc)} a month: {string.Join(", ", why)})"
+                + (unrest > 0 ? $" <color=#ff7a6a>{unrest}% a month they rise</color>" : "") + held, _small);
+            y += 20;
+            if (gov != null)
+            {
+                why.Clear();
+                int dl = provinces.LoyaltyOutlook(prov, why);
+                int risk = provinces.GovernorRevoltChance(prov);
+                GUI.Label(new Rect(x, y, w - x - 130, 40), $"Governor: <b>{Temperaments.Name(gov.Temperament)}</b>, loyalty <b>{gov.Loyalty}</b>/100 ({Signed(dl)} a month"
+                    + (why.Count > 0 ? ": " + string.Join(", ", why) : "") + ")"
+                    + (risk > 0 ? $" <color=#ff7a6a>{risk}% a month he rises</color>" : "")
+                    + (prov.Skimmed > 0 ? $" · keeps {prov.Skimmed} grain a month" : ""), _small);
+                if (GUI.Button(new Rect(w - 126, y, 126, 34), $"Gift {Provinces.GiftGold} gold", _button))
+                    Report(sim.Submit(new GiftGovernorCommand(s.Id)), $"{gov.Name} thanks you");
+            }
+            else GUI.Label(new Rect(x, y, w - x, 20), "No governor: the people miss one (-1 a month). Appoint someone above.", _small);
+            return y + 46;
+        }
+
+        private float NewsH(World world) => world.Provinces == null ? 0 : 30 + 20 * world.Provinces.News.Count + 20 * Rebels(world).Count;
+
+        private static List<Character> Rebels(World world) => world.Court.Rebels.ToList();
+
+        /// <summary>News of the realm, and those who rose against you.</summary>
+        private void DrawNews(World world, float y, float w)
+        {
+            if (world.Provinces == null) return;
+            var news = world.Provinces.News;
+            var rebels = Rebels(world);
+            if (news.Count == 0 && rebels.Count == 0) return;
+            GUI.Label(new Rect(0, y, w, 22), "News of the realm", _bold);
+            y += 24;
+            foreach (var n in news) { GUI.Label(new Rect(0, y, w, 20), n, _small); y += 20; }
+            foreach (var r in rebels)
+            {
+                var s = world.Politics.Settlements[r.RebelOf];
+                GUI.Label(new Rect(0, y, w, 20), $"<color=#ff7a6a>{r.Name} rules {s.Name} against you</color> ({Temperaments.Name(r.Temperament).ToLowerInvariant()}). Send an army from the Map to take it back.", _small);
+                y += 20;
             }
         }
+
+        private static string Signed(int v) => v > 0 ? "+" + v : v.ToString();
 
         private void DrawGenerals(Simulation sim, float w)
         {
@@ -187,7 +256,7 @@ namespace MarbleIron.Presentation
                 DrawPortrait(new Rect(0, y, Big, Big), c, world.Date.Day);
                 float x = Big + 12;
                 GUI.Label(new Rect(x, y, w - x, 22), $"<b>{c.Name}</b>, {c.AgeOn(world.Date.Day)}", _label);
-                GUI.Label(new Rect(x, y + 22, w - x, 20), $"{Archetypes.Name(c.Background)} · {court.PostName(c.Post)}", _small);
+                GUI.Label(new Rect(x, y + 22, w - x, 20), $"{Archetypes.Name(c.Background)} · {court.PostName(c.Post)} · <b>{Temperaments.Name(c.Temperament)}</b>, loyalty {c.Loyalty}", _small);
                 GUI.Label(new Rect(x, y + 42, w - x, 20), Skills(c), _small);
                 if (GUI.Button(new Rect(x, y + 64, 110, 32), _expanded == c.Id ? "Hide" : "History", _button)) _expanded = _expanded == c.Id ? -1 : c.Id;
                 if (!c.Post.IsNone && GUI.Button(new Rect(x + 118, y + 64, 110, 32), "Dismiss", _button))
@@ -195,6 +264,8 @@ namespace MarbleIron.Presentation
                 y += Big + 12;
                 if (_expanded == c.Id)
                 {
+                    GUI.Label(new Rect(x, y, w - x, 20), $"<color=#ffd27a>{Temperaments.Name(c.Temperament)}: {Temperaments.Blurb(c.Temperament)}</color>", _small);
+                    y += 20;
                     foreach (var e in c.Events)
                     {
                         GUI.Label(new Rect(x, y, w - x, 20), $"Year {new GameDate(e.Day).Year}: {e.Text}", _small);
@@ -214,7 +285,7 @@ namespace MarbleIron.Presentation
             else { GUI.Box(face, GUIContent.none); GUI.Label(new Rect(face.x + 28, face.y + 36, 60, 24), "empty", _small); }
             float x = Big + 12;
             GUI.Label(new Rect(x, y, w - x - 120, 22), title, _label);
-            GUI.Label(new Rect(x, y + 22, w - x - 120, 20), c != null ? $"<b>{c.Name}</b>, {c.AgeOn(day)} · {Archetypes.Name(c.Background)}" : "", _small);
+            GUI.Label(new Rect(x, y + 22, w - x - 120, 20), c != null ? $"<b>{c.Name}</b>, {c.AgeOn(day)} · {Archetypes.Name(c.Background)} · {Temperaments.Name(c.Temperament)}, loyalty {c.Loyalty}" : "", _small);
             GUI.Label(new Rect(x, y + 42, w - x - 120, 20), c != null ? Skills(c) : "", _small);
             GUI.Label(new Rect(x, y + 62, w - x - 120, 34), $"<color=#ffd27a>{effect}</color>", _small);
             if (GUI.Button(new Rect(w - 112, y + 4, 112, 38), c == null ? "Appoint" : "Replace", _button)) { _picking = post; _pickScroll = Vector2.zero; }
@@ -242,7 +313,7 @@ namespace MarbleIron.Presentation
             {
                 DrawPortrait(new Rect(0, y, Small, Small), c, day);
                 float x = Small + 10;
-                GUI.Label(new Rect(x, y, cw - x - 110, 22), $"<b>{c.Name}</b>, {c.AgeOn(day)} · {Archetypes.Name(c.Background)} · <color=#ffd27a>{Archetypes.Name(skill)} {c.SkillOf(skill)}</color>", _label);
+                GUI.Label(new Rect(x, y, cw - x - 110, 22), $"<b>{c.Name}</b>, {c.AgeOn(day)} · {Archetypes.Name(c.Background)} · {Temperaments.Name(c.Temperament)} · <color=#ffd27a>{Archetypes.Name(skill)} {c.SkillOf(skill)}</color>", _label);
                 GUI.Label(new Rect(x, y + 22, cw - x - 110, 22), c.Post.IsNone ? Skills(c) : $"Now {court.PostName(c.Post)} (would leave it)", _small);
                 if (GUI.Button(new Rect(cw - 104, y + 6, 104, 36), "Choose", _button))
                 {
