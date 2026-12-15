@@ -14,7 +14,7 @@ namespace MarbleIron.Tests
         {
             var sim = HousingTests.NewGame(seed);
             var t = sim.World.BuildingTypes;
-            t.Register(new BuildingType("civ_1x1_Well", 1, "civic"));
+            TestWater.Register(sim.World);
             t.Register(new BuildingType("civ_2x2_Temple", 2, "civic"));
             t.Register(new BuildingType("civ_2x2_Healer", 2, "civic"));
             t.Register(new BuildingType("civ_3x3_Baths", 3, "civic"));
@@ -37,6 +37,13 @@ namespace MarbleIron.Tests
             for (int d = 0; d < 200 && sim.World.Buildings.All.Count(b => b.Type.IsHousing) < homes; d++) sim.Tick();
             Assert.That(sim.World.Buildings.All.Count(b => b.Type.IsHousing) >= homes, "homes grew");
             return at;
+        }
+
+        /// <summary>An aqueduct along the street from a spring house, and a fountain on it (D50).</summary>
+        private static Building FountainByStreet(Simulation sim, TileCoord at)
+        {
+            TestWater.Aqueduct(sim, at);
+            return PlaceByStreet(sim, at, TestWater.Fountain);
         }
 
         /// <summary>Places a building on a free tile touching the street's road (column at.X + 4), or throws.</summary>
@@ -96,13 +103,14 @@ namespace MarbleIron.Tests
             Assert.Equal(7, Count(Services.Required(3)), "merchants: healer, baths, pottery, cloth too");
             Assert.Equal(10, Count(Services.Required(4)), "aristocracy: theatre, wine, olive oil too");
             for (int l = 1; l < 4; l++) Assert.Equal(Services.Required(l), Services.Required(l) & Services.Required(l + 1), $"level {l + 1} wants everything level {l} does");
-            Assert.That(Services.TypeOf(new BuildingType("civ_1x1_Well", 1, "civic")) == Services.Well, "a well is a service");
+            Assert.That(Services.TypeOf(new BuildingType("civ_1x1_Fountain", 1, "civic")) == Services.Fountain, "a fountain is a service");
+            Assert.That(Services.TypeOf(new BuildingType("civ_1x1_Well", 1, "civic")) == null, "wells are gone (D50)");
             Assert.That(Services.TypeOf(new BuildingType("civ_3x3_Forum", 3, "civic")).CollectsTaxes, "the forum collects taxes");
             Assert.That(Services.TypeOf(new BuildingType("ind_2x2_Bloomery", 2, "industrial")) == null, "a bloomery isn't");
         }
 
         [Test]
-        public static void AWellFillsTheHomesItReaches()
+        public static void AFountainFillsTheHomesItReaches()
         {
             var sim = NewGame();
             var w = sim.World;
@@ -111,27 +119,27 @@ namespace MarbleIron.Tests
             int full = Population.HomeCapacity(home);
             Assert.Equal(full / 2, w.Services.Beds(home), "no water: half the beds");
             Assert.Equal(Services.Bit(Need.Water), w.Services.Missing(home), "water is what it lacks");
-            var well = PlaceByStreet(sim, at, "civ_1x1_Well");
-            Assert.That(Services.InReach(well, Services.Well.Reach, home), "the street is within a well's reach");
+            var well = FountainByStreet(sim, at);
+            Assert.That(Services.InReach(well, Services.Fountain.Reach, home), "the street is within a fountain's reach");
             Assert.Equal(full, w.Services.Beds(home), "water: every bed");
             Assert.Equal(0, w.Services.Missing(home), "nothing missing");
-            Assert.That(w.Services.HomesReached(well) >= 6, "the well reaches the street");
+            Assert.That(w.Services.HomesReached(well) >= 6, "the fountain reaches the street");
             // Far homes aren't reached.
-            var far = new Building(0, home.Type, new TileCoord(well.Origin.X + Services.Well.Reach + 2, well.Origin.Y), 0, 0, 0);
-            Assert.That(!Services.InReach(well, Services.Well.Reach, far), "out of reach");
+            var far = new Building(0, home.Type, new TileCoord(well.Origin.X + Services.Fountain.Reach + 2, well.Origin.Y), 0, 0, 0);
+            Assert.That(!Services.InReach(well, Services.Fountain.Reach, far), "out of reach");
         }
 
         [Test]
-        public static void HomesLoseFolkWhenTheirWellGoes()
+        public static void HomesLoseFolkWhenTheirFountainGoes()
         {
             var sim = NewGame();
             var w = sim.World;
             var at = Street(sim, 1, 8);
-            var well = PlaceByStreet(sim, at, "civ_1x1_Well");
+            var well = FountainByStreet(sim, at);
             sim.RunDays(90);
             int withWater = w.Population.Count(SocialClass.Common);
             Assert.That(withWater > 0, "people moved in");
-            Assert.That(sim.Submit(new DemolishCommand(well.Origin)).Accepted, "well demolished");
+            Assert.That(sim.Submit(new DemolishCommand(well.Origin)).Accepted, "fountain demolished");
             sim.RunDays(60);
             foreach (var h in w.Buildings.All.Where(b => b.Type.IsHousing))
                 Assert.That(h.Residents <= w.Services.Beds(h), $"home {h.Id} down to its beds without water: {h.Residents} of {w.Services.Beds(h)}");
@@ -145,7 +153,8 @@ namespace MarbleIron.Tests
             var at = Street(sim, 3, 2);
             var home = w.Buildings.All.First(b => b.Type.IsHousing && b.Level == 3);
             home.Residents = 12;
-            foreach (var id in new[] { "civ_1x1_Well", "com_2x2_Market", "civ_2x2_Temple", "civ_2x2_Healer", "civ_3x3_Baths" }) PlaceByStreet(sim, at, id);
+            FountainByStreet(sim, at);
+            foreach (var id in new[] { "com_2x2_Market", "civ_2x2_Temple", "civ_2x2_Healer", "civ_3x3_Baths" }) PlaceByStreet(sim, at, id);
             int missing = w.Services.Missing(home);
             Assert.Equal(Services.Bit(Need.Pottery) | Services.Bit(Need.Cloth), missing & (Services.Bit(Need.Pottery) | Services.Bit(Need.Cloth)), "no goods yet");
             w.Stockpile.Add(ResourceKind.Pottery, 50);
@@ -187,7 +196,7 @@ namespace MarbleIron.Tests
             var sim = NewGame();
             var w = sim.World;
             var at = Street(sim, 1, 8);
-            PlaceByStreet(sim, at, "civ_1x1_Well");
+            FountainByStreet(sim, at);
             sim.RunDays(60);
             Assert.Equal(0, w.Services.TaxLastMonth, "no office, no taxes");
             Assert.That(w.Services.TaxMissedLastMonth > 0, "the homes could pay");
@@ -204,7 +213,7 @@ namespace MarbleIron.Tests
             Assert.Equal("Wine press", BuildingInfo.Name(new BuildingType("ind_2x2_WinePress", 2, "industrial")), "spaced name");
             Assert.Equal("Tax office", BuildingInfo.Name(new BuildingType("civ_2x2_TaxOffice", 2, "civic")), "tax office");
             Assert.Equal("Mine", BuildingInfo.Name(new BuildingType("ind_3x3_MineExterior", 3, "industrial")), "mine");
-            Assert.Equal("Water for homes within 6", BuildingInfo.Purpose(new BuildingType("civ_1x1_Well", 1, "civic")), "well");
+            Assert.Equal("Water for homes within 8; stands on an aqueduct", BuildingInfo.Purpose(new BuildingType("civ_1x1_Fountain", 1, "civic")), "fountain");
             Assert.Equal("Clay → pottery", BuildingInfo.Purpose(new BuildingType("ind_2x2_Pottery", 2, "industrial")), "pottery");
             Assert.That(!BuildingInfo.NeedsRoad(new BuildingType("res_1x1_L1_A_Gabled", 1, "residential")), "homes grow by roads, they aren't placed");
             var sim = NewGame();
@@ -214,8 +223,8 @@ namespace MarbleIron.Tests
             var lines = BuildingInfo.Status(w, home);
             Assert.That(lines.Any(l => l.StartsWith("!Wants water")), "says it wants water: " + string.Join(" | ", lines));
             Assert.That(lines.Any(l => l.StartsWith("Pays no taxes")), "and pays no taxes");
-            var well = PlaceByStreet(sim, at, "civ_1x1_Well");
-            Assert.That(BuildingInfo.Status(w, well).Contains("Connected to a road"), "the well is connected");
+            var well = FountainByStreet(sim, at);
+            Assert.That(BuildingInfo.Status(w, well).Contains("Connected to a road"), "the fountain is connected");
             Assert.That(!BuildingInfo.Status(w, home).Any(l => l.StartsWith("!Wants water")), "water met");
         }
 
@@ -226,7 +235,8 @@ namespace MarbleIron.Tests
             {
                 var sim = NewGame(7);
                 var at = Street(sim, 2, 6);
-                foreach (var id in new[] { "civ_1x1_Well", "com_2x2_Market", "civ_2x2_TaxOffice" }) PlaceByStreet(sim, at, id);
+                FountainByStreet(sim, at);
+            foreach (var id in new[] { "com_2x2_Market", "civ_2x2_TaxOffice" }) PlaceByStreet(sim, at, id);
                 sim.RunDays(120);
                 var w = sim.World;
                 return string.Join(";", w.Buildings.All.Where(b => b.Type.IsHousing).Select(b => $"{b.Id}:{b.Residents}:{b.Covered}:{b.Supplied}")) + "|" + w.Stockpile.Amount(ResourceKind.GoldMetal);

@@ -7,7 +7,8 @@ using UnityEngine;
 namespace MarbleIron.Presentation
 {
     /// <summary>
-    /// The road brush (1.3): drag from one tile to another to lay a straight road, or an L with one corner.
+    /// The road brush (1.3), which also draws aqueducts (D50): drag from one tile to another to lay a straight
+    /// road, or an L with one corner.
     /// The preview shows each tile green (road goes here) or red (blocked: water, mountain, a building).
     /// Desktop: left-drag draws (right or middle drag, the wheel and the keys still move the camera), a click
     /// lays one tile, right-click or Esc stops. Touch: one finger draws; two fingers pan and pinch.
@@ -20,6 +21,7 @@ namespace MarbleIron.Presentation
 
         private static readonly Color32 Ok = new Color32(214, 186, 130, 255);
         private static readonly Color32 Blocked = new Color32(235, 80, 60, 255);
+        private static readonly Color32 WaterOk = new Color32(110, 180, 235, 255);
         private const float Inset = 0.2f, Lift = 0.09f;
 
         private CameraController _controller;
@@ -34,6 +36,8 @@ namespace MarbleIron.Presentation
         private readonly List<int> _t = new List<int>();
 
         public bool Active => _active;
+        /// <summary>True while drawing an aqueduct instead of a road (D50).</summary>
+        public bool Aqueduct { get; private set; }
         /// <summary>Set by the build bar to show the result of the last stroke.</summary>
         public System.Action<CommandResult> Reported;
 
@@ -51,8 +55,9 @@ namespace MarbleIron.Presentation
             }
         }
 
-        public void Begin()
+        public void Begin(bool aqueduct = false)
         {
+            Aqueduct = aqueduct;
             _active = true;
             _painting = false;
             _hasHover = false;
@@ -132,7 +137,8 @@ namespace MarbleIron.Presentation
 
         private void Submit()
         {
-            var result = game.Simulation.Submit(new BuildRoadCommand(RoadMap.Path(_start, _end)));
+            var path = RoadMap.Path(_start, _end);
+            var result = game.Simulation.Submit(Aqueduct ? (ICommand)new BuildAqueductCommand(path) : new BuildRoadCommand(path));
             Reported?.Invoke(result);
         }
 
@@ -157,7 +163,10 @@ namespace MarbleIron.Presentation
             foreach (var p in RoadMap.Path(_start, _end))
             {
                 if (!Map.InBounds(p.X, p.Y)) continue;
-                var color = World.Roads.Has(p.X, p.Y) || World.Roads.Blocker(World, p.X, p.Y) == null ? Ok : Blocked;
+                bool free = Aqueduct
+                    ? World.Aqueducts.Has(p.X, p.Y) || World.Aqueducts.Blocker(World, p.X, p.Y) == null
+                    : World.Roads.Has(p.X, p.Y) || World.Roads.Blocker(World, p.X, p.Y) == null;
+                var color = free ? (Aqueduct ? WaterOk : Ok) : Blocked;
                 int i = _v.Count;
                 _v.Add(P(p.X + Inset, p.Y + Inset));
                 _v.Add(P(p.X + 1 - Inset, p.Y + Inset));

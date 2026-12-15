@@ -121,6 +121,13 @@ namespace MarbleIron.Presentation
             GUI.color = Color.white;
             GUI.Label(new Rect(x + 20, y, iw, 20), $"Total {pop.Total:N0}   ·   food production feeds {pop.Food:N0}   ·   jobs {pop.CommonJobs:N0} common, {pop.SkilledJobs:N0} skilled", _small);
             y += 24;
+            if (pop.Trapped)   // D50: shut in by a siege, nobody can leave; want of water or food kills
+            {
+                int thirst = pop.ThirstThisMonth, hunger = pop.HungerThisMonth;
+                GUI.Label(new Rect(x + 20, y, iw - 20, 18), $"<color=#ff9c80>Under siege: nobody can leave. This month {thirst:N0} died of thirst, {hunger:N0} of hunger"
+                    + (world.Water != null && world.Water.OnCisterns > 0 ? $" · cisterns hold about {world.Water.DaysLeft} days" : "") + "</color>", _rich);
+                y += 20;
+            }
             GUI.Label(new Rect(x + 20, y, 170, 18), "Class (housing level)", _small);
             GUI.Label(new Rect(x + 190, y, 90, 18), "People / beds", _small);
             GUI.Label(new Rect(x + 290, y, iw - 290, 18), "Housing demand", _small);

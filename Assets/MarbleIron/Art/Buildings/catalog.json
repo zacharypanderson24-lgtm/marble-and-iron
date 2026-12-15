@@ -1732,6 +1732,329 @@
    ]
   },
   {
+   "id": "civ_1x1_Aqueduct_00",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 132,
+   "vertices": 248,
+   "trianglesOriginal": 288,
+   "source": "public_works_v1/water/aqueduct/mask_00/aqueduct_00.glb",
+   "boundsMin": [
+    -0.17,
+    -0.05,
+    -0.5
+   ],
+   "boundsMax": [
+    0.17,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_01",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 234,
+   "vertices": 432,
+   "trianglesOriginal": 408,
+   "source": "public_works_v1/water/aqueduct/mask_01/aqueduct_01.glb",
+   "boundsMin": [
+    -0.17,
+    -0.05,
+    -0.5
+   ],
+   "boundsMax": [
+    0.17,
+    1.0,
+    0.17
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_02",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 238,
+   "vertices": 440,
+   "trianglesOriginal": 408,
+   "source": "public_works_v1/water/aqueduct/mask_02/aqueduct_02.glb",
+   "boundsMin": [
+    -0.5,
+    -0.05,
+    -0.17
+   ],
+   "boundsMax": [
+    0.17,
+    1.0,
+    0.17
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_03",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 358,
+   "vertices": 643,
+   "trianglesOriginal": 624,
+   "source": "public_works_v1/water/aqueduct/mask_03/aqueduct_03.glb",
+   "boundsMin": [
+    -0.5,
+    -0.05,
+    -0.5
+   ],
+   "boundsMax": [
+    0.17,
+    1.0,
+    0.17
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_04",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 214,
+   "vertices": 392,
+   "trianglesOriginal": 408,
+   "source": "public_works_v1/water/aqueduct/mask_04/aqueduct_04.glb",
+   "boundsMin": [
+    -0.17,
+    -0.05,
+    -0.17
+   ],
+   "boundsMax": [
+    0.17,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_05",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 364,
+   "vertices": 664,
+   "trianglesOriginal": 624,
+   "source": "public_works_v1/water/aqueduct/mask_05/aqueduct_05.glb",
+   "boundsMin": [
+    -0.17,
+    -0.05,
+    -0.5
+   ],
+   "boundsMax": [
+    0.17,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_06",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 374,
+   "vertices": 675,
+   "trianglesOriginal": 624,
+   "source": "public_works_v1/water/aqueduct/mask_06/aqueduct_06.glb",
+   "boundsMin": [
+    -0.5,
+    -0.05,
+    -0.17
+   ],
+   "boundsMax": [
+    0.17,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_07",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 518,
+   "vertices": 926,
+   "trianglesOriginal": 840,
+   "source": "public_works_v1/water/aqueduct/mask_07/aqueduct_07.glb",
+   "boundsMin": [
+    -0.5,
+    -0.05,
+    -0.5
+   ],
+   "boundsMax": [
+    0.17,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_08",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 236,
+   "vertices": 436,
+   "trianglesOriginal": 408,
+   "source": "public_works_v1/water/aqueduct/mask_08/aqueduct_08.glb",
+   "boundsMin": [
+    -0.17,
+    -0.05,
+    -0.17
+   ],
+   "boundsMax": [
+    0.5,
+    1.0,
+    0.17
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_09",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 372,
+   "vertices": 671,
+   "trianglesOriginal": 624,
+   "source": "public_works_v1/water/aqueduct/mask_09/aqueduct_09.glb",
+   "boundsMin": [
+    -0.17,
+    -0.05,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.0,
+    0.17
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_10",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 364,
+   "vertices": 664,
+   "trianglesOriginal": 624,
+   "source": "public_works_v1/water/aqueduct/mask_10/aqueduct_10.glb",
+   "boundsMin": [
+    -0.5,
+    -0.05,
+    -0.17
+   ],
+   "boundsMax": [
+    0.5,
+    1.0,
+    0.17
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_11",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 518,
+   "vertices": 926,
+   "trianglesOriginal": 840,
+   "source": "public_works_v1/water/aqueduct/mask_11/aqueduct_11.glb",
+   "boundsMin": [
+    -0.5,
+    -0.05,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.0,
+    0.17
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_12",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 380,
+   "vertices": 687,
+   "trianglesOriginal": 624,
+   "source": "public_works_v1/water/aqueduct/mask_12/aqueduct_12.glb",
+   "boundsMin": [
+    -0.17,
+    -0.05,
+    -0.17
+   ],
+   "boundsMax": [
+    0.5,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_13",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 518,
+   "vertices": 926,
+   "trianglesOriginal": 840,
+   "source": "public_works_v1/water/aqueduct/mask_13/aqueduct_13.glb",
+   "boundsMin": [
+    -0.17,
+    -0.05,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_14",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 524,
+   "vertices": 938,
+   "trianglesOriginal": 840,
+   "source": "public_works_v1/water/aqueduct/mask_14/aqueduct_14.glb",
+   "boundsMin": [
+    -0.5,
+    -0.05,
+    -0.17
+   ],
+   "boundsMax": [
+    0.5,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "id": "civ_1x1_Aqueduct_15",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 664,
+   "vertices": 1172,
+   "trianglesOriginal": 1056,
+   "source": "public_works_v1/water/aqueduct/mask_15/aqueduct_15.glb",
+   "boundsMin": [
+    -0.5,
+    -0.05,
+    -0.5
+   ],
+   "boundsMax": [
+    0.5,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "id": "civ_1x1_Fountain",
+   "category": "civic",
+   "footprint": 1,
+   "triangles": 426,
+   "vertices": 858,
+   "trianglesOriginal": 672,
+   "source": "public_works_v1/water/fountain/fountain.glb",
+   "boundsMin": [
+    -0.392,
+    0.0,
+    -0.3936
+   ],
+   "boundsMax": [
+    0.315,
+    0.55,
+    0.4094
+   ]
+  },
+  {
    "id": "civ_1x1_Well",
    "category": "civic",
    "footprint": 1,
@@ -1751,6 +2074,25 @@
    ]
   },
   {
+   "id": "civ_2x2_Cistern",
+   "category": "civic",
+   "footprint": 2,
+   "triangles": 680,
+   "vertices": 1286,
+   "trianglesOriginal": 1120,
+   "source": "public_works_v1/water/cistern/cistern.glb",
+   "boundsMin": [
+    -0.93,
+    -0.31,
+    -0.79
+   ],
+   "boundsMax": [
+    0.82,
+    0.665,
+    1.0
+   ]
+  },
+  {
    "id": "civ_2x2_Healer",
    "category": "civic",
    "footprint": 2,
@@ -1767,6 +2109,25 @@
     0.9191,
     0.869,
     0.9703
+   ]
+  },
+  {
+   "id": "civ_2x2_SpringHouse",
+   "category": "civic",
+   "footprint": 2,
+   "triangles": 1390,
+   "vertices": 3126,
+   "trianglesOriginal": 5064,
+   "source": "public_works_v1/water/springhouse/springhouse.glb",
+   "boundsMin": [
+    -0.85,
+    -0.006,
+    -1.0
+   ],
+   "boundsMax": [
+    0.913,
+    0.8501,
+    0.8536
    ]
   },
   {

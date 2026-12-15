@@ -18,7 +18,7 @@ namespace MarbleIron.Tests
             var sim = HousingTests.NewGame(seed);
             var w = sim.World;
             w.BuildingTypes.Register(new BuildingType("agr_2x2_Farmhouse", 2, "agriculture"));
-            w.BuildingTypes.Register(new BuildingType("civ_1x1_Well", 1, "civic"));
+            TestWater.Register(w);
             foreach (var stage in new[] { "ploughed", "growing", "ripe" })
                 for (int m = 0; m < 16; m++) w.BuildingTypes.Register(new BuildingType($"agr_field_{stage}_{m:00}", 1, "agriculture"));
             return sim;
@@ -71,14 +71,18 @@ namespace MarbleIron.Tests
             Expect(t, TutorialGoal.Home);
             TickUntilNext(sim, t, 60);
 
-            Expect(t, TutorialGoal.Well);
-            w.BuildingTypes.TryGet("civ_1x1_Well", out var wellType);
+            Expect(t, TutorialGoal.Aqueduct);
+            TestWater.Aqueduct(sim, at, 12);
+            TickUntilNext(sim, t);
+
+            Expect(t, TutorialGoal.Water);
+            w.BuildingTypes.TryGet(TestWater.Fountain, out var wellType);
             TileCoord well = default; bool spot = false;
             for (int y = at.Y; y < at.Y + 12 && !spot; y++)
                 foreach (int x in new[] { at.X + 3, at.X + 5 })
                     if (!spot && PlaceBuildingCommand.Check(w, wellType, x, y).Accepted) { well = new TileCoord(x, y); spot = true; }
-            Assert.That(spot, "room for a well by the street");
-            Assert.That(sim.Submit(new PlaceBuildingCommand("civ_1x1_Well", well)).Accepted, "well");
+            Assert.That(spot, "room for a fountain by the street");
+            Assert.That(sim.Submit(new PlaceBuildingCommand(TestWater.Fountain, well)).Accepted, "fountain");
             TickUntilNext(sim, t);
 
             Expect(t, TutorialGoal.Farmhouse);

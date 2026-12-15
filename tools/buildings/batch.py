@@ -38,6 +38,9 @@ def ident(rel):
             if p[2]=='herd': return f"agr_herd_{title(p[3][5:])}"
             if p[2] in ('vineyard','olivegrove'): return f"agr_{p[3]}"
             return {'livestock_farm':'agr_2x2_LivestockFarm','fishing_hut':'agr_2x2_FishingHut','hunting_lodge':'agr_2x2_HuntingLodge','gatherer_hut':'agr_1x1_GathererHut'}[p[2]]
+        if p[1]=='water':   # D50
+            if p[2]=='aqueduct': return f"civ_1x1_Aqueduct_{p[3][5:]}"
+            return {'springhouse':'civ_2x2_SpringHouse','fountain':'civ_1x1_Fountain','cistern':'civ_2x2_Cistern'}[p[2]]
         if p[1]=='commerce':
             return {'harbour':'com_3x3_Harbour','market':'com_2x2_Market','caravanserai':'com_3x3_Caravanserai','shipyard':'com_3x3_Shipyard',
                     'coaster':'ship_Coaster','merchantman':'ship_Merchantman','galley':'ship_Galley'}[p[2]]
@@ -51,7 +54,7 @@ def jobs():
           'agriculture/1x1/*/*/*.glb','forest_v5/*/*.glb',
           'public_works_v1/*/*.glb','public_works_v1/defences/*/*.glb','public_works_v1/defences/*/*/*.glb',
           'public_works_v1/military/*/*.glb','public_works_v1/military/*/*/*.glb',
-          'public_works_v1/commerce/*/*.glb','public_works_v1/food/*/*.glb','public_works_v1/food/*/*/*.glb']
+          'public_works_v1/commerce/*/*.glb','public_works_v1/water/*/*.glb','public_works_v1/water/*/*/*.glb','public_works_v1/food/*/*.glb','public_works_v1/food/*/*/*.glb']
     out=[]
     for pt in pats: out+=sorted(glob.glob(W+pt))
     return [(f[len(W):],ident(f[len(W):])) for f in out]

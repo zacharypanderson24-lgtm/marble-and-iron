@@ -28,11 +28,16 @@ namespace MarbleIron.Sim.Buildings
         /// <summary>The reason a road is missing, for the placement preview and the building panel (D48).</summary>
         public const string NoRoad = "Needs a road beside it: draw a road that touches the building first";
 
-        /// <summary>Whether the player can put <paramref name="type"/> here: the ground rules (D22) and a road beside it (D48).</summary>
+        /// <summary>Whether the player can put <paramref name="type"/> here: the ground rules (D22), water for waterworks (D50) and a road beside it (D48).</summary>
         public static CommandResult Check(World world, BuildingType type, int x, int y)
         {
             var r = world.Buildings.CanPlace(type, x, y);
             if (!r.Accepted) return r;
+            if (world.Water != null && WaterSupply.IsWaterworks(type))
+            {
+                var water = WaterSupply.Blocker(world, type, x, y);   // D50: by a source, or on an aqueduct
+                if (water != null) return CommandResult.Reject(water);
+            }
             return RoadBeside(world, x, y, type.Footprint) ? CommandResult.Ok : CommandResult.Reject(NoRoad);
         }
 
@@ -68,6 +73,7 @@ namespace MarbleIron.Sim.Buildings
             world.Control != null && world.Control.EnemyHeld(Tile.X, Tile.Y) ? CommandResult.Reject(ControlMap.HeldReason)
             : world.Buildings?.At(Tile.X, Tile.Y) != null || (world.Roads != null && world.Roads.Has(Tile.X, Tile.Y))
             || (world.Walls != null && world.Walls.Has(Tile.X, Tile.Y))
+            || (world.Aqueducts != null && world.Aqueducts.Has(Tile.X, Tile.Y))
                 ? CommandResult.Ok : CommandResult.Reject("Nothing to demolish here");
 
         public void Apply(World world)
@@ -75,6 +81,7 @@ namespace MarbleIron.Sim.Buildings
             var b = world.Buildings.At(Tile.X, Tile.Y);
             if (b != null) { world.Buildings.Remove(b); return; }
             if (world.Walls != null && world.Walls.Has(Tile.X, Tile.Y)) { world.Walls.Set(Tile.X, Tile.Y, WallKind.None); world.Walls.Bump(); return; }   // D36: a gate goes before its road
+            if (world.Aqueducts != null && world.Aqueducts.Set(Tile.X, Tile.Y, false)) { world.Aqueducts.Bump(); return; }   // D50: the arches before the road under them
             if (world.Roads.Set(Tile.X, Tile.Y, false)) world.Roads.Bump();
         }
 

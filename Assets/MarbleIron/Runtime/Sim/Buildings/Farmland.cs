@@ -114,21 +114,24 @@ namespace MarbleIron.Sim.Buildings
             return false;
         }
 
-        // Farmhouses and quarries that have a road, refreshed when buildings or roads change.
+        // Farmhouses, quarries and livestock farms at work (a road, ground held), refreshed when buildings, roads or the front change.
         private readonly List<Building> _farms = new List<Building>(), _quarries = new List<Building>(), _herds = new List<Building>(), _none = new List<Building>();
-        private int _buildingRev = -1, _roadRev = -1;
+        private int _buildingRev = -1, _roadRev = -1, _controlRev = -1;
 
         private void RefreshWorkplaces()
         {
-            if (_buildingRev == _world.Buildings.Revision && _roadRev == _world.Roads.Revision) return;
+            int controlRev = _world.Control?.Revision ?? 0;
+            if (_buildingRev == _world.Buildings.Revision && _roadRev == _world.Roads.Revision && _controlRev == controlRev) return;
             _buildingRev = _world.Buildings.Revision;
             _roadRev = _world.Roads.Revision;
+            _controlRev = controlRev;
             _farms.Clear(); _quarries.Clear(); _herds.Clear();
             foreach (var b in _world.Buildings.All)
             {
-                if (IsFarmhouse(b.Type) && HasRoad(b)) _farms.Add(b);
-                else if (IsQuarry(b.Type) && HasRoad(b)) _quarries.Add(b);
-                else if (IsLivestockFarm(b.Type) && HasRoad(b)) _herds.Add(b);
+                if (!_world.Usable(b)) continue;   // a farmhouse the besiegers hold works no land (D50)
+                if (IsFarmhouse(b.Type)) _farms.Add(b);
+                else if (IsQuarry(b.Type)) _quarries.Add(b);
+                else if (IsLivestockFarm(b.Type)) _herds.Add(b);
             }
         }
 

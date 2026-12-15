@@ -45,6 +45,18 @@ namespace MarbleIron.Sim.Guide
             if (world.Roads.Count == 0) { Add(new Advice("Start with a road: everything in a town needs one", "Build", "Roads", false)); return list; }
             if (!HasHomes(world)) Add(new Advice("Zone land for homes beside your road", "Build", "Housing", false));
 
+            // Siege (D50): water and food cut off, people dying.
+            var water = world.Water;
+            if (pop != null && pop.Trapped)
+            {
+                int thirst = pop.ThirstThisMonth + pop.ThirstLastMonth, hunger = pop.HungerThisMonth + pop.HungerLastMonth;
+                if (thirst > 0) Add(new Advice($"{thirst} died of thirst: retake the aqueduct and spring house, or build cisterns", "Army", null, true));
+                if (hunger > 0) Add(new Advice($"{hunger} starved: break the siege or take back the fields", "Army", null, true));
+                if (water != null && water.OnCisterns > 0) Add(new Advice($"The aqueduct is cut: the cisterns hold about {water.DaysLeft} days of water", "Army", null, true));
+            }
+            if (water != null && water.DryFountains > 0 && (pop == null || !pop.Trapped))
+                Add(new Advice(water.DryFountains == 1 ? "A fountain is dry: join its aqueduct to a spring house" : $"{water.DryFountains} fountains are dry: join their aqueduct to a spring house", "Build", "Town services", true));
+
             // Hunger.
             var food = world.Food;
             if (food != null && people > 0)

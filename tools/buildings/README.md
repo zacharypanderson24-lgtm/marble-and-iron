@@ -89,3 +89,6 @@ python generators/public_works_v1/build_town.py           # healer, tax office, 
 python batch.py <ws> new_reduced
 python add_models_local.py new_reduced ../../Assets/MarbleIron/Art/Buildings
 ```
+Water supply (D50): `python generators/public_works_v1/build_water.py` writes `water/aqueduct/mask_00..15`, `water/springhouse`,
+`water/fountain` and `water/cistern`; copy the `water` folder (GLBs only) to `<ws>/public_works_v1/water/` and run the same two
+steps. Aqueduct masks use the wall set's bits (1 = −y, 2 = −x, 4 = +y, 8 = +x); `AqueductsView.ModelMask` converts.

@@ -76,7 +76,7 @@ namespace MarbleIron.Sim.Economy
 
         /// <summary>A mine or quarry with a road beside it.</summary>
         public bool IsWorking(Building site) =>
-            (IsMine(site.Type) || IsQuarry(site.Type)) && _world.Farmland.HasRoad(site);
+            (IsMine(site.Type) || IsQuarry(site.Type)) && _world.Usable(site);
 
         public void Daily()
         {

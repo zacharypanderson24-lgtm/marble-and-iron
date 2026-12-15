@@ -84,7 +84,7 @@ namespace MarbleIron.Sim.Economy
             return false;
         }
 
-        public bool IsWorking(Building b) => IsWorkshop(b.Type) && _world.Farmland.HasRoad(b);
+        public bool IsWorking(Building b) => IsWorkshop(b.Type) && _world.Usable(b);   // D48 road, D50 not on lost ground
 
         /// <summary>Units of a kind made on the last day simulated, across all workshops.</summary>
         public int LastDayOutput(ResourceKind kind) => Math.Max(0, _lastDay[(int)kind]);

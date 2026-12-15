@@ -116,11 +116,33 @@ namespace MarbleIron.Sim.Buildings
         /// <summary>People a home holds now: its beds, cut while the needs of its level are unmet (D47, <see cref="Services.Beds"/>).</summary>
         public int Beds(Building home) => _world.Services != null ? _world.Services.Beds(home) : HomeCapacity(home);
 
+        /// <summary>
+        /// Under siege a home with no water loses one person in this many a day to thirst (at least one), and of
+        /// those who went hungry at the month's meal one in this many dies (at least one). PROVISIONAL (D50).
+        /// </summary>
+        public const int ThirstShare = 25, HungerShare = 3;
+
+        /// <summary>Deaths from thirst and from hunger this month and last (D50: only under siege, when nobody can leave).</summary>
+        public int ThirstThisMonth { get; private set; }
+        public int HungerThisMonth { get; private set; }
+        public int ThirstLastMonth { get; private set; }
+        public int HungerLastMonth { get; private set; }
+        /// <summary>Everyone who died of thirst or hunger since the town was founded.</summary>
+        public int DiedTotal { get; private set; }
+
+        /// <summary>True while besieged: nobody can move in or leave, so want of water or food kills (D50).</summary>
+        public bool Trapped => _world.Siege != null;
+
         public void Daily()
         {
+            if (_world.Date.Day % GameDate.DaysPerMonth == 0)
+            {
+                ThirstLastMonth = ThirstThisMonth; HungerLastMonth = HungerThisMonth;
+                ThirstThisMonth = 0; HungerThisMonth = 0;
+            }
             Measure();
             ComputeTargets();
-            MovePeople();
+            if (Trapped) Perish(); else MovePeople();
             Measure();
             BuildForDemand();
             if (_world.Date.Day % GameDate.DaysPerMonth == 0) _history.Add(new PopulationRecord(_world.Date.Day, _count));
@@ -249,6 +271,53 @@ namespace MarbleIron.Sim.Buildings
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Under siege (D50): homes whose water is gone lose people to thirst each day, and after a month's meal that
+        /// left people hungry, a share of them die. Nobody moves in or out while the town is shut in.
+        /// </summary>
+        private void Perish()
+        {
+            var services = _world.Services;
+            foreach (var b in _world.Buildings.All)
+            {
+                if (!b.Type.IsHousing || b.Residents == 0) continue;
+                if (services == null || (services.Missing(b) & Services.Bit(Need.Water)) == 0) continue;
+                int dead = Math.Min(b.Residents, Math.Max(1, b.Residents / ThirstShare));
+                b.Residents -= dead;
+                ThirstThisMonth += dead;
+                DiedTotal += dead;
+            }
+            var food = _world.Food;
+            if (food != null && food.ShortLastMonth > 0 && food.LastMealDay == _world.Date.Day)   // the food ate earlier today
+            {
+                int dead = Kill(Math.Max(1, food.ShortLastMonth / HungerShare));
+                HungerThisMonth += dead;
+                DiedTotal += dead;
+            }
+        }
+
+        /// <summary>Takes <paramref name="n"/> people from the homes, the fullest first a person at a time per home round. Returns how many it took.</summary>
+        private int Kill(int n)
+        {
+            int taken = 0;
+            while (taken < n)
+            {
+                bool any = false;
+                foreach (var b in _world.Buildings.All)
+                {
+                    if (taken >= n) break;
+                    if (!b.Type.IsHousing || b.Residents == 0) continue;
+                    int k = Math.Min(b.Residents, Math.Max(1, (n - taken) * b.Residents / Math.Max(1, Total)));
+                    k = Math.Min(k, n - taken);
+                    b.Residents -= k;
+                    taken += k;
+                    any = true;
+                }
+                if (!any) break;
+            }
+            return taken;
         }
 
         /// <summary>One new home a day for each class whose supported number is above its beds.</summary>
