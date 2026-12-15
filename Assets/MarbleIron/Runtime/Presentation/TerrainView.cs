@@ -89,11 +89,11 @@ namespace MarbleIron.Presentation
             if (!_built[i]) { _built[i] = true; BuiltCount++; }
         }
 
-        /// <summary>The space a chunk can occupy, built or not: its tiles, from the lowest to the highest ground.</summary>
+        /// <summary>The space a chunk can occupy, built or not: its tiles, from the lowest to the highest ground (relief included).</summary>
         public static Bounds ChunkBounds(int cx, int cy)
         {
             float n = TerrainMap.ChunkSize;
-            float lo = TerrainMap.MinHeight * TerrainMeshBuilder.LevelHeight, hi = TerrainMap.MaxHeight * TerrainMeshBuilder.LevelHeight;
+            float lo = TerrainMap.MinHeight * TerrainMeshBuilder.LevelHeight, hi = TerrainMap.MaxHeight * TerrainMeshBuilder.LevelHeight + TerrainRelief.MaxUplift;
             return new Bounds(new Vector3(cx * n + n * 0.5f, (lo + hi) * 0.5f, cy * n + n * 0.5f), new Vector3(n, hi - lo, n));
         }
 

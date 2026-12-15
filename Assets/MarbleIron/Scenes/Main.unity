@@ -295,7 +295,7 @@ MonoBehaviour:
   catalog: {fileID: 11400000, guid: f3259b53d30ae7a48b65324ab1b5775e, type: 2}
   viewCamera: {fileID: 1124962056}
   lod1AboveSize: 14
-  hideAboveSize: 40
+  hideAboveSize: 120
 --- !u!4 &793515965
 Transform:
   m_ObjectHideFlags: 0

@@ -10,7 +10,8 @@ namespace MarbleIron.Presentation
     /// Draws the map's forest with the imported tree models: up to <see cref="TerrainMap.MaxTrees"/> trees per
     /// tile, one per quarter of the tile, from the tile's tree count. GPU-instanced per 16×16 chunk, culled per
     /// chunk, rebuilt when a chunk's stamp moves (a building clears its trees). Species, spot, turn and size
-    /// come from a stable hash of the tile, so the forest looks the same every run.
+    /// come from a stable hash of the tile, so the forest looks the same every run. The lower slopes of mountain
+    /// ranges also get a few scenery pines (<see cref="TerrainRelief.MountainTrees"/>, D44).
     /// Read-only: it never changes the simulation.
     /// </summary>
     public sealed class TreesView : MonoBehaviour
@@ -20,8 +21,8 @@ namespace MarbleIron.Presentation
         [SerializeField] private Camera viewCamera;
         [Tooltip("Above this orthographic size the simpler LOD1 models are drawn.")]
         [SerializeField] private float lod1AboveSize = 14f;
-        [Tooltip("Above this orthographic size no trees are drawn; the terrain tints forest tiles instead. PROVISIONAL until the phone benchmark.")]
-        [SerializeField] private float hideAboveSize = 40f;
+        [Tooltip("Above this orthographic size no trees are drawn; the terrain tints forest tiles instead. Above the widest zoom (about 95 at 16:9, D31), so trees always show. PROVISIONAL until the phone benchmark.")]
+        [SerializeField] private float hideAboveSize = 120f;
 
         private sealed class Species { public Mesh Lod0, Lod1; }
 
@@ -33,6 +34,7 @@ namespace MarbleIron.Presentation
         }
 
         private readonly List<Species> _species = new List<Species>();
+        private int[] _mountainSpecies = new int[0];
         private TerrainMap _map;
         private Chunk[] _chunks;
         private Material _material;
@@ -74,7 +76,9 @@ namespace MarbleIron.Presentation
         private void LoadSpecies()
         {
             _species.Clear();
+            _mountainSpecies = new int[0];
             if (catalog == null) return;
+            var ids = new List<string>();
             foreach (var e in catalog.Entries)
             {
                 if (!IsTreeSpecies(e)) continue;
@@ -83,7 +87,9 @@ namespace MarbleIron.Presentation
                 var lod1Entry = catalog.Find(e.id.Substring(0, e.id.Length - 5) + "_LOD1");
                 var lod1 = lod1Entry != null ? lod1Entry.Mesh : null;
                 _species.Add(new Species { Lod0 = lod0, Lod1 = lod1 != null ? lod1 : lod0 });
+                ids.Add(e.id);
             }
+            _mountainSpecies = MountainSpecies(ids);
             if (catalog.Material != null && _material == null)
             {
                 _material = new Material(catalog.Material) { name = "Trees (instanced)", enableInstancing = true };
@@ -161,11 +167,11 @@ namespace MarbleIron.Presentation
             for (int y = cy * n; y < (cy + 1) * n; y++)
                 for (int x = cx * n; x < (cx + 1) * n; x++)
                 {
-                    int count = _map.Trees(x, y);
+                    int count = DrawnTrees(_map, x, y);
                     if (count == 0 || (buildings != null && buildings.At(x, y) != null)) continue;
                     for (int k = 0; k < count; k++)
                     {
-                        var m = TreeMatrix(_map, x, y, k, _species.Count, out int s);
+                        var m = TreeMatrix(_map, x, y, k, _species.Count, out int s, _mountainSpecies);
                         chunk.PerSpecies[s].Add(m);
                         float py = m.m13;
                         lo = Mathf.Min(lo, py); hi = Mathf.Max(hi, py);
@@ -177,17 +183,36 @@ namespace MarbleIron.Presentation
                 new Vector3(n + 2f, hi - lo + 4f, n + 2f));
         }
 
+        /// <summary>Trees drawn on tile (x, y): the map's forest, or scenery pines on a mountain's lower slopes.</summary>
+        public static int DrawnTrees(TerrainMap map, int x, int y)
+        {
+            int n = map.Trees(x, y);
+            return n > 0 ? n : TerrainRelief.Of(map).MountainTrees(x, y);
+        }
+
+        /// <summary>Indices (in <paramref name="speciesIds"/>) of the species that grow on mountains: the pines.</summary>
+        public static int[] MountainSpecies(IList<string> speciesIds)
+        {
+            var pool = new List<int>();
+            for (int i = 0; i < speciesIds.Count; i++)
+                if (speciesIds[i].Contains("Pine")) pool.Add(i);
+            return pool.ToArray();
+        }
+
         /// <summary>
         /// Where tree <paramref name="k"/> of tile (x, y) stands, and its species: one per quarter of the tile,
-        /// jittered, turned and sized from a stable hash. Shared with editor previews.
+        /// jittered, turned and sized from a stable hash. On mountain tiles the species comes from
+        /// <paramref name="mountainSpecies"/> when given. Shared with editor previews.
         /// </summary>
-        public static Matrix4x4 TreeMatrix(TerrainMap map, int x, int y, int k, int speciesCount, out int species)
+        public static Matrix4x4 TreeMatrix(TerrainMap map, int x, int y, int k, int speciesCount, out int species, int[] mountainSpecies = null)
         {
             ulong tileHash = StableHash.Combine((ulong)x, (ulong)y);
             // A tile's trees are mostly one species, so stands read as groves.
             int tileSpecies = (int)(tileHash % (ulong)speciesCount);
             ulong h = StableHash.Combine(tileHash, (ulong)k + 1);
             species = (h & 0xF) < 3 ? (int)((h >> 4) % (ulong)speciesCount) : tileSpecies;
+            if (mountainSpecies != null && mountainSpecies.Length > 0 && map.IsMountain(x, y))
+                species = mountainSpecies[(int)((h >> 4) % (ulong)mountainSpecies.Length)];
             float jx = ((h >> 12) & 0xFF) / 255f - 0.5f, jz = ((h >> 20) & 0xFF) / 255f - 0.5f;
             float px = x + 0.25f + 0.5f * (k & 1) + jx * 0.22f;
             float pz = y + 0.25f + 0.5f * (k >> 1) + jz * 0.22f;

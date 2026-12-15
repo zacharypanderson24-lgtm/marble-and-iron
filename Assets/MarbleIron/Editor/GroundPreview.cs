@@ -163,32 +163,17 @@ namespace MarbleIron.Editor
                 }
             }
 
-            if (catalog.Material != null)
-            {
-                var crags = MountainsView.Meshes();
-                for (int y = Mathf.Max(0, at.Y - r); y < Mathf.Min(map.Height, at.Y + r); y++)
-                    for (int x = Mathf.Max(0, at.X - r); x < Mathf.Min(map.Width, at.X + r); x++)
-                        for (int k = 0; k < MountainsView.CragCount(map, x, y); k++)
-                        {
-                            var m = MountainsView.CragMatrix(map, x, y, k, out int v);
-                            var go = new GameObject("Crag") { hideFlags = HideFlags.HideAndDontSave };
-                            go.transform.SetParent(parent, false);
-                            go.transform.SetPositionAndRotation(m.GetColumn(3), m.rotation);
-                            go.transform.localScale = m.lossyScale;
-                            go.AddComponent<MeshFilter>().sharedMesh = crags[v];
-                            go.AddComponent<MeshRenderer>().sharedMaterial = catalog.Material;
-                        }
-            }
-
-            var species = catalog.Entries.Where(TreesView.IsTreeSpecies).Select(e => e.Mesh).Where(m => m != null).ToList();
+            var entries = catalog.Entries.Where(TreesView.IsTreeSpecies).Where(e => e.Mesh != null).ToList();
+            var species = entries.Select(e => e.Mesh).ToList();
+            var mountainSpecies = TreesView.MountainSpecies(entries.Select(e => e.id).ToList());
             if (species.Count == 0 || catalog.Material == null) return;
             for (int y = Mathf.Max(0, at.Y - r); y < Mathf.Min(map.Height, at.Y + r); y++)
                 for (int x = Mathf.Max(0, at.X - r); x < Mathf.Min(map.Width, at.X + r); x++)
                 {
                     if (blocked.Contains(new TileCoord(x, y))) continue;
-                    for (int k = 0; k < map.Trees(x, y); k++)
+                    for (int k = 0; k < TreesView.DrawnTrees(map, x, y); k++)
                     {
-                        var m = TreesView.TreeMatrix(map, x, y, k, species.Count, out int s);
+                        var m = TreesView.TreeMatrix(map, x, y, k, species.Count, out int s, mountainSpecies);
                         var go = new GameObject("Tree") { hideFlags = HideFlags.HideAndDontSave };
                         go.transform.SetParent(parent, false);
                         go.transform.SetPositionAndRotation(m.GetColumn(3), m.rotation);

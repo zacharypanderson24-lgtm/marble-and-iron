@@ -13,6 +13,7 @@ namespace MarbleIron.Presentation
     /// averaged over the land tiles that share the corner, so materials blend across tile edges) and a smooth
     /// slope shade in the vertex colour. Water and the start site stay flat colours (weights 0). UV channel 3 x is
     /// the tile's forest density, tinted by the shader only when trees are hidden at far zoom.
+    /// Heights are drawn with the mountain relief (<see cref="TerrainRelief"/>, D44) added inside mountain ranges.
     /// </summary>
     public static class TerrainMeshBuilder
     {
@@ -25,12 +26,12 @@ namespace MarbleIron.Presentation
         public static Vector3 WorldPosition(TerrainMap map, float x, float y)
         {
             int a = Mathf.Clamp(Mathf.RoundToInt(x), 0, map.Width), b = Mathf.Clamp(Mathf.RoundToInt(y), 0, map.Height);
-            return new Vector3(x, map.VertexHeight(a, b) * LevelHeight, y);
+            return new Vector3(x, TerrainRelief.Of(map).VertexY(a, b), y);
         }
 
-        /// <summary>Centre of a tile in world space, at the tile's average height.</summary>
+        /// <summary>Centre of a tile in world space, at the tile's average drawn height.</summary>
         public static Vector3 TileCentre(TerrainMap map, int x, int y) =>
-            new Vector3(x + 0.5f, map.Level4(x, y) * 0.25f * LevelHeight, y + 0.5f);
+            new Vector3(x + 0.5f, map.Level4(x, y) * 0.25f * LevelHeight + TerrainRelief.Of(map).TileUplift(x, y), y + 0.5f);
 
         public static Mesh BuildChunk(TerrainMap map, int cx, int cy, Mesh mesh = null)
         {
@@ -40,16 +41,15 @@ namespace MarbleIron.Presentation
             var weights = new List<Vector4>(n * n * 4);
             var extra = new List<Vector2>(n * n * 4);
             var tris = new List<int>(n * n * 6);
+            var relief = TerrainRelief.Of(map);
             for (int y = cy * n; y < (cy + 1) * n; y++)
                 for (int x = cx * n; x < (cx + 1) * n; x++)
                 {
-                    int h00 = map.VertexHeight(x, y), h10 = map.VertexHeight(x + 1, y);
-                    int h01 = map.VertexHeight(x, y + 1), h11 = map.VertexHeight(x + 1, y + 1);
                     int i = verts.Count;
-                    verts.Add(new Vector3(x, h00 * LevelHeight, y));
-                    verts.Add(new Vector3(x + 1, h10 * LevelHeight, y));
-                    verts.Add(new Vector3(x, h01 * LevelHeight, y + 1));
-                    verts.Add(new Vector3(x + 1, h11 * LevelHeight, y + 1));
+                    verts.Add(new Vector3(x, relief.VertexY(x, y), y));
+                    verts.Add(new Vector3(x + 1, relief.VertexY(x + 1, y), y));
+                    verts.Add(new Vector3(x, relief.VertexY(x, y + 1), y + 1));
+                    verts.Add(new Vector3(x + 1, relief.VertexY(x + 1, y + 1), y + 1));
                     var forest = new Vector2(map.Trees(x, y) / (float)TerrainMap.MaxTrees, 0f);
                     if (IsFlatColoured(map, x, y))
                     {
@@ -66,7 +66,7 @@ namespace MarbleIron.Presentation
                             extra.Add(forest);
                         }
                     }
-                    if (System.Math.Abs(h00 - h11) <= System.Math.Abs(h10 - h01))
+                    if (relief.SplitsMainDiagonal(x, y))
                     { tris.Add(i); tris.Add(i + 3); tris.Add(i + 1); tris.Add(i); tris.Add(i + 2); tris.Add(i + 3); }
                     else
                     { tris.Add(i); tris.Add(i + 2); tris.Add(i + 1); tris.Add(i + 1); tris.Add(i + 2); tris.Add(i + 3); }
@@ -87,11 +87,18 @@ namespace MarbleIron.Presentation
 
         /// <summary>
         /// Ground material weights of one land tile: grass where the soil is fertile, dry meadow where it is
-        /// poor, stony ground on stone deposits, rock on steep slopes and mountains. They sum to 1.
+        /// poor, stony ground on stone deposits, rock on steep slopes. On mountains, rock on the high and steep
+        /// ground of the relief and grassy meadow on the range's lower, gentler slopes. They sum to 1.
         /// </summary>
         public static Vector4 TileWeights(TerrainMap map, int x, int y)
         {
-            if (map.IsMountain(x, y)) return new Vector4(0f, 0f, 0f, 1f);
+            if (map.IsMountain(x, y))
+            {
+                var relief = TerrainRelief.Of(map);
+                float rock = Mathf.Clamp01((relief.TileUplift(x, y) - 2.5f) / 6f + (relief.TileSpread(x, y) - 0.9f) / 1.2f);
+                float low = 1f - rock;
+                return new Vector4(low * 0.6f, low * 0.4f, 0f, rock);
+            }
             float grass = Mathf.Clamp01((map.Fertility(x, y) / (float)TerrainMap.MaxFertility - 0.30f) / 0.20f);
             float stone = Mathf.Clamp01(map.Stone(x, y) / 60f);
             float steep = Mathf.Clamp01((map.Spread(x, y) - 1) / 2f) * 0.8f;
@@ -116,20 +123,24 @@ namespace MarbleIron.Presentation
         }
 
         /// <summary>
-        /// Smooth slope shading at a corner (light from the upper left of the screen, as the old per-tile
-        /// shading), a little paler on high mountain ground, times <see cref="ShadeScale"/>.
+        /// Smooth slope shading at a corner: Lambert light from the upper left of the screen over the drawn
+        /// heights (on gentle ground the same as the old per-level shading, 7% per level), so mountain faces turn
+        /// light and dark; a little paler high in the mountains; times <see cref="ShadeScale"/>.
         /// </summary>
         public static Color32 CornerShade(TerrainMap map, int a, int b)
         {
-            int gx = map.VertexHeight(a + 1, b) - map.VertexHeight(a - 1, b);
-            int gy = map.VertexHeight(a, b + 1) - map.VertexHeight(a, b - 1);
-            float shade = 1f + 0.07f * gx - 0.07f * gy;
-            float high = Mathf.Clamp01((map.VertexHeight(a, b) - TerrainMap.MountainLevel) / 4f);
-            shade *= 1f + 0.12f * high;
+            var relief = TerrainRelief.Of(map);
+            float hx = (relief.VertexY(a + 1, b) - relief.VertexY(a - 1, b)) * 0.5f;
+            float hz = (relief.VertexY(a, b + 1) - relief.VertexY(a, b - 1)) * 0.5f;
+            var n = new Vector3(-hx, 1f, -hz).normalized;
+            float shade = Mathf.Clamp(Vector3.Dot(n, Light) / Light.y, 0.45f, 1.3f);
+            shade *= 1f + 0.18f * Mathf.Clamp01(relief.Uplift(a, b) / 22f);
             var tint = BiomeTint(map.Climate);
             float v = shade * ShadeScale * 255f;
             return new Color32(Scale(1, v * tint.r), Scale(1, v * tint.g), Scale(1, v * tint.b), 255);
         }
+
+        private static readonly Vector3 Light = new Vector3(-0.4f, 1f, 0.4f).normalized;
 
         /// <summary>
         /// A colour over the ground textures for the settlement's biome on the world map (D32): sandy in desert,

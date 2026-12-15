@@ -85,7 +85,7 @@ Shader "MarbleIron/TerrainVertexColor"
                     bw /= max(dot(bw, 1), 1e-4);
                     fixed3 albedo = g.rgb * bw.x + m.rgb * bw.y + s.rgb * bw.z + r.rgb * bw.w;
                     col = albedo * col * 1.25;   // vertex colour carries shading x 0.8
-                    col = lerp(col, _ForestColor.rgb, saturate(_MI_ForestTint) * i.world.z * 0.6);
+                    col = lerp(col, _ForestColor.rgb, saturate(_MI_ForestTint) * saturate(i.world.z * 2.5) * 0.85);
                 }
                 // Shadow only darkens: the baked slope shading already accounts for the sun.
                 half shadow = SHADOW_ATTENUATION(i);
