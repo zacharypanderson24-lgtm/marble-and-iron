@@ -31,6 +31,7 @@ namespace MarbleIron.Sim
             World = world ?? throw new ArgumentNullException(nameof(world));
             Buildings.Housing.Register(this);
             Buildings.Farmland.Register(this);
+            Buildings.Jobs.Register(this);      // first of the work: everything that produces reads today's staff (D53)
             Food.FoodSupply.Register(this);   // before Population, which reads PeopleFed
             Buildings.WaterSupply.Register(this);   // before services, which read which fountains have water
             Buildings.Services.Register(this);  // before Population, which reads the beds needs allow
@@ -44,7 +45,9 @@ namespace MarbleIron.Sim
             People.Court.Register(this);
             Military.Expeditions.Register(this);
             Combat.Siege.Register(this);
+            Geography.Provinces.Register(this);   // day 28, before the world's tribute on day 29
             Geography.WorldPolitics.Register(this);
+            Geography.RivalRealms.Register(this);   // after expeditions and sieges, so it sees how today's fights ended
             Trade.TradeSystem.Register(this);   // after the army, so caravans see today's formations
         }
 

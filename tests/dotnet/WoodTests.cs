@@ -16,6 +16,7 @@ namespace MarbleIron.Tests
             var world = WorldFactory.Create(seed);
             world.BuildingTypes.Register(new BuildingType(Yard, 3, "industrial"));
             world.BuildingTypes.Register(new BuildingType(Saw, 2, "industrial"));
+            world.Jobs.StaffAll = true;   // these tests are about wood; staffing is tested in JobsTests (D53)
             return new Simulation(world);
         }
 

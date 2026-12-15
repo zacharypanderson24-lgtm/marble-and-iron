@@ -28,17 +28,24 @@ namespace MarbleIron.Sim.Geography
         public bool IsPlayerHome { get; internal set; }
         /// <summary>Day it was founded; 0 for those that were there at the start.</summary>
         public int FoundedDay { get; internal set; }
+        /// <summary>Walls raised on your orders (D52), 0–5; they stay if it leaves your realm.</summary>
+        public int Fortification { get; internal set; }
         /// <summary>Grain paid to the overlord last month.</summary>
         public int TributePaid { get; internal set; }
         /// <summary>Grain received from direct tributaries last month.</summary>
         public int TributeReceived { get; internal set; }
         /// <summary>The tutorial's practice town (D46): a small free village close to home, held by a handful of men.</summary>
         public bool Practice { get; internal set; }
+        /// <summary>What drives its rulers (D51). A realm acts by its capital's. Set with <see cref="WorldPolitics.SetPersonality"/>.</summary>
+        public Personality Personality { get; internal set; }
 
         public bool IsIndependent => OverlordId < 0;
 
         /// <summary>How hard it is to take, a stand-in until armies march on the map: its people and its walls.</summary>
-        public int Defence => Size / 8 + (Kind == SettlementKind.City ? 60 : Kind == SettlementKind.Town ? 20 : 0);
+        public int Defence => Size / 8 + (Kind == SettlementKind.City ? 60 : Kind == SettlementKind.Town ? 20 : 0) + Fortification * FortificationDefence;
+
+        /// <summary>Defence each level of walls adds (D52). PROVISIONAL.</summary>
+        public const int FortificationDefence = 15;
 
         public static string KindName(SettlementKind k) => k == SettlementKind.City ? "City" : k == SettlementKind.Town ? "Town" : "Village";
     }
@@ -66,6 +73,7 @@ namespace MarbleIron.Sim.Geography
         private ushort[] _territory;
         private int _territoryRevision = -1;
         private readonly Pcg32 _rng;
+        private readonly ulong _seed;
 
         public IReadOnlyList<MapSettlement> Settlements => List;
         public int PlayerHomeId { get; internal set; }
@@ -75,10 +83,27 @@ namespace MarbleIron.Sim.Geography
         internal WorldPolitics(WorldMap map, ulong seed)
         {
             _map = map;
+            _seed = seed;
             _rng = new Pcg32(StableHash.Combine(seed, 1), RandomStreams.WorldPolitics);
         }
 
         internal Pcg32 Rng => _rng;
+        internal WorldMap Map => _map;
+
+        /// <summary>Gives a settlement its starting personality (D51): from the seed and its id, never from a random stream.</summary>
+        internal void AssignPersonality(MapSettlement s) =>
+            s.Personality = s.Practice ? Personality.Devout : Personalities.Initial(_seed, s, _map.IsCoast(s.Cell.X, s.Cell.Y));
+
+        /// <summary>Changes what drives a settlement's rulers (D51), e.g. a town that revolts under an ambitious governor (D52).</summary>
+        public void SetPersonality(MapSettlement s, Personality p)
+        {
+            if (s == null || s.Personality == p) return;
+            s.Personality = p;
+            Touch();
+        }
+
+        /// <summary>What drives a realm: its capital's personality.</summary>
+        public Personality PersonalityOf(MapSettlement s) => RealmOf(s).Personality;
         internal void Touch() => Revision++;
 
         // ---- Questions ------------------------------------------------------------------------
@@ -267,6 +292,7 @@ namespace MarbleIron.Sim.Geography
                         if (Nearest(x, y, MinSpacing - 1) != null) continue;
                         var s = AddSettlement(x, y, SettlementKind.Village, PracticeTownSize, -1, world.Date.Day);
                         s.Practice = true;
+                        s.Personality = Personality.Devout;   // it never marches on anyone
                         return s;
                     }
             return null;
@@ -297,7 +323,9 @@ namespace MarbleIron.Sim.Geography
         internal void ConquerForPlayer(World world, MapSettlement target)
         {
             TakeGrain(world.Stockpile, ConquerGrain(world));
+            int before = target.OverlordId;
             Subjugate(target, PlayerHome);
+            world.Provinces?.Annexed(target, before);   // D52
         }
 
         /// <summary>
@@ -327,6 +355,8 @@ namespace MarbleIron.Sim.Geography
                 RegionId = _map.RegionId(x, y), Kind = kind, Size = size, OverlordId = overlordId, FoundedDay = day,
             };
             List.Add(s);
+            if (overlordId >= 0) s.Personality = RealmOf(s).Personality;   // settlers share their rulers' ways
+            else AssignPersonality(s);
             Touch();
             return s;
         }
@@ -352,6 +382,7 @@ namespace MarbleIron.Sim.Geography
                 if (s.OverlordId < 0 || s.IsPlayerHome) { s.TributePaid = 0; continue; }
                 int t = s.Size / TributeDivisor;
                 if (world.Court != null) t += t * world.Court.GovernorTributePercent(s.Id) / 100;   // its governor (D42)
+                if (world.Provinces != null && RealmOf(s) == RealmOf(home)) t = world.Provinces.Tribute(s, t);   // its orders (D52)
                 s.TributePaid = t;
                 List[s.OverlordId].TributeReceived += t;
             }
@@ -367,7 +398,11 @@ namespace MarbleIron.Sim.Geography
                 if (s.IsPlayerHome) continue;
                 int fert = _map.Fertility(s.Cell.X, s.Cell.Y);
                 int governed = world.Court != null ? world.Court.GovernorGrowthPercent(s.Id) : 0;   // its governor (D42)
-                s.Size += s.Size * (1 + fert / 40 + governed) / 100 + _rng.NextInt(3);
+                governed += world.Provinces?.GrowthPercent(s.Id) ?? 0;   // its orders (D52)
+                // Builders build up; trading ports grow rich (D51).
+                var ways = RealmOf(s).Personality;
+                int bent = ways == Personality.Builder ? 1 : ways == Personality.Trader && _map.IsCoast(s.Cell.X, s.Cell.Y) ? 1 : 0;
+                s.Size += s.Size * (1 + fert / 40 + governed + bent) / 100 + _rng.NextInt(3);
                 var before = s.Kind;
                 if (s.Kind == SettlementKind.Village && s.Size >= 1000) s.Kind = SettlementKind.Town;
                 else if (s.Kind == SettlementKind.Town && s.Size >= 4000) s.Kind = SettlementKind.City;
@@ -389,20 +424,34 @@ namespace MarbleIron.Sim.Geography
                 if (cap.OverlordId >= 0) continue; // taken earlier this year
                 int people = RealmPeople(cap);
                 int roll = _rng.NextInt(100);
-                if (roll < 12)
+                // What it does depends on its personality (D51): conquerors and raiders strike, builders found villages.
+                var traits = Personalities.Traits(cap.Personality);
+                int strike = traits.Aggression * 2, found = 10 + traits.Ambition * 2 + (cap.Personality == Personality.Builder ? 10 : 0);
+                if (roll < strike)
                 {
-                    // Subjugate the weakest free settlement within reach (never the player's realm, until armies).
+                    // The weakest free settlement within reach; conquerors also take from realms half their size.
+                    // Never the player's realm here: rival realms march on you through RivalRealms (D51).
+                    bool conqueror = cap.Personality == Personality.Conqueror;
                     MapSettlement best = null; int bestDef = int.MaxValue;
                     foreach (var t in List)
                     {
-                        if (t.OverlordId >= 0 || t == cap || t == playerRealm || RealmOf(t) == playerRealm) continue;
+                        if (t == cap || t == playerRealm || t.IsPlayerHome) continue;
+                        var tr = RealmOf(t);
+                        if (tr == playerRealm || tr == cap) continue;
+                        if (t.OverlordId >= 0 && !(conqueror && RealmPeople(tr) * 2 < people)) continue;
                         if (RealmDistance2(cap, t.Cell.X, t.Cell.Y) > 24 * 24) continue;
                         int def = DefenceOf(t);
                         if (def < people / 20 && def < bestDef) { bestDef = def; best = t; }
                     }
-                    if (best != null) Subjugate(best, NearestMember(cap, best.Cell.X, best.Cell.Y, best));
+                    if (best == null) { }
+                    else if (cap.Personality == Personality.Raider)
+                    {
+                        best.Size -= best.Size / 10;   // plundered, not held
+                        Touch();
+                    }
+                    else Subjugate(best, NearestMember(cap, best.Cell.X, best.Cell.Y, best));
                 }
-                else if (roll < 40 && List.Count < 1000)
+                else if (roll < strike + found && List.Count < 1000)
                 {
                     // Found a village on free land near one of its settlements.
                     var members = new List<MapSettlement>(MembersOf(cap));
@@ -464,7 +513,11 @@ namespace MarbleIron.Sim.Geography
         public CommandResult Validate(World world) =>
             world.Politics == null ? CommandResult.Reject("No world map") : world.Politics.CanFound(world, X, Y);
 
-        public void Apply(World world) => world.Politics.Found(world, X, Y, world.Politics.PlayerHomeId);
+        public void Apply(World world)
+        {
+            var s = world.Politics.Found(world, X, Y, world.Politics.PlayerHomeId);
+            world.Provinces?.Founded(s);   // D52
+        }
     }
 
     /// <summary>

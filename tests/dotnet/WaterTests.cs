@@ -17,6 +17,7 @@ namespace MarbleIron.Tests
             t.Register(new BuildingType("agr_2x2_Farmhouse", 2, "agriculture"));
             foreach (var stage in new[] { "ploughed", "growing", "ripe" })
                 for (int m = 0; m < 16; m++) t.Register(new BuildingType($"agr_field_{stage}_{m:00}", 1, "agriculture"));
+            sim.World.Jobs.StaffAll = true;   // these tests are about water; staffing is tested in JobsTests (D53)
             return sim;
         }
 

@@ -59,9 +59,9 @@ namespace MarbleIron.Tests
             int before = world.Stockpile.Amount(ResourceKind.Wheat);
             var sim = new Simulation(world);
             sim.RunDays(30);
-            Assert.Equal(40, village.TributePaid, "a tenth of its people in grain a month");
-            Assert.That(world.Stockpile.Amount(ResourceKind.Wheat) >= before + 40 - 40, "tribute added to the stockpile (people also eat wheat)");
-            Assert.Equal(40, p.PlayerHome.TributeReceived, "received at home");
+            Assert.Equal(40 * 75 / 100, village.TributePaid, "a tenth of its people in grain a month, three quarters while it keeps the peace (D52)");
+            Assert.That(world.Stockpile.Amount(ResourceKind.Wheat) >= before + 30 - 40, "tribute added to the stockpile (people also eat wheat)");
+            Assert.Equal(30, p.PlayerHome.TributeReceived, "received at home");
         }
 
         [Test]
@@ -122,6 +122,7 @@ namespace MarbleIron.Tests
             var p = world.Politics;
             int count = p.Settlements.Count;
             ulong before = p.ComputeHash();
+            world.Rivals.Peaceful = true;   // here: the realms among themselves; rivals marching on you are RivalTests (D51)
             var sim = new Simulation(world);
             sim.RunDays(360 * 10);
             Assert.That(p.Settlements.Count > count, "new villages founded");

@@ -21,6 +21,7 @@ namespace MarbleIron.Tests
             world.BuildingTypes.Register(new BuildingType("ind_2x2_Bloomery", 2, "industrial"));
             world.BuildingTypes.Register(new BuildingType("ind_2x2_Strongroom", 2, "industrial"));
             world.Army.PeopleOverride = people;
+            world.Jobs.StaffAll = true;   // these tests are about the court; staffing is tested in JobsTests (D53)
             return new Simulation(world);
         }
 
@@ -222,7 +223,7 @@ namespace MarbleIron.Tests
             Assert.Equal(c, world.Court.GovernorOf(village.Id), "governor");
             Assert.Equal(Archetype.Aristocrat, c.Dress, "in a toga");
             sim.RunDays(30);
-            Assert.Equal(40 + 40 * 40 / 100, village.TributePaid, "a governor of 8 Administration: +40% tribute");
+            Assert.Equal((40 + 40 * 40 / 100) * Provinces.TributePercent(ProvinceOrder.Peace) / 100, village.TributePaid, "a governor of 8 Administration: +40% tribute (then its orders, D52)");
 
             // If the settlement is lost, the governor comes home.
             p.Subjugate(village, p.Settlements.First(s => s.IsIndependent && !s.IsPlayerHome && s != village));
@@ -262,6 +263,7 @@ namespace MarbleIron.Tests
             int adm = c.SkillOf(Skill.Administration);
             if (adm == Character.MaxSkill) { court.SetSkill(c.Id, Skill.Administration, 5); adm = 5; }
             Appoint(sim, c, Post.Council(Seat.Steward));
+            sim.World.Rivals.Peaceful = true;   // 30 years of court life, without rival raids stopping the clock (D51)
             sim.RunDays(GameDate.DaysPerYear * 30);
             Assert.That(court.All.Count >= Court.StartingPool + 12, $"new people arrived: {court.All.Count}");
             Assert.That(court.All.Any(x => !x.Alive), "some died");

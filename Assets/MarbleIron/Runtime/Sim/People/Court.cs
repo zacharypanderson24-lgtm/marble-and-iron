@@ -66,10 +66,17 @@ namespace MarbleIron.Sim.People
 
         public IEnumerable<Character> Living
         {
-            get { foreach (var c in _all) if (c.Alive) yield return c; }
+            get { foreach (var c in _all) if (c.InCourt) yield return c; }
         }
 
-        public int LivingCount { get { int n = 0; foreach (var c in _all) if (c.Alive) n++; return n; } }
+        /// <summary>Your people: the living who have not risen against you (D52).</summary>
+        public int LivingCount { get { int n = 0; foreach (var c in _all) if (c.InCourt) n++; return n; } }
+
+        /// <summary>Those who rose against you and rule a settlement of their own (D52).</summary>
+        public IEnumerable<Character> Rebels
+        {
+            get { foreach (var c in _all) if (c.Alive && c.RebelOf >= 0) yield return c; }
+        }
 
         public Character Find(int id) => id >= 0 && id < _all.Count ? _all[id] : null;
 
@@ -126,7 +133,7 @@ namespace MarbleIron.Sim.People
         };
 
         public static string GovernorEffect(int administration, int influence) =>
-            $"+{administration * GovernorTributePerPoint}% tribute, +{influence / 2}% growth a year";
+            $"+{administration * GovernorTributePerPoint}% tribute, +{influence / 2}% growth a year, +{influence / 3} contentment a month";
 
         public static string GeneralEffect(int military) =>
             $"+{military * GeneralMoralePerPoint} morale ceiling, +{military * GeneralBattleExperiencePerPoint} experience in battle";
@@ -157,6 +164,7 @@ namespace MarbleIron.Sim.People
         {
             var c = Find(characterId);
             if (c == null || !c.Alive) return CommandResult.Reject("No such person");
+            if (!c.InCourt) return CommandResult.Reject(c.Name + " has risen against you");
             if (c.Post == post) return CommandResult.Reject(c.Name + " already holds it");
             switch (post.Kind)
             {
@@ -192,11 +200,21 @@ namespace MarbleIron.Sim.People
             Revision++;
         }
 
-        internal void Dismiss(int characterId)
+        internal void Dismiss(int characterId, string why = null)
         {
             var c = Find(characterId);
             if (c == null || c.Post.IsNone) return;
-            StepDown(c, "Left office as " + PostName(c.Post));
+            StepDown(c, why ?? "Left office as " + PostName(c.Post));
+            Revision++;
+        }
+
+        /// <summary>A governor rises with his settlement (D52): he leaves your court and rules it against you.</summary>
+        internal void Rebel(Character c, MapSettlement s)
+        {
+            Log(c, $"Rose against you and rules {s.Name}");
+            c.Post = Post.None;
+            c.PostSince = _world.Date.Day;
+            c.RebelOf = s.Id;
             Revision++;
         }
 
@@ -240,6 +258,7 @@ namespace MarbleIron.Sim.People
             foreach (var c in _all)
             {
                 if (!c.Alive || c.Post.IsNone) continue;
+                if (c.RebelOf >= 0) continue;
                 if (c.Post.Kind == PostKind.General && _world.Army?.Find(c.Post.Target) == null)
                     StepDown(c, "Left command: the formation was disbanded");
                 else if (c.Post.Kind == PostKind.Governor)
@@ -283,7 +302,7 @@ namespace MarbleIron.Sim.People
             }
 
             int free = 0, living = 0;
-            foreach (var c in _all) if (c.Alive) { living++; if (c.Post.IsNone) free++; }
+            foreach (var c in _all) if (c.InCourt) { living++; if (c.Post.IsNone) free++; }
             int arrivals = 1 + (free < MinFree ? MinFree - free : 0);
             for (int i = 0; i < arrivals && living < MaxLiving; i++, living++) Add(RandomArchetype(), 18 + _rng.NextInt(13), "Entered public life");
             Revision++;

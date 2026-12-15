@@ -47,6 +47,9 @@ namespace MarbleIron.Sim
         /// <summary>People by class, their demand for homes, and the monthly history. Null only in bare test worlds without terrain.</summary>
         public Population Population { get; }
 
+        /// <summary>Who works where: places at every workplace filled from the population by class (D53). Null only in bare test worlds without terrain.</summary>
+        public Jobs Jobs { get; }
+
         /// <summary>Aqueduct tiles (D50). Null only in bare test worlds without terrain.</summary>
         public AqueductMap Aqueducts { get; }
 
@@ -99,6 +102,11 @@ namespace MarbleIron.Sim
         /// <summary>Settlements and realms on the world map (D35). Null when there is no world map.</summary>
         public Geography.WorldPolitics Politics { get; }
 
+        /// <summary>Rival realms that go to war, march on you, trade and ally by their personalities (D51). Null without a world map or a local map.</summary>
+        public Geography.RivalRealms Rivals { get; }
+        /// <summary>The settlements of your realm: their orders, contentment and governors' loyalty (D52). Null without a world map.</summary>
+        public Geography.Provinces Provinces { get; }
+
         /// <summary>How much of each kind of resource the settlement can keep (D38). Null only in bare test worlds without terrain.</summary>
         public Storage Storage { get; }
         /// <summary>Markets, caravans, ships and trade routes (D40, D41). Null without terrain or a world map.</summary>
@@ -125,7 +133,11 @@ namespace MarbleIron.Sim
             Date = GameDate.Start;
             Terrain = terrain;
             Map = map;
-            if (map != null) Politics = Geography.WorldPoliticsGenerator.Generate(seed, map);
+            if (map != null)
+            {
+                Politics = Geography.WorldPoliticsGenerator.Generate(seed, map);
+                Provinces = new Geography.Provinces(this);
+            }
             if (terrain != null)
             {
                 Roads = new RoadMap(terrain);
@@ -140,6 +152,7 @@ namespace MarbleIron.Sim
                 Housing = new Housing(this);
                 Farmland = new Farmland(this);
                 Population = new Population(this);
+                Jobs = new Jobs(this);
                 Water = new WaterSupply(this);
                 Services = new Services(this);
                 Deposits = DepositGenerator.Generate(seed, terrain);
@@ -153,6 +166,7 @@ namespace MarbleIron.Sim
                 Court = new People.Court(this);
                 if (map != null) Trade = new Trade.TradeSystem(this);
                 Expeditions = new Military.Expeditions(this);
+                if (map != null) Rivals = new Geography.RivalRealms(this);
             }
         }
 

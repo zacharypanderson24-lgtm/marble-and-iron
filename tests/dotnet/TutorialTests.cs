@@ -110,6 +110,10 @@ namespace MarbleIron.Tests
             TickUntilNext(sim, t, 30);
             var militia = w.Army.Formations[0];
             Assert.That(militia.Strength >= Tutorial.ReadyMen, "ready with " + militia.Strength);
+            // D53: the soldiers come out of the workforce, and the farm still has its hands.
+            var farmhouse = w.Buildings.All.First(b => Farmland.IsFarmhouse(b.Type));
+            Assert.That(w.Jobs.JobsAt(farmhouse) > Jobs.FarmBase, "the farm works its fields");
+            Assert.Equal(100, w.Jobs.Percent(farmhouse), $"farm fully staffed with {w.Population.Total} people and {w.Army.Soldiers} soldiers");
 
             // The practice town appears close by, and the raid takes it.
             Expect(t, TutorialGoal.SendArmy);

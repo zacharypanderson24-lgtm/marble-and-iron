@@ -30,8 +30,7 @@ namespace MarbleIron.Sim.Buildings
     /// there are more than that, and when a class has more demand than homes, build a home on that class's
     /// zones. Housing level 1 is the common population, 2 working citizens, 3 merchants, 4 aristocracy, in
     /// houses or apartments alike (apartments hold more people per tile).
-    /// All integer maths, so the result is the same on every device. Every number here is PROVISIONAL until
-    /// food (1.6), employment (1.7) and the economy replace the stand-ins.
+    /// All integer maths, so the result is the same on every device. Every number here is PROVISIONAL.
     /// </summary>
     public sealed class Population
     {
@@ -76,9 +75,10 @@ namespace MarbleIron.Sim.Buildings
         public int Food { get; private set; }
         /// <summary>True when food, not jobs or homes, is what stops the town growing.</summary>
         public bool FoodLimited { get; private set; }
-        /// <summary>Jobs for common and for skilled workers (PROVISIONAL stand-ins until 1.7).</summary>
+        /// <summary>Places for labourers (common), craftsmen (working citizens) and merchants at workplaces at work (D53, from <see cref="Jobs"/>).</summary>
         public int CommonJobs { get; private set; }
         public int SkilledJobs { get; private set; }
+        public int MerchantJobs { get; private set; }
 
         /// <summary>
         /// Housing demand, −100…100: how far the class's supported number is above (+) or below (−) the beds it
@@ -163,36 +163,34 @@ namespace MarbleIron.Sim.Buildings
         }
 
         /// <summary>
-        /// PROVISIONAL stand-ins for the economy:
-        /// common = 40 + 1.5 per common job; working = 1.5 per skilled job + 1 per 6 common;
-        /// merchants = 1 per 12 common and working (1 per 8 with a civic building); aristocracy = 1 per 30 of
-        /// everyone else, and only with a civic building. Then everyone together is held to the food supply
-        /// (<see cref="Food"/>: what farms, herds and food buildings produce), every class cut by the same share.
+        /// The people each class's work supports (D53): two in three people work (<see cref="Military.Army.AdultPercent"/>),
+        /// so every place a class has to fill draws three people for two jobs, and soldiers' empty places are filled the
+        /// same way. Common = 40 foragers and founding families + (labourers' places + soldiers) × 3/2; working citizens
+        /// = craftsmen's places × 3/2 + 1 per 6 common (small trades living off the town); merchants = merchants' places
+        /// × 3/2 + 1 per 12 common and working (1 per 8 with a civic building); aristocracy = 1 per 30 of everyone else,
+        /// only with a civic building. Then everyone together is held to the food supply (<see cref="Food"/>), every
+        /// class cut by the same share. PROVISIONAL.
         /// </summary>
         private void ComputeTargets()
         {
-            int commonJobs = 0, skilledJobs = 0, fields = 0;
+            int fields = 0;
             bool civic = false;
             foreach (var b in _world.Buildings.All)
             {
                 var t = b.Type;
-                if (t.IsHousing) continue;
-                if (Farmland.IsField(t) || Farmland.IsPasture(t)) { fields++; commonJobs += 1; continue; }
-                switch (t.Category)
-                {
-                    case "agriculture": commonJobs += 6; break;                       // farmhouse
-                    case "industrial": commonJobs += 15; skilledJobs += 5; break;   // quarry, mine, lumberyard
-                    case "civic": commonJobs += 8; skilledJobs += 6; civic = true; break;
-                    case "defence": commonJobs += 4; break;
-                }
+                if (Farmland.IsField(t) || Farmland.IsPasture(t)) fields++;
+                else if (t.Category == "civic") civic = true;
             }
-            CommonJobs = commonJobs;
-            SkilledJobs = skilledJobs;
+            var jobs = _world.Jobs;
+            int soldiers = _world.Army?.Soldiers ?? 0;
+            CommonJobs = jobs != null ? jobs.JobsFor(SocialClass.Common) : 0;
+            SkilledJobs = jobs != null ? jobs.JobsFor(SocialClass.Working) : 0;
+            MerchantJobs = jobs != null ? jobs.JobsFor(SocialClass.Merchants) : 0;
             Food = FoodSupported(fields);
 
-            int common = BaseCommon + commonJobs * 3 / 2;
-            int working = skilledJobs * 3 / 2 + _count[0] / 6;
-            int merchants = (_count[0] + _count[1]) / (civic ? 8 : 12);
+            int common = BaseCommon + (CommonJobs + soldiers) * 3 / 2;
+            int working = SkilledJobs * 3 / 2 + _count[0] / 6;
+            int merchants = MerchantJobs * 3 / 2 + (_count[0] + _count[1]) / (civic ? 8 : 12);
             int aristocracy = civic ? (_count[0] + _count[1] + _count[2]) / 30 : 0;
 
             // Food: when it can't feed everyone the economy would draw, every class is cut by the same share,

@@ -66,14 +66,19 @@ namespace MarbleIron.Sim.Combat
             return CommandResult.Ok;
         }
 
-        internal static void Start(World world, string enemy)
+        /// <summary>True once the besiegers took the heart of the town and sacked it.</summary>
+        public bool Sacked { get; private set; }
+
+        /// <param name="men">How many besiegers come (a rival realm's army, D51); 0 sizes them to the town.</param>
+        internal static Siege Start(World world, string enemy, int men = 0)
         {
-            var probe = Battle.CreateSiegeProbe(world, out var force);
+            var probe = Battle.CreateSiegeProbe(world, out var force, men);
             var s = new Siege(enemy, force, probe.AttackerEntry);
             world.Siege = s;
             s.HoldCamp(world);
             s.News = $"{enemy} has camped at the edge of your land with {s.Men} men.";
             s.Touch();
+            return s;
         }
 
         private void HoldCamp(World world)
@@ -173,7 +178,7 @@ namespace MarbleIron.Sim.Combat
             }
             bool enemyWon = b.Outcome == (enemySide == Side.Attackers ? BattleOutcome.AttackersWon : BattleOutcome.DefendersWon);
             if (b.Kind == BattleKind.Sally && !enemyWon) { End(world, $"You took {EnemyName}'s camp: the siege is broken."); return; }
-            if (b.Kind == BattleKind.Siege && enemyWon) { End(world, $"{EnemyName} took the town, sacked it and left."); return; }
+            if (b.Kind == BattleKind.Siege && enemyWon) { Sacked = true; End(world, $"{EnemyName} took the town, sacked it and left."); return; }
             if (Men * 100 < StartMen * BreakPercent) { End(world, $"{EnemyName} has lost too many men and lifts the siege."); return; }
             b.RedrawControl(world.Control, enemySide);
             News = b.Kind == BattleKind.Sally

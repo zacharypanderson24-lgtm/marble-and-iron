@@ -24,6 +24,7 @@ namespace MarbleIron.Tests
             t.Register(new BuildingType(TradeSystem.ShipyardId, 3, "commerce"));
             world.Army.PeopleOverride = 1000;
             world.Stockpile.RoomFor = null;   // storage (D38) is tested on its own; here the stores never fill
+            world.Jobs.StaffAll = true;   // these tests are about trade; staffing is tested in JobsTests (D53)
             return new Simulation(world);
         }
 

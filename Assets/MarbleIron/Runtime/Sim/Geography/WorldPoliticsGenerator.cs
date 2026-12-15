@@ -120,6 +120,8 @@ namespace MarbleIron.Sim.Geography
                 if (city.IsPlayerHome) continue;
                 if (rng.NextInt(100) < 85) s.OverlordId = city.Id;
             }
+            // 6. What drives each place's rulers (D51): from the seed and the id, no draws from the stream above.
+            foreach (var s in p.List) p.AssignPersonality(s);
             p.Touch();
             return p;
         }

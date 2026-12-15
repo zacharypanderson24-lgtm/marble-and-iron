@@ -50,8 +50,8 @@ namespace MarbleIron.Sim.Military
 
     /// <summary>
     /// The settlement's army (D33). Soldiers are drawn from the population: they go on living in their homes and
-    /// eating, but stop working, so every soldier is a worker the town loses (see <see cref="StaffingPercent"/>,
-    /// which mines, quarries, lumberyards and workshops follow until jobs arrive in 1.7). Soldiers eat a ration
+    /// eating, but stop working, so every soldier is a worker the town loses (their places at
+    /// workplaces stand empty, D53 <see cref="Buildings.Jobs"/>). Soldiers eat a ration
     /// and a half and are paid in gold every month; unpaid or hungry formations lose morale and, below a point,
     /// men desert back to civilian life. The tech tree (<see cref="Research"/>, D34) opens troop kinds and siege
     /// engines; engineers build the engines into the siege train. Every number is PROVISIONAL.
@@ -114,11 +114,11 @@ namespace MarbleIron.Sim.Military
         public int People => PeopleOverride >= 0 ? PeopleOverride : _world.Population?.Total ?? 0;
         public int Adults => People * AdultPercent / 100;
         /// <summary>The most men who can serve at once (one in <see cref="MaxShare"/> people).</summary>
-        public int MaxSoldiers => People / MaxShare;
+        public int MaxSoldiers => People / MaxShare + (_world.Provinces?.LevyMen ?? 0);   // men of levying tributaries (D52)
 
         /// <summary>
-        /// Share of the work that still gets done, 0–100: 100 minus the share of adults under arms. A stand-in for
-        /// real jobs (1.7), so that raising soldiers costs the economy workers.
+        /// Share of adults not under arms, 0–100. Workplaces now follow their own staff (<see cref="Buildings.Jobs"/>,
+        /// D53), where soldiers are taken out of the workforce; this is the whole-town measure D33 used before.
         /// </summary>
         public int StaffingPercent
         {
@@ -132,8 +132,8 @@ namespace MarbleIron.Sim.Military
         }
 
         /// <summary>
-        /// Whether a workplace works on this turn (a day, or a felling round) at today's staffing: at 70% it works 7
-        /// turns in 10. Spread by building id so sites don't all stop on the same day. Deterministic.
+        /// Whether a workplace would work on this turn at the whole-town <see cref="StaffingPercent"/>. Kept for D33's
+        /// tests; production uses <see cref="Buildings.Jobs.Works"/>, which follows each building's own staff (D53).
         /// </summary>
         public bool Works(int buildingId, int turn)
         {
@@ -169,7 +169,8 @@ namespace MarbleIron.Sim.Military
             get
             {
                 int perHq = TrainingPerHeadquarters * (Knows(TechId.StandingArmy) ? 2 : 1);
-                return LevyPerDay + Headquarters * perHq + (_world.Court?.ExtraTrainingPerDay ?? 0);   // Marshal (D42)
+                return LevyPerDay + Headquarters * perHq + (_world.Court?.ExtraTrainingPerDay ?? 0)   // Marshal (D42)
+                    + (_world.Provinces?.LevyTrainingPerDay ?? 0);   // levying tributaries (D52)
             }
         }
 

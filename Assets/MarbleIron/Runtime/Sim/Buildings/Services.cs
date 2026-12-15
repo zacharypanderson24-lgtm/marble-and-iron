@@ -136,7 +136,7 @@ namespace MarbleIron.Sim.Buildings
         public static bool IsService(BuildingType t) => TypeOf(t) != null;
 
         private readonly World _world;
-        private int _buildingRev = -1, _roadRev = -1, _waterRev = -1, _controlRev = -1;
+        private int _buildingRev = -1, _roadRev = -1, _waterRev = -1, _controlRev = -1, _jobsRev = -1;
         private readonly List<Building> _providers = new List<Building>();
         private long _taxCarry;   // tenths of gold
 
@@ -156,7 +156,20 @@ namespace MarbleIron.Sim.Buildings
 
         /// <summary>Whether a service building is working: it has a road, the besiegers hold none of it, and a fountain has water (D50).</summary>
         public bool IsWorking(Building b) =>
-            IsService(b.Type) && _world.Usable(b) && (!WaterSupply.IsFountain(b.Type) || (_world.Water != null && _world.Water.Supplies(b)));
+            IsService(b.Type) && _world.Usable(b) && (!WaterSupply.IsFountain(b.Type) || (_world.Water != null && _world.Water.Supplies(b)))
+            && (_world.Jobs == null || _world.Jobs.JobsAt(b) == 0 || _world.Jobs.Staffed(b) > 0);   // a temple with no priests does nothing (D53)
+
+        /// <summary>
+        /// How far a working service building reaches now: its full reach when fully staffed, shrinking with its
+        /// staff to half at the fewest hands (D53).
+        /// </summary>
+        public int ReachOf(Building b)
+        {
+            var s = TypeOf(b.Type);
+            if (s == null) return 0;
+            int pct = _world.Jobs != null ? _world.Jobs.Percent(b) : 100;
+            return pct >= 100 ? s.Reach : Math.Max(1, s.Reach * (100 + pct) / 200);
+        }
 
         /// <summary>The needs of a home that are met now, as a mask (only the ones its level wants).</summary>
         public int Met(Building home)
@@ -201,7 +214,7 @@ namespace MarbleIron.Sim.Buildings
             if (s == null || !IsWorking(b)) return 0;
             int n = 0;
             foreach (var h in _world.Buildings.All)
-                if (h.Type.IsHousing && InReach(b, s.Reach, h)) n++;
+                if (h.Type.IsHousing && InReach(b, ReachOf(b), h)) n++;
             return n;
         }
 
@@ -220,7 +233,9 @@ namespace MarbleIron.Sim.Buildings
             var buildings = _world.Buildings;
             _world.Water?.Refresh();
             int waterRev = _world.Water?.Revision ?? 0, controlRev = _world.Control?.Revision ?? 0;
-            if (_buildingRev == buildings.Revision && _roadRev == _world.Roads.Revision && _waterRev == waterRev && _controlRev == controlRev) return;
+            int jobsRev = _world.Jobs?.Revision ?? 0;
+            if (_buildingRev == buildings.Revision && _roadRev == _world.Roads.Revision && _waterRev == waterRev && _controlRev == controlRev && _jobsRev == jobsRev) return;
+            _jobsRev = jobsRev;
             _buildingRev = buildings.Revision;
             _roadRev = _world.Roads.Revision;
             _waterRev = waterRev;
@@ -236,7 +251,7 @@ namespace MarbleIron.Sim.Buildings
                 foreach (var p in _providers)
                 {
                     var s = TypeOf(p.Type);
-                    if (!InReach(p, s.Reach, h)) continue;
+                    if (!InReach(p, ReachOf(p), h)) continue;
                     if (s.Gives.HasValue) mask |= Bit(s.Gives.Value);
                     if (s.CollectsTaxes) taxed = true;
                 }

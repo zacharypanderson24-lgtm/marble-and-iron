@@ -18,6 +18,12 @@ namespace MarbleIron.Sim.People
     /// <summary>The five council seats, one per skill.</summary>
     public enum Seat : byte { Steward = 0, Treasurer = 1, Marshal = 2, Envoy = 3, HighPriest = 4 }
 
+    /// <summary>
+    /// A character's temperament (D52): how they take to the orders they are given as a governor, how loyal they
+    /// tend to be and whether they would rise against you. Fixed at birth; shown on the court screen.
+    /// </summary>
+    public enum Temperament : byte { Steadfast = 0, Ambitious = 1, Greedy = 2, Cautious = 3, Proud = 4, Pious = 5 }
+
     public enum PostKind : byte { None = 0, Council, Governor, General }
 
     /// <summary>
@@ -77,6 +83,14 @@ namespace MarbleIron.Sim.People
         public Archetype Background { get; }
         public int BirthDay { get; }
         public bool Alive { get; internal set; } = true;
+        /// <summary>How they take to orders, and whether they would rise against you (D52). Fixed at birth.</summary>
+        public Temperament Temperament { get; internal set; }
+        /// <summary>Loyalty to you, 0–100 (D52). It moves only while they govern a settlement of your realm.</summary>
+        public int Loyalty { get; internal set; }
+        /// <summary>The settlement they rose with and now rule against you, or −1 (D52). A rebel has left your court.</summary>
+        public int RebelOf { get; internal set; } = -1;
+        /// <summary>Alive and still one of yours: not a rebel.</summary>
+        public bool InCourt => Alive && RebelOf < 0;
         public int DiedDay { get; internal set; } = -1;
         public Post Post { get; internal set; }
         /// <summary>Day the present post was taken.</summary>
@@ -98,6 +112,10 @@ namespace MarbleIron.Sim.People
         {
             Id = id; Name = name; Background = background; BirthDay = birthDay; AppearanceSeed = appearanceSeed;
             Dress = background;
+            // From the appearance seed, not the court's random stream, so adding it changed nobody else's draws.
+            ulong h = StableHash.Combine(appearanceSeed, 0x7E3E7A3E);
+            Temperament = Temperaments.FromRoll((int)(h % 100));
+            Loyalty = Math.Max(0, Math.Min(100, Temperaments.StartingLoyalty(Temperament) + (int)(h / 100 % 11) - 5));
         }
 
         public int SkillOf(Skill s) => Skills[(int)s];

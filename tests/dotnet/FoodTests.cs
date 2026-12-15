@@ -29,6 +29,7 @@ namespace MarbleIron.Tests
                 t.Register(new BuildingType("agr_vineyard_" + s, 1, "agriculture"));
                 t.Register(new BuildingType("agr_olivegrove_" + s, 1, "agriculture"));
             }
+            world.Jobs.StaffAll = true;   // these tests are about food; staffing is tested in JobsTests (D53)
             return new Simulation(world);
         }
 

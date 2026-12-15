@@ -41,6 +41,19 @@ namespace MarbleIron.Sim.Guide
             var pop = world.Population;
             int people = pop?.Total ?? 0;
 
+            // Rival armies on the march (D51): the nearest first.
+            if (world.Rivals != null && world.Politics != null)
+            {
+                Geography.Threat next = null;
+                foreach (var t in world.Rivals.Threats) if (next == null || t.ArriveDay < next.ArriveDay) next = t;
+                if (next != null)
+                {
+                    int days = Math.Max(0, next.ArriveDay - world.Date.Day);
+                    string what = next.Kind == Geography.ThreatKind.Siege ? "besiege" : next.Kind == Geography.ThreatKind.Conquest ? "take" : next.Kind == Geography.ThreatKind.Plunder ? "plunder" : "raid";
+                    Add(new Advice($"{next.Leader} ({next.Men:N0} men) comes to {what} {world.Politics.Settlements[next.TargetId].Name} in {days} days: raise troops, build walls, or pay them off on the map", "Map", null, true));
+                }
+            }
+
             // Where to start.
             if (world.Roads.Count == 0) { Add(new Advice("Start with a road: everything in a town needs one", "Build", "Roads", false)); return list; }
             if (!HasHomes(world)) Add(new Advice("Zone land for homes beside your road", "Build", "Housing", false));
@@ -70,6 +83,34 @@ namespace MarbleIron.Sim.Guide
             foreach (var b in world.Buildings.All)
                 if (BuildingInfo.NeedsRoad(b.Type) && !world.Roads.Touches(b)) cutOff++;
             if (cutOff > 0) Add(new Advice(cutOff == 1 ? "A building has no road, so it does nothing: draw one that touches it" : $"{cutOff} buildings have no road, so they do nothing: draw roads that touch them", "Build", "Roads", true));
+
+            // Workplaces short of hands (D53): the class most short, food first.
+            var jobs = world.Jobs;
+            if (jobs != null && people > 0)
+            {
+                var shortBy = new int[Population.ClassCount];
+                var places = new int[Population.ClassCount];
+                bool foodShort = false;
+                foreach (var b in world.Buildings.All)
+                {
+                    int need = jobs.JobsAt(b), have = jobs.Staffed(b);
+                    if (need == 0 || have >= need || jobs.PriorityOf(b) == WorkPriority.Closed) continue;
+                    var spec = Jobs.SpecOf(b.Type);
+                    shortBy[(int)spec.Class]++;
+                    places[(int)spec.Class] += need - have;
+                    if (spec.Sector == WorkSector.Food) foodShort = true;
+                }
+                int worst = -1;
+                for (int c = 0; c < Population.ClassCount; c++) if (shortBy[c] > 0 && (worst < 0 || places[c] > places[worst])) worst = c;
+                if (worst >= 0)
+                {
+                    var sc = (SocialClass)worst;
+                    string what = shortBy[worst] == 1 ? "A workplace is" : $"{shortBy[worst]} workplaces are";
+                    Add(new Advice($"{what} short of {places[worst]} {Jobs.WorkerName(sc)}: zone {Jobs.HomesFor(sc)}", "Build", "Housing", foodShort));
+                }
+                else if (jobs.TotalIdle >= IdleWorth)
+                    Add(new Advice($"{jobs.TotalIdle} people have no work: build quarries, mines or workshops", "Build", "Industry", false));
+            }
 
             // Homes lacking needs (D47): the need most homes lack, service needs before goods.
             if (world.Services != null)
@@ -127,6 +168,8 @@ namespace MarbleIron.Sim.Guide
         }
 
         private const int GameDateMonths = 12;
+        /// <summary>People without work worth a word from the advisor.</summary>
+        private const int IdleWorth = 10;
 
         private static bool HasHomes(World world)
         {

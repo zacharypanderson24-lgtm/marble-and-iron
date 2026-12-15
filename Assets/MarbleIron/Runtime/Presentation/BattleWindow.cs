@@ -71,7 +71,7 @@ namespace MarbleIron.Presentation
                 _speed = 1;
                 _accum = 0;
                 _mode = OrderKind.Advance;
-                if (battle != null) { Hook(); FirstSelection(); Say(battle.Kind == BattleKind.Raid ? "Raiders are coming! Select a group, pick an order, tap the map."
+                if (battle != null) { Hook(); FirstSelection(); Say(battle.Kind == BattleKind.Raid ? (string.IsNullOrEmpty(battle.TargetName) ? "Raiders are coming!" : $"{battle.TargetName} raids the town!") + " Select a group, pick an order, tap the map."
                     : battle.Kind == BattleKind.Siege ? $"{battle.TargetName} storms the town! Hold the forum; whatever ground they reach, they keep."
                     : battle.Kind == BattleKind.Sally ? $"Sally! Take the besiegers' camp to break the siege. Select a group, pick an order, tap the map."
                     : (battle.Kind == BattleKind.Expedition ? $"Your army reaches {battle.TargetName}. Take the forum to conquer it. " : "") + "Select a group, pick an order, tap the map. Rams go for gates, ladders for walls.", 5f); }
@@ -144,7 +144,7 @@ namespace MarbleIron.Presentation
             GUI.Box(r, GUIContent.none); GUI.Box(r, GUIContent.none);
             string what = b.Kind switch
             {
-                BattleKind.Raid => "Raid on your town: you defend",
+                BattleKind.Raid => string.IsNullOrEmpty(b.TargetName) ? "Raid on your town: you defend" : $"{b.TargetName} raids your town: you defend",
                 BattleKind.Expedition => $"Attack on {b.TargetName}: take the forum",
                 BattleKind.Siege => $"{b.TargetName} storms the town: you defend",
                 BattleKind.Sally => $"Sally against {b.TargetName}: take their camp",

@@ -193,11 +193,12 @@ namespace MarbleIron.Presentation
             GUI.BeginGroup(_mapArea);
             var local = origin - _mapArea.position;
             GUI.DrawTexture(new Rect(local.x, local.y, map.Width * ppc, map.Height * ppc), _texture, ScaleMode.StretchToFill, false);
-            if (Politics != null) { DrawTradeRoutes(local, ppc); DrawSettlements(Politics, local, ppc); } else DrawCities(map, local, ppc);
+            if (Politics != null) { DrawTradeRoutes(local, ppc); DrawThreatLines(local, ppc); DrawSettlements(Politics, local, ppc); } else DrawCities(map, local, ppc);
             GUI.EndGroup();
 
             HandleInput(map, ppc, origin);
-            _infoRect = _pickerRect = Rect.zero;
+            _infoRect = _pickerRect = _rivalsRect = Rect.zero;
+            DrawRivalsPanel();
             if (_selectedSettlement != null && Politics != null) DrawSettlementInfo(map, Politics);
             else DrawInfo(map);
             if (_layer == WorldMapLayer.Terrain) DrawLegend();
@@ -274,7 +275,10 @@ namespace MarbleIron.Presentation
             var s = _selectedSettlement;
             var realm = p.RealmOf(s);
             bool mine = p.InPlayerRealm(s);
-            var box = new Rect(_mapArea.x + 8, _mapArea.yMax - 206, Mathf.Min(440f, _mapArea.width - 16), 198);
+            var rivals = game.Simulation.World.Rivals;
+            bool diplomacy = !mine && rivals != null;
+            float boxH = diplomacy ? 290 : 198;
+            var box = new Rect(_mapArea.x + 8, _mapArea.yMax - boxH - 8, Mathf.Min(440f, _mapArea.width - 16), boxH);
             GUI.Box(box, GUIContent.none);
             GUI.Box(box, GUIContent.none);
             _infoRect = box;
@@ -288,12 +292,15 @@ namespace MarbleIron.Presentation
             GUI.Label(new Rect(x, y, iw, 20), rule, _small); y += 18;
             int tribs = p.TributariesOf(s).Count();
             GUI.Label(new Rect(x, y, iw, 20), tribs == 0 ? "No tributaries" : $"{tribs} tributar{(tribs == 1 ? "y" : "ies")} paying {s.TributeReceived:N0} grain a month", _small); y += 22;
+            if (diplomacy) y = DrawDiplomacy(rivals, realm, x, y, iw);
             if (mine && !s.IsPlayerHome && game.Simulation.World.Court != null)
             {
                 var gov = game.Simulation.World.Court.GovernorOf(s.Id);
-                GUI.Label(new Rect(x, y, iw, 20), gov != null
-                    ? $"Governor: {gov.Name} (Administration {gov.SkillOf(MarbleIron.Sim.People.Skill.Administration)})"
-                    : "No governor: appoint one from the Court window", _small);
+                var prov = game.Simulation.World.Provinces?.Of(s.Id);   // D52
+                string orders = prov != null ? $"{Provinces.OrderName(prov.Order)}, contentment {prov.Contentment}. " : "";
+                GUI.Label(new Rect(x, y, iw, 20), orders + (gov != null
+                    ? $"Governor: {gov.Name}, {MarbleIron.Sim.People.Temperaments.Name(gov.Temperament).ToLowerInvariant()}, loyalty {gov.Loyalty}"
+                    : "No governor: appoint one in the Court window"), _small);
             }
             if (!s.IsPlayerHome && GUI.Button(new Rect(box.xMax - 150, box.y + 6, 140, 36), "View town", _button))
             {
@@ -367,6 +374,98 @@ namespace MarbleIron.Presentation
                 }
             }
             GUI.color = Color.white;
+        }
+
+        // ---- Rival realms (D51) ----------------------------------------------------------------
+
+        private Rect _rivalsRect;
+        private GUIStyle _rich;
+        private string _diplomacyRefusal;
+        private float _diplomacyRefusalUntil;
+
+        private static string StanceText(Stance s) => s == Stance.War ? "<color=#ff7766>at war with you</color>" : s == Stance.Alliance ? "<color=#99dd88>your ally</color>" : "at peace with you";
+
+        private static string AttitudeText(int a) =>
+            a >= 50 ? "friendly" : a >= 15 ? "warm" : a > -15 ? "wary" : a > -50 ? "unfriendly" : "hostile";
+
+        /// <summary>The realm's personality, how it stands with you, and what you can do about it: a gift, peace, an alliance.</summary>
+        private float DrawDiplomacy(RivalRealms rivals, MapSettlement realm, float x, float y, float iw)
+        {
+            var rel = rivals.RelationWith(realm);
+            if (rel == null) return y;
+            GUI.Label(new Rect(x, y, iw, 20), $"<b>{Personalities.Name(realm.Personality)}</b> · {AttitudeText(rel.Attitude)} ({rel.Attitude}) · {StanceText(rel.Stance)}", _rich); y += 18;
+            GUI.Label(new Rect(x, y, iw, 34), Personalities.Blurb(realm.Personality), _rich); y += 34;
+            float bx = x;
+            bx = DiplomacyButton(bx, y, $"Gift {RivalRealms.GiftGold} gold", new SendGiftCommand(realm.Id));
+            if (rel.Stance == Stance.War) bx = DiplomacyButton(bx, y, $"Peace: {rivals.PeacePrice(realm)} gold", new MakePeaceCommand(realm.Id));
+            else if (rel.Stance == Stance.Peace) bx = DiplomacyButton(bx, y, "Propose alliance", new ProposeAllianceCommand(realm.Id));
+            y += 40;
+            if (_diplomacyRefusal != null && Time.unscaledTime < _diplomacyRefusalUntil)
+                GUI.Label(new Rect(x, y - 2, iw, 20), $"<color=#ffbb66>{_diplomacyRefusal}</color>", _rich);
+            return y + 16;
+        }
+
+        private float DiplomacyButton(float x, float y, string text, MarbleIron.Sim.ICommand command)
+        {
+            if (GUI.Button(new Rect(x, y, 140, 36), text, _button))
+            {
+                var result = game.Simulation.Submit(command);
+                _diplomacyRefusal = result.Accepted ? null : result.Reason;
+                _diplomacyRefusalUntil = Time.unscaledTime + 4f;
+            }
+            return x + 146;
+        }
+
+        /// <summary>Rival armies on the march: a red line from where they left to the town they mean to reach.</summary>
+        private void DrawThreatLines(Vector2 origin, float ppc)
+        {
+            var rivals = game.Simulation.World.Rivals;
+            if (rivals == null) return;
+            var p = Politics;
+            float dot = Mathf.Clamp(ppc * 0.4f, 2f, 6f);
+            GUI.color = new Color(0.85f, 0.12f, 0.08f);
+            foreach (var t in rivals.Threats)
+            {
+                var a = p.Settlements[t.FromId].Cell; var b = p.Settlements[t.TargetId].Cell;
+                int steps = Mathf.Max(2, Mathf.CeilToInt(Vector2.Distance(new Vector2(a.X, a.Y), new Vector2(b.X, b.Y)) * 1.5f));
+                for (int i = 0; i <= steps; i += 2)
+                {
+                    float f = i / (float)steps;
+                    Vector2 c = origin + new Vector2((Mathf.Lerp(a.X, b.X, f) + 0.5f) * ppc, (Mathf.Lerp(a.Y, b.Y, f) + 0.5f) * ppc);
+                    GUI.DrawTexture(new Rect(c.x - dot / 2, c.y - dot / 2, dot, dot), Texture2D.whiteTexture);
+                }
+            }
+            GUI.color = Color.white;
+        }
+
+        /// <summary>Top right of the map: armies marching on you (with a price to turn them back) and the latest news of the realms.</summary>
+        private void DrawRivalsPanel()
+        {
+            var world = game.Simulation.World;
+            var rivals = world.Rivals;
+            if (rivals == null || (rivals.Threats.Count == 0 && rivals.News.Count == 0)) return;
+            int news = Mathf.Min(3, rivals.News.Count);
+            float h = 30 + rivals.Threats.Count * 44 + news * 36;
+            var box = new Rect(_mapArea.xMax - Mathf.Min(420f, _mapArea.width * 0.45f) - 8, _mapArea.y + 8, Mathf.Min(420f, _mapArea.width * 0.45f), h);
+            _rivalsRect = box;
+            GUI.Box(box, GUIContent.none);
+            GUI.Box(box, GUIContent.none);
+            float x = box.x + 8, y = box.y + 4, iw = box.width - 16;
+            GUI.Label(new Rect(x, y, iw, 22), rivals.Threats.Count > 0 ? "<color=#ff7766><b>Armies marching on you</b></color>" : "<b>News of the realms</b>", _rich); y += 26;
+            foreach (var t in rivals.Threats)
+            {
+                var target = Politics.Settlements[t.TargetId];
+                int days = Mathf.Max(0, t.ArriveDay - world.Date.Day);
+                string what = t.Kind == ThreatKind.Siege ? "besiege" : t.Kind == ThreatKind.Conquest ? "take" : t.Kind == ThreatKind.Plunder ? "plunder" : "raid";
+                GUI.Label(new Rect(x, y, iw - 130, 40), $"{t.Leader}, {t.Men:N0} men, to {what} {target.Name} in {days} days", _rich);
+                if (GUI.Button(new Rect(box.xMax - 132, y + 2, 124, 36), $"Pay {rivals.BuyOffPrice(t)} gold", _button))
+                {
+                    var result = game.Simulation.Submit(new BuyOffArmyCommand(t.Id));
+                    _message = result.Accepted ? $"{t.Leader} will turn back." : result.Reason;
+                }
+                y += 44;
+            }
+            for (int i = 0; i < news; i++) { GUI.Label(new Rect(x, y, iw, 36), rivals.News[i], _rich); y += 36; }
         }
 
         // ---- Sending an army (D39) ----
@@ -468,7 +567,7 @@ namespace MarbleIron.Presentation
             // Panels drawn over the map (settlement info, the army picker) take their own clicks.
             // That includes the release: HandleInput runs before their buttons are drawn, so using a MouseUp here
             // would swallow the click on View town, Trade or Send an army.
-            bool overPanel = _infoRect.Contains(e.mousePosition) || _pickerRect.Contains(e.mousePosition);
+            bool overPanel = _infoRect.Contains(e.mousePosition) || _pickerRect.Contains(e.mousePosition) || _rivalsRect.Contains(e.mousePosition);
             if (overPanel && (e.type == EventType.MouseDown || e.type == EventType.ScrollWheel || (e.type == EventType.MouseUp && !_pressed))) return;
             if (e.type == EventType.ScrollWheel && _mapArea.Contains(e.mousePosition))
             {
@@ -563,6 +662,7 @@ namespace MarbleIron.Presentation
             _label.normal.textColor = Color.white;
             _small = new GUIStyle(GUI.skin.label) { fontSize = 13 };
             _small.normal.textColor = new Color(0.86f, 0.86f, 0.86f);
+            _rich = new GUIStyle(_small) { richText = true, wordWrap = true };
             _city = new GUIStyle(GUI.skin.label) { fontSize = 12 };
             _city.normal.textColor = new Color(0.1f, 0.07f, 0.05f);
             _playerCity = new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold };

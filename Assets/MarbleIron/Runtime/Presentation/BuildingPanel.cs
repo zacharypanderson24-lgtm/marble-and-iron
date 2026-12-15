@@ -7,8 +7,8 @@ using UnityEngine;
 namespace MarbleIron.Presentation
 {
     /// <summary>
-    /// Tap (or click) a building with nothing in hand to see what it is and how it is doing (D47, D48): whether it
-    /// has a road, what a home has and still wants, how many homes a well or temple reaches, why a workshop is
+    /// Tap (or click) a building with nothing in hand to see what it is and how it is doing (D47, D48, D53): whether it
+    /// has a road, who works there (with Normal, High priority and Close buttons), what a home has and still wants, how many homes a well or temple reaches, why a workshop is
     /// idle. A service building shows its reach as a gold frame. Buildings that need a road and have none carry a
     /// red "No road" tag on the map, so a cut-off building is never a mystery.
     /// </summary>
@@ -113,7 +113,7 @@ namespace MarbleIron.Presentation
             if (_frame == null) _frame = MakeFrame("Selected building", out _frameMesh);
             if (_reach == null) _reach = MakeFrame("Selected reach", out _reachMesh);
             _frame.SetActive(true);
-            int rev = World.Roads.Revision;
+            int rev = World.Roads.Revision * 31 + (World.Jobs?.Revision ?? 0);   // the reach shrinks with the staff (D53)
             if (_frameFor == b.Id && _frameRev == rev) return;
             _frameFor = b.Id;
             _frameRev = rev;
@@ -124,8 +124,9 @@ namespace MarbleIron.Presentation
             _reach.SetActive(service != null);
             if (service != null)
             {
-                int x0 = Mathf.Max(0, b.Origin.X - service.Reach), y0 = Mathf.Max(0, b.Origin.Y - service.Reach);
-                int x1 = Mathf.Min(map.Width, b.Origin.X + b.Footprint + service.Reach), y1 = Mathf.Min(map.Height, b.Origin.Y + b.Footprint + service.Reach);
+                int reach = World.Services != null ? World.Services.ReachOf(b) : service.Reach;
+                int x0 = Mathf.Max(0, b.Origin.X - reach), y0 = Mathf.Max(0, b.Origin.Y - reach);
+                int x1 = Mathf.Min(map.Width, b.Origin.X + b.Footprint + reach), y1 = Mathf.Min(map.Height, b.Origin.Y + b.Footprint + reach);
                 OutlineMesh.Build(_reachMesh, map, new TileCoord(x0, y0), x1 - x0, y1 - y0, new Color32(240, 200, 90, 255));
             }
         }
@@ -172,6 +173,8 @@ namespace MarbleIron.Presentation
             float h = 46f;
             foreach (var l in lines) h += _line.CalcHeight(new GUIContent(l.TrimStart('!')), iw) + 2f;
             h += 50f;
+            bool workplace = world.Jobs != null && Jobs.SpecOf(b.Type).Any;
+            if (workplace) h += 44f;
             var panel = new Rect(Hud.Margin, Hud.TopRow + 4f, pw, h);
             PointerBlock.Set(this, Hud.ToScreen(panel, scale));
             Hud.Panel(panel);
@@ -188,6 +191,16 @@ namespace MarbleIron.Presentation
                 y += lh + 2f;
             }
             y += 6f;
+            // D53: who gets workers first when they are short. High fills first; Closed sends its people elsewhere.
+            if (workplace)
+            {
+                var now = world.Jobs.PriorityOf(b);
+                float bw = (iw - 12f) / 3f;
+                if (PriorityButton(new Rect(x, y, bw, 34f), "Normal", now == WorkPriority.Normal)) SetPriority(b, WorkPriority.Normal);
+                if (PriorityButton(new Rect(x + bw + 6f, y, bw, 34f), "High priority", now == WorkPriority.High)) SetPriority(b, WorkPriority.High);
+                if (PriorityButton(new Rect(x + 2f * (bw + 6f), y, bw, 34f), "Close", now == WorkPriority.Closed)) SetPriority(b, WorkPriority.Closed);
+                y += 44f;
+            }
             // Homes, fields and pastures come and go with their zones; everything placed can be demolished here.
             if (BuildingInfo.NeedsRoad(b.Type))
             {
@@ -205,6 +218,20 @@ namespace MarbleIron.Presentation
                 }
             }
             else GUI.Label(new Rect(x, y, iw, 36f), "Grows on zoned land: unzone it to clear", _line);
+        }
+
+        private bool PriorityButton(Rect r, string text, bool on)
+        {
+            if (on) GUI.color = new Color(0.95f, 0.8f, 0.45f);
+            bool pressed = GUI.Button(r, text, _button);
+            GUI.color = Color.white;
+            return pressed && !on;
+        }
+
+        private void SetPriority(Building b, WorkPriority p)
+        {
+            var r = game.Simulation.Submit(new SetWorkPriorityCommand(b.Id, p));
+            if (!r.Accepted) Debug.Log("Work priority: " + r.Reason);
         }
 
         /// <summary>A red "No road" tag over every placed building that has lost (or never had) its road.</summary>

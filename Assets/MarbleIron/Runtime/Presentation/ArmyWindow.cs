@@ -120,7 +120,10 @@ namespace MarbleIron.Presentation
             float y = 0;
             int gold = world.Stockpile.Amount(ResourceKind.GoldMetal);
             GUI.Label(new Rect(0, y, w, 26), $"<b>Soldiers {army.Soldiers}</b> of at most {army.MaxSoldiers} (one in {Army.MaxShare} people)", _label); y += 26;
-            GUI.Label(new Rect(0, y, w, 22), $"Work still done: {army.StaffingPercent}% (soldiers are taken from the workforce)", _label); y += 22;
+            if (world.Jobs != null)   // D53: soldiers leave their jobs, common people first
+                GUI.Label(new Rect(0, y, w, 22), $"Soldiers leave their jobs: {world.Jobs.Vacancies} places in town now empty, {world.Jobs.TotalIdle} people without work", _label);
+            else GUI.Label(new Rect(0, y, w, 22), $"Work still done: {army.StaffingPercent}% (soldiers are taken from the workforce)", _label);
+            y += 22;
             GUI.Label(new Rect(0, y, w, 22), $"Pay: {army.MonthlyPay} gold a month · {gold} gold in store" +
                 (army.UnpaidLastMonth > 0 ? "  <color=#ff7766>· unpaid last month!</color>" : ""), _label); y += 22;
             GUI.Label(new Rect(0, y, w, 22), $"Food: soldiers eat {Army.RationPercent}% rations, {army.ExtraRations} more units a month" +
