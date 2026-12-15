@@ -95,7 +95,7 @@ namespace MarbleIron.Sim.Buildings
             foreach (var t in Tiles)
             {
                 if (world.Roads.Has(t.X, t.Y)) continue;
-                var blocker = world.Roads.Blocker(world, t.X, t.Y);
+                var blocker = world.Control != null && world.Control.EnemyHeld(t.X, t.Y) ? ControlMap.HeldReason : world.Roads.Blocker(world, t.X, t.Y);
                 if (blocker == null) return CommandResult.Ok;
                 reason ??= blocker;
             }
@@ -109,6 +109,7 @@ namespace MarbleIron.Sim.Buildings
             foreach (var t in Tiles)
             {
                 if (world.Roads.Has(t.X, t.Y) || world.Roads.Blocker(world, t.X, t.Y) != null) continue;
+                if (world.Control != null && world.Control.EnemyHeld(t.X, t.Y)) continue;
                 any |= world.Roads.Set(t.X, t.Y, true);
                 if (map.Trees(t.X, t.Y) > 0) { map.SetTrees(t.X, t.Y, 0); map.Touch(t.X, t.Y); }
                 zones |= world.Zones.Set(t.X, t.Y, ZoneKind.None, 0);

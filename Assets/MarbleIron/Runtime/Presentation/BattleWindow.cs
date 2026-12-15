@@ -71,7 +71,10 @@ namespace MarbleIron.Presentation
                 _speed = 1;
                 _accum = 0;
                 _mode = OrderKind.Advance;
-                if (battle != null) { Hook(); FirstSelection(); Say(battle.Kind == BattleKind.Raid ? "Raiders are coming! Select a group, pick an order, tap the map." : (battle.Kind == BattleKind.Expedition ? $"Your army reaches {battle.TargetName}. Take the forum to conquer it. " : "") + "Select a group, pick an order, tap the map. Rams go for gates, ladders for walls.", 5f); }
+                if (battle != null) { Hook(); FirstSelection(); Say(battle.Kind == BattleKind.Raid ? "Raiders are coming! Select a group, pick an order, tap the map."
+                    : battle.Kind == BattleKind.Siege ? $"{battle.TargetName} storms the town! Hold the forum; whatever ground they reach, they keep."
+                    : battle.Kind == BattleKind.Sally ? $"Sally! Take the besiegers' camp to break the siege. Select a group, pick an order, tap the map."
+                    : (battle.Kind == BattleKind.Expedition ? $"Your army reaches {battle.TargetName}. Take the forum to conquer it. " : "") + "Select a group, pick an order, tap the map. Rams go for gates, ladders for walls.", 5f); }
                 else { Unhook(); PointerBlock.Clear(_topKey); PointerBlock.Clear(_leftKey); PointerBlock.Clear(_endKey); }
             }
             if (battle == null || battle.Finished || Speeds[_speed] == 0) return;
@@ -139,7 +142,14 @@ namespace MarbleIron.Presentation
             var r = new Rect((w - tw) * 0.5f, 6, tw, 92);
             PointerBlock.Set(_topKey, ToScreen(r, safe, scale));
             GUI.Box(r, GUIContent.none); GUI.Box(r, GUIContent.none);
-            string what = b.Kind == BattleKind.Raid ? "Raid on your town: you defend" : b.Kind == BattleKind.Expedition ? $"Attack on {b.TargetName}: take the forum" : "Siege exercise: you attack";
+            string what = b.Kind switch
+            {
+                BattleKind.Raid => "Raid on your town: you defend",
+                BattleKind.Expedition => $"Attack on {b.TargetName}: take the forum",
+                BattleKind.Siege => $"{b.TargetName} storms the town: you defend",
+                BattleKind.Sally => $"Sally against {b.TargetName}: take their camp",
+                _ => "Siege exercise: you attack",
+            };
             GUI.Label(new Rect(r.x + 10, r.y + 4, tw - 20, 26), what, _title);
             int you = b.MenLeft(b.PlayerSide), them = b.MenLeft(b.PlayerSide == Side.Attackers ? Side.Defenders : Side.Attackers);
             int secondsLeft = (Battle.StepLimit - b.Step) * 2;

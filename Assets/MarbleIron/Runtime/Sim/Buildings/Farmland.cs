@@ -174,7 +174,7 @@ namespace MarbleIron.Sim.Buildings
                 _candidates.Clear();
                 zones.ForEachZoned(zone, (x, y) =>
                 {
-                    if (_world.Buildings.At(x, y) == null && !_world.Roads.Has(x, y)) _candidates.Add(new TileCoord(x, y));
+                    if (_world.Buildings.At(x, y) == null && !_world.Roads.Has(x, y) && !_world.Control.EnemyHeld(x, y)) _candidates.Add(new TileCoord(x, y));
                 });
                 if (_candidates.Count == 0) return;
                 // Prefer tiles beside existing pieces, so fields and pasture spread out from the farm in one piece.

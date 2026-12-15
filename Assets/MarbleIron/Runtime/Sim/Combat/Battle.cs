@@ -7,7 +7,7 @@ using MarbleIron.Sim.Terrain;
 
 namespace MarbleIron.Sim.Combat
 {
-    public enum BattleKind : byte { Raid = 0, Assault = 1, Expedition = 2 }
+    public enum BattleKind : byte { Raid = 0, Assault = 1, Expedition = 2, Siege = 3, Sally = 4 }
     public enum BattleOutcome : byte { Undecided = 0, AttackersWon = 1, DefendersWon = 2 }
 
     /// <summary>

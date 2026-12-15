@@ -38,7 +38,8 @@ namespace MarbleIron.Sim.Buildings
         public DemolishCommand(TileCoord tile) { Tile = tile; }
 
         public CommandResult Validate(World world) =>
-            world.Buildings?.At(Tile.X, Tile.Y) != null || (world.Roads != null && world.Roads.Has(Tile.X, Tile.Y))
+            world.Control != null && world.Control.EnemyHeld(Tile.X, Tile.Y) ? CommandResult.Reject(ControlMap.HeldReason)
+            : world.Buildings?.At(Tile.X, Tile.Y) != null || (world.Roads != null && world.Roads.Has(Tile.X, Tile.Y))
             || (world.Walls != null && world.Walls.Has(Tile.X, Tile.Y))
                 ? CommandResult.Ok : CommandResult.Reject("Nothing to demolish here");
 

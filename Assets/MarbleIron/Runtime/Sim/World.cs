@@ -74,6 +74,14 @@ namespace MarbleIron.Sim
         /// <summary>The raid or siege being fought now, or null (D37). While it lasts the city's days stand still.</summary>
         public Combat.Battle Battle { get; internal set; }
 
+        /// <summary>Who holds each tile: yours, or the besiegers' during a siege (D45). Null only without a map.</summary>
+        public ControlMap Control { get; }
+
+        /// <summary>The army besieging the settlement now, or null (D45).</summary>
+        public Combat.Siege Siege { get; internal set; }
+        /// <summary>Why the last siege ended, for a message; null if none has.</summary>
+        public string LastSiegeEnded { get; internal set; }
+
         /// <summary>Armies sent against other settlements (D39). Null without an army.</summary>
         public Military.Expeditions Expeditions { get; }
         /// <summary>The greater world map around the settlement (D32). Null only in bare test worlds.</summary>
@@ -102,6 +110,8 @@ namespace MarbleIron.Sim
                 Roads = new RoadMap(terrain);
                 Buildings = new BuildingRegistry(terrain, Roads);
                 Walls = new WallMap(terrain);
+                Control = new ControlMap(terrain);
+                Buildings.Control = Control;
                 Buildings.Walls = Walls;
                 Zones = new ZoneMap(terrain);
                 Housing = new Housing(this);

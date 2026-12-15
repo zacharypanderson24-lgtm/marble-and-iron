@@ -168,6 +168,7 @@ namespace MarbleIron.Sim.Buildings
         private bool Changes(World world, int x, int y)
         {
             if (!world.Zones.Zonable(x, y) || world.Roads.Has(x, y)) return false;
+            if (world.Control != null && world.Control.EnemyHeld(x, y)) return false;   // D45
             if (world.Zones.At(x, y) == Zone && world.Zones.LevelAt(x, y) == Level && world.Zones.ChoiceAt(x, y) == Choice) return false;
             var b = world.Buildings.At(x, y);
             if (b != null && !b.Type.IsHousing && !Farmland.IsGrown(b.Type)) return false;
@@ -202,6 +203,10 @@ namespace MarbleIron.Sim.Buildings
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++)
                     if (Changes(world, x, y)) return CommandResult.Ok;
+            if (world.Control != null && world.Control.EnemyCount > 0)
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++)
+                        if (world.Control.EnemyHeld(x, y)) return CommandResult.Reject(ControlMap.HeldReason);
             return CommandResult.Reject(
                 Zone == ZoneKind.None ? "Nothing zoned here"
                 : Zone == ZoneKind.Farmland ? "Farmland goes within the 16×16 tiles round a farmhouse that has a road"

@@ -199,7 +199,7 @@ namespace MarbleIron.Sim.Buildings
             foreach (var t in Tiles)
             {
                 if (world.Walls.At(t.X, t.Y) == Kind) continue;
-                var b = world.Walls.Blocker(world, t.X, t.Y, Kind);
+                var b = world.Control != null && world.Control.EnemyHeld(t.X, t.Y) ? ControlMap.HeldReason : world.Walls.Blocker(world, t.X, t.Y, Kind);
                 if (b == null) return CommandResult.Ok;
                 reason ??= b;
             }
