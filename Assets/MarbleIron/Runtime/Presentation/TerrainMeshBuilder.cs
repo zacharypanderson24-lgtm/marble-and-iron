@@ -87,7 +87,7 @@ namespace MarbleIron.Presentation
 
         /// <summary>
         /// Ground material weights of one land tile: grass where the soil is fertile, dry meadow where it is
-        /// poor, stony ground on stone deposits, rock on steep slopes. On mountains, rock on the high and steep
+        /// poor, stony ground on stone deposits, rock on steep slopes. On mountains, rock on the high
         /// ground of the relief and grassy meadow on the range's lower, gentler slopes. They sum to 1.
         /// </summary>
         public static Vector4 TileWeights(TerrainMap map, int x, int y)
@@ -95,7 +95,7 @@ namespace MarbleIron.Presentation
             if (map.IsMountain(x, y))
             {
                 var relief = TerrainRelief.Of(map);
-                float rock = Mathf.Clamp01((relief.TileUplift(x, y) - 2.5f) / 6f + (relief.TileSpread(x, y) - 0.9f) / 1.2f);
+                float rock = Mathf.Clamp01((relief.TileUplift(x, y) - 3f) / 3f);   // bare rock above about 3 steps
                 float low = 1f - rock;
                 return new Vector4(low * 0.6f, low * 0.4f, 0f, rock);
             }
