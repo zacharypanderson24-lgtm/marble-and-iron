@@ -140,14 +140,7 @@ namespace MarbleIron.Sim.Buildings
         }
 
         /// <summary>A road on a tile touching the building's footprint (sides or corners).</summary>
-        public bool HasRoad(Building b)
-        {
-            int f = b.Footprint;
-            for (int y = b.Origin.Y - 1; y <= b.Origin.Y + f; y++)
-                for (int x = b.Origin.X - 1; x <= b.Origin.X + f; x++)
-                    if (_world.Roads.Has(x, y)) return true;
-            return false;
-        }
+        public bool HasRoad(Building b) => _world.Roads.Touches(b);
 
         // ---- Daily work ----
 

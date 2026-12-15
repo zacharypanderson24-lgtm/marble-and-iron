@@ -22,6 +22,12 @@ namespace MarbleIron.Sim.Buildings
         public int LevelSinceDay { get; internal set; }
         /// <summary>People living here (homes only; see <see cref="Population"/>).</summary>
         public int Residents { get; internal set; }
+        /// <summary>Homes: the service needs (<see cref="Need"/> bits) that working service buildings reach now (D47).</summary>
+        public int Covered { get; internal set; }
+        /// <summary>Homes: the goods needs a market handed out at the last month end (D47).</summary>
+        public int Supplied { get; internal set; }
+        /// <summary>Homes: a forum or tax office reaches it, so it pays taxes (D47).</summary>
+        public bool Taxed { get; internal set; }
 
         public int Footprint => Type.Footprint;
 

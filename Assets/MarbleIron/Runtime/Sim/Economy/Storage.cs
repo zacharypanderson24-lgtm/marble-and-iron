@@ -3,8 +3,8 @@ using MarbleIron.Sim.Buildings;
 
 namespace MarbleIron.Sim.Economy
 {
-    /// <summary>The four kinds of store (D38): each resource is kept in one of them.</summary>
-    public enum StorageKind : byte { Food = 0, Wood = 1, Stone = 2, Metal = 3 }
+    /// <summary>The kinds of store (D38; goods added by D47): each resource is kept in one of them.</summary>
+    public enum StorageKind : byte { Food = 0, Wood = 1, Stone = 2, Metal = 3, Goods = 4 }
 
     /// <summary>
     /// How much the settlement can keep (D38). Every resource belongs to one of four kinds of store: food
@@ -13,15 +13,16 @@ namespace MarbleIron.Sim.Economy
     /// (<see cref="BaseCapacity"/>); each storage building with a road adds its share. When a store is full,
     /// mines, quarries, lumberyards and workshops stop rather than waste what they would make, and harvests,
     /// herds and catches beyond the room left are lost.
-    /// PROVISIONAL: every number is a first guess. The older ind_2x2_Warehouse stores nothing for now.
+    /// Household goods (pottery, cloth, wine, olive oil: D47) keep in warehouses (ind_2x2_Warehouse).
+    /// PROVISIONAL: every number is a first guess.
     /// </summary>
     public sealed class Storage
     {
         private readonly World _world;
-        private readonly int[] _capacity = new int[4];
+        private readonly int[] _capacity = new int[5];
         private int _buildingRev = -1, _roadRev = -1;
 
-        public static readonly StorageKind[] Kinds = { StorageKind.Food, StorageKind.Wood, StorageKind.Stone, StorageKind.Metal };
+        public static readonly StorageKind[] Kinds = { StorageKind.Food, StorageKind.Wood, StorageKind.Stone, StorageKind.Metal, StorageKind.Goods };
 
         public Storage(World world)
         {
@@ -34,6 +35,7 @@ namespace MarbleIron.Sim.Economy
         {
             if (k == ResourceKind.Lumber || k == ResourceKind.Planks) return StorageKind.Wood;
             if (k == ResourceKind.Stone || k == ResourceKind.Marble || k == ResourceKind.Clay) return StorageKind.Stone;
+            if (k.IsGood()) return StorageKind.Goods;
             if (k.IsOre() || k == ResourceKind.IronMetal || k == ResourceKind.CopperMetal || k == ResourceKind.GoldMetal) return StorageKind.Metal;
             return StorageKind.Food;   // food, farm goods and salt
         }
@@ -43,6 +45,7 @@ namespace MarbleIron.Sim.Economy
             StorageKind.Food => "Food",
             StorageKind.Wood => "Wood",
             StorageKind.Stone => "Stone",
+            StorageKind.Goods => "Goods",
             _ => "Ore & metal",
         };
 
@@ -52,6 +55,7 @@ namespace MarbleIron.Sim.Economy
             StorageKind.Food => 2000,
             StorageKind.Wood => 500,
             StorageKind.Stone => 500,
+            StorageKind.Goods => 200,
             _ => 200,
         };
 
@@ -65,6 +69,7 @@ namespace MarbleIron.Sim.Economy
             if (id.IndexOf("Woodyard", StringComparison.Ordinal) >= 0) { kind = StorageKind.Wood; return 2000; }
             if (id.IndexOf("Stoneyard", StringComparison.Ordinal) >= 0) { kind = StorageKind.Stone; return 2000; }
             if (id.IndexOf("Strongroom", StringComparison.Ordinal) >= 0) { kind = StorageKind.Metal; return 1000; }
+            if (id.IndexOf("Warehouse", StringComparison.Ordinal) >= 0 && id.IndexOf("Military", StringComparison.Ordinal) < 0) { kind = StorageKind.Goods; return 1500; }   // D47
             return 0;
         }
 
@@ -93,11 +98,11 @@ namespace MarbleIron.Sim.Economy
         private void Refresh()
         {
             var buildings = _world.Buildings;
-            if (buildings == null) { for (int i = 0; i < 4; i++) _capacity[i] = BaseCapacity((StorageKind)i); return; }
+            if (buildings == null) { for (int i = 0; i < Kinds.Length; i++) _capacity[i] = BaseCapacity((StorageKind)i); return; }
             if (_buildingRev == buildings.Revision && _roadRev == _world.Roads.Revision) return;
             _buildingRev = buildings.Revision;
             _roadRev = _world.Roads.Revision;
-            for (int i = 0; i < 4; i++) _capacity[i] = BaseCapacity((StorageKind)i);
+            for (int i = 0; i < Kinds.Length; i++) _capacity[i] = BaseCapacity((StorageKind)i);
             foreach (var b in buildings.All)
             {
                 int add = BuildingCapacity(b.Type, out var kind);

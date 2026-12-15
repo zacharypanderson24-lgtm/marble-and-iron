@@ -37,6 +37,8 @@ namespace MarbleIron.Sim.Guide
         SendHome,
         /// <summary>No army is away on the road or in a battle.</summary>
         ArmyHome,
+        /// <summary>Place a well (D47).</summary>
+        Well,
     }
 
     /// <summary>One card of the tutorial. Text may name the practice town as {town}, its distance as {km} and its direction as {dir}.</summary>
@@ -87,6 +89,9 @@ namespace MarbleIron.Sim.Guide
             new TutorialStep("Wait for settlers",
                 "Homes grow on zoned land next to a road while people want to move in. Speed up time with the >> or >>> button at the top left and watch for the first house.",
                 TutorialGoal.Home),
+            new TutorialStep("Dig a well",
+                "Homes hold only half their people without water nearby. Press Build, then Town services, and place a Well touching your road among the houses. Every building needs a road beside it. Tap a home any time to see what it still wants.",
+                TutorialGoal.Well, "Build", "Town services"),
             new TutorialStep("Build a farmhouse",
                 "People must eat. Press Build, then Farms & food, pick the Farmhouse and place it beside your road.",
                 TutorialGoal.Farmhouse, "Build", "Farms & food"),
@@ -208,6 +213,7 @@ namespace MarbleIron.Sim.Guide
                 case TutorialGoal.Farmland: return Zoned(world, ZoneKind.Farmland);
                 case TutorialGoal.Home: return CountBuildings(world, t => t.IsHousing);
                 case TutorialGoal.Farmhouse: return CountBuildings(world, Farmland.IsFarmhouse);
+                case TutorialGoal.Well: return CountBuildings(world, t => Services.TypeOf(t) == Services.Well);
                 case TutorialGoal.RaiseFormation: return world.Army?.Formations.Count ?? 0;
                 case TutorialGoal.MenReady:
                 {

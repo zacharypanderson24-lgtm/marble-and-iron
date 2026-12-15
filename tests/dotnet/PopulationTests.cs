@@ -18,8 +18,8 @@ namespace MarbleIron.Tests
                 for (int m = 0; m < 16; m++) w.BuildingTypes.Register(new BuildingType($"agr_field_{stage}_{m:00}", 1, "agriculture"));
             var at = HousingTests.FlatSquare(w, 18);
             var o = new TileCoord(at.X + 8, at.Y + 8);
-            Assert.That(sim.Submit(new PlaceBuildingCommand("agr_2x2_Farmhouse", o)).Accepted, "farmhouse");
             Assert.That(sim.Submit(new BuildRoadCommand(RoadMap.Path(new TileCoord(at.X, at.Y + 7), new TileCoord(at.X + 17, at.Y + 7)))).Accepted, "farm road");
+            Assert.That(sim.Submit(new PlaceBuildingCommand("agr_2x2_Farmhouse", o)).Accepted, "farmhouse");
             sim.Tick();
             Assert.That(sim.Submit(new ZoneCommand(new TileCoord(o.X - 8, o.Y - 8), new TileCoord(o.X + 9, o.Y + 9), ZoneKind.Farmland)).Accepted, "farmland");
             sim.Tick();
@@ -66,6 +66,7 @@ namespace MarbleIron.Tests
             Assert.That(p.Count(SocialClass.Working) > 0, "working citizens moved in");
 
             var f = HousingTests.FlatSquare(sim.World, 3);
+            TestRoads.Beside(sim, f, 3);
             Assert.That(sim.Submit(new PlaceBuildingCommand("civ_3x3_Forum", f)).Accepted, "forum");
             sim.RunDays(240);
             Assert.That(p.Food > Population.BaseFood, "the harvest feeds people");
@@ -84,6 +85,7 @@ namespace MarbleIron.Tests
             for (int i = 0; i < 3; i++)
             {
                 var f = HousingTests.FlatSquare(sim.World, 3);
+                TestRoads.Beside(sim, f, 3);
                 Assert.That(sim.Submit(new PlaceBuildingCommand("civ_3x3_Forum", f)).Accepted, "forum");
                 sim.Tick();
             }
@@ -104,6 +106,7 @@ namespace MarbleIron.Tests
             var at = HousingTests.FlatSquare(sim.World, 9);
             HousingTests.Street(sim, at, 9, ZoneKind.DenseHousing, 1);
             var f = HousingTests.FlatSquare(sim.World, 3);
+            TestRoads.Beside(sim, f, 3);
             Assert.That(sim.Submit(new PlaceBuildingCommand("civ_3x3_Forum", f)).Accepted, "forum: plenty of jobs");
             sim.RunDays(60);
             Assert.That(p.Total <= Population.BaseFood && p.Total > 0, "the starting store feeds the founders: " + p.Total);
@@ -126,6 +129,7 @@ namespace MarbleIron.Tests
             var at = HousingTests.FlatSquare(sim.World, 9);
             HousingTests.Street(sim, at, 9, ZoneKind.DenseHousing, 1);
             var f = HousingTests.FlatSquare(sim.World, 3);
+            TestRoads.Beside(sim, f, 3);
             Assert.That(sim.Submit(new PlaceBuildingCommand("civ_3x3_Forum", f)).Accepted, "forum");
             sim.RunDays(300);
             Assert.That(sim.World.Food.FieldForecastYear > 0, "fields growing");

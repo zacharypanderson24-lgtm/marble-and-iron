@@ -33,6 +33,7 @@ namespace MarbleIron.Tests
         {
             var sim = NewGame();
             var spot = FreeSpot(sim.World, "villa");
+            TestRoads.Beside(sim, spot, 2);
             var result = sim.Submit(new PlaceBuildingCommand("villa", spot, 1));
             Assert.That(result.Accepted, "accepted: " + result);
             Assert.Equal(0, sim.World.Buildings.Count, "not before the tick boundary");
@@ -54,13 +55,15 @@ namespace MarbleIron.Tests
         {
             var sim = NewGame();
             var spot = FreeSpot(sim.World, "forum");
+            TestRoads.Beside(sim, spot, 3);
             Assert.That(sim.Submit(new PlaceBuildingCommand("forum", spot)).Accepted, "first");
             // Both pass the submit check (the forum isn't built yet); the second loses at the tick boundary.
             var corner = new TileCoord(spot.X + 2, spot.Y + 2);
+            Assert.That(sim.Submit(new BuildRoadCommand(new[] { new TileCoord(spot.X + 3, spot.Y + 2) })).Accepted, "a road by the house");
             Assert.That(sim.Submit(new PlaceBuildingCommand("house", corner)).Accepted, "second submitted");
             sim.Tick();
             Assert.Equal(1, sim.World.Buildings.Count, "only the forum");
-            Assert.That(!sim.History[1].Result.Accepted, "house rejected on apply");
+            Assert.That(!sim.History[3].Result.Accepted, "house rejected on apply");
             Assert.That(!sim.Submit(new PlaceBuildingCommand("house", corner)).Accepted, "now rejected at once");
         }
 
@@ -92,6 +95,7 @@ namespace MarbleIron.Tests
         {
             var sim = NewGame();
             var spot = FreeSpot(sim.World, "villa");
+            TestRoads.Beside(sim, spot, 2);
             sim.Submit(new PlaceBuildingCommand("villa", spot));
             sim.Tick();
             int rev = sim.World.Buildings.Revision;
@@ -111,9 +115,11 @@ namespace MarbleIron.Tests
             {
                 var sim = NewGame(7);
                 var a = FreeSpot(sim.World, "villa");
+                TestRoads.Beside(sim, a, 2);
                 sim.Submit(new PlaceBuildingCommand("villa", a, 2));
                 sim.RunDays(3);
                 var b = FreeSpot(sim.World, "house");
+                TestRoads.Beside(sim, b, 1);
                 sim.Submit(new PlaceBuildingCommand("house", b, 3));
                 sim.RunDays(3);
                 var sb = new System.Text.StringBuilder();

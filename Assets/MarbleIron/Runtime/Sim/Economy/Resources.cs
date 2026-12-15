@@ -39,10 +39,19 @@ namespace MarbleIron.Sim.Economy
         CopperMetal = 11,
         /// <summary>Gold, for coin, jewellery and wealth.</summary>
         GoldMetal = 12,
+        // Goods for households (D47), made in workshops and handed out by markets.
+        /// <summary>Thrown from clay at a pottery.</summary>
+        Pottery = 13,
+        /// <summary>Woven from flax or wool at a weaver's.</summary>
+        Cloth = 14,
+        /// <summary>Pressed from grapes at a wine press.</summary>
+        Wine = 15,
         // Farming, herding, fishing and gathering (food thread). Food values live in Sim/Food.
         Wheat = 16, Barley = 17, Vegetables = 18, Grapes = 19, Olives = 20, Flax = 21,
         Meat = 22, Milk = 23, Eggs = 24, Wool = 25, Leather = 26, Horses = 27,
         Fish = 28, Game = 29, Berries = 30,
+        /// <summary>Pressed from olives at an olive press (D47).</summary>
+        OliveOil = 31,
     }
 
     public static class ResourceKinds
@@ -69,6 +78,11 @@ namespace MarbleIron.Sim.Economy
         /// <summary>Iron, copper and gold smelted at a bloomery.</summary>
         public static readonly IReadOnlyList<ResourceKind> Metals = new[] { ResourceKind.IronMetal, ResourceKind.CopperMetal, ResourceKind.GoldMetal };
 
+        /// <summary>Household goods from workshops (D47): pottery, cloth, wine and olive oil.</summary>
+        public static readonly IReadOnlyList<ResourceKind> Goods = new[] { ResourceKind.Pottery, ResourceKind.Cloth, ResourceKind.Wine, ResourceKind.OliveOil };
+
+        public static bool IsGood(this ResourceKind k) => k == ResourceKind.Pottery || k == ResourceKind.Cloth || k == ResourceKind.Wine || k == ResourceKind.OliveOil;
+
         public static bool IsOre(this ResourceKind k) => k >= ResourceKind.Iron && k <= ResourceKind.Gold;
         public static bool IsQuarried(this ResourceKind k) => k >= ResourceKind.Stone && k <= ResourceKind.Salt;
 
@@ -82,6 +96,7 @@ namespace MarbleIron.Sim.Economy
             ResourceKind.IronMetal => "Iron",
             ResourceKind.CopperMetal => "Copper",
             ResourceKind.GoldMetal => "Gold",
+            ResourceKind.OliveOil => "Olive oil",
             _ => k.ToString(),
         };
 
