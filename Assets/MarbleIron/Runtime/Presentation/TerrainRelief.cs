@@ -15,21 +15,27 @@ namespace MarbleIron.Presentation
     /// rivers and the foot of every range stay exactly where the simulation has them. Inside a range it grows
     /// with the distance from the range's edge (an integer chamfer distance), eased in over the first tiles, and
     /// is shaped by two layers of ridged value noise from <see cref="StableHash"/>, so every map gets its own peaks
-    /// and every run of the same map the same ones. One instance per map, made on first use.
+    /// and every run of the same map the same ones. Then each corner may rise at most a set amount per tile above
+    /// its neighbours, and that amount itself varies across a range (owner 2026-12-15: a range of steepness,
+    /// gentle in places, steep in others), so there are long gentle shoulders and short steep faces. Finally
+    /// heights snap to whole height levels (<see cref="TerrainMeshBuilder.LevelHeight"/>), as the rest of the
+    /// terrain. One instance per map, made on first use.
     /// </summary>
     public sealed class TerrainRelief
     {
         /// <summary>The most any corner is raised, in world units (tiles). Bounds and picking allow for it.</summary>
-        public const float MaxUplift = 64f;
+        public const float MaxUplift = 26f;
 
         // PROVISIONAL (D43): tuned by eye on seed 42's 512-tile map.
-        // Owner 2026-12-15: "a dramatic elevation increase", so steep walls and peaks up to about 500 m.
-        private const float Peak = 56f;          // height scale of the uplift
-        private const float Rise = 16f;          // tiles over which the uplift approaches Peak
-        private const float Foot = 6f;           // tiles from the range edge over which it eases in
+        // Owner 2026-12-15: realistic heights, a range of steepness; peaks end up about 15-18 units (120-140 m).
+        private const float Peak = 18f;          // height scale of the uplift
+        private const float Rise = 20f;          // tiles over which the uplift approaches Peak
+        private const float Foot = 8f;           // tiles from the range edge over which it eases in
         private const float RidgeCell = 26f, DetailCell = 9f;    // value noise spacing, in tiles
         private const float Base = 0.35f, Ridges = 1.0f;
-        private const ulong RidgeSalt = 0x41D6E, DetailSalt = 0x41D6F, TreeSalt = 0x7EE5;
+        private const float GentlestRise = 0.30f, SteepestRise = 1.30f;   // most a corner rises per tile (units)
+        private const float SteepnessCell = 22f;
+        private const ulong RidgeSalt = 0x41D6E, DetailSalt = 0x41D6F, TreeSalt = 0x7EE5, SteepnessSalt = 0x51E9E;
 
         private static readonly ConditionalWeakTable<TerrainMap, TerrainRelief> Cache = new ConditionalWeakTable<TerrainMap, TerrainRelief>();
 
@@ -60,6 +66,58 @@ namespace MarbleIron.Presentation
                     float u = Peak * (1f - Mathf.Exp(-d / Rise)) * foot * (Base + Ridges * ridge);
                     _uplift[b * _w1 + a] = Mathf.Min(u, MaxUplift);
                 }
+            LimitSlopes();
+            for (int i = 0; i < _uplift.Length; i++)
+                _uplift[i] = Mathf.Round(_uplift[i] / TerrainMeshBuilder.LevelHeight) * TerrainMeshBuilder.LevelHeight;
+        }
+
+        /// <summary>
+        /// Caps every corner at its neighbours' uplift plus its allowed rise per tile (1.414 times that on the
+        /// diagonal). The allowed rise comes from smooth value noise, so some slopes are gentle and some steep.
+        /// Two forward and backward sweeps, like a distance transform.
+        /// </summary>
+        private void LimitSlopes()
+        {
+            var rise = new float[_uplift.Length];
+            for (int b = 0; b < _h1; b++)
+                for (int a = 0; a < _w1; a++)
+                {
+                    float n = ValueNoise(a, b, SteepnessCell, SteepnessSalt);
+                    rise[b * _w1 + a] = GentlestRise + (SteepestRise - GentlestRise) * n * n;
+                }
+            const float diag = 1.414f;
+            var u = _uplift;
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int b = 0; b < _h1; b++)
+                {
+                    int row = b * _w1;
+                    if (b > 0)
+                        for (int a = 0; a < _w1; a++)
+                        {
+                            int i = row + a, up = i - _w1; float r = rise[i];
+                            float v = Math.Min(u[i], u[up] + r);
+                            if (a > 0) v = Math.Min(v, u[up - 1] + r * diag);
+                            if (a < _w1 - 1) v = Math.Min(v, u[up + 1] + r * diag);
+                            u[i] = v;
+                        }
+                    for (int a = 1; a < _w1; a++) u[row + a] = Math.Min(u[row + a], u[row + a - 1] + rise[row + a]);
+                }
+                for (int b = _h1 - 1; b >= 0; b--)
+                {
+                    int row = b * _w1;
+                    if (b < _h1 - 1)
+                        for (int a = 0; a < _w1; a++)
+                        {
+                            int i = row + a, dn = i + _w1; float r = rise[i];
+                            float v = Math.Min(u[i], u[dn] + r);
+                            if (a > 0) v = Math.Min(v, u[dn - 1] + r * diag);
+                            if (a < _w1 - 1) v = Math.Min(v, u[dn + 1] + r * diag);
+                            u[i] = v;
+                        }
+                    for (int a = _w1 - 2; a >= 0; a--) u[row + a] = Math.Min(u[row + a], u[row + a + 1] + rise[row + a]);
+                }
+            }
         }
 
         /// <summary>Extra height of vertex (a, b) in world units, clamped to the map edge.</summary>

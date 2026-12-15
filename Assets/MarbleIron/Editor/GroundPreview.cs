@@ -163,23 +163,6 @@ namespace MarbleIron.Editor
                 }
             }
 
-            if (catalog.Material != null)
-            {
-                var crags = MountainsView.Meshes();
-                for (int y = Mathf.Max(0, at.Y - r); y < Mathf.Min(map.Height, at.Y + r); y++)
-                    for (int x = Mathf.Max(0, at.X - r); x < Mathf.Min(map.Width, at.X + r); x++)
-                        for (int k = 0; k < MountainsView.CragCount(map, x, y); k++)
-                        {
-                            var m = MountainsView.CragMatrix(map, x, y, k, out int v);
-                            var go = new GameObject("Crag") { hideFlags = HideFlags.HideAndDontSave };
-                            go.transform.SetParent(parent, false);
-                            go.transform.SetPositionAndRotation(m.GetColumn(3), m.rotation);
-                            go.transform.localScale = m.lossyScale;
-                            go.AddComponent<MeshFilter>().sharedMesh = crags[v];
-                            go.AddComponent<MeshRenderer>().sharedMaterial = catalog.Material;
-                        }
-            }
-
             var entries = catalog.Entries.Where(TreesView.IsTreeSpecies).Where(e => e.Mesh != null).ToList();
             var species = entries.Select(e => e.Mesh).ToList();
             var mountainSpecies = TreesView.MountainSpecies(entries.Select(e => e.id).ToList());
