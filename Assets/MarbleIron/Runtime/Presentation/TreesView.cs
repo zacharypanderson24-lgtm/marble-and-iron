@@ -21,8 +21,8 @@ namespace MarbleIron.Presentation
         [SerializeField] private Camera viewCamera;
         [Tooltip("Above this orthographic size the simpler LOD1 models are drawn.")]
         [SerializeField] private float lod1AboveSize = 14f;
-        [Tooltip("Above this orthographic size no trees are drawn; the terrain tints forest tiles instead. PROVISIONAL until the phone benchmark.")]
-        [SerializeField] private float hideAboveSize = 40f;
+        [Tooltip("Above this orthographic size no trees are drawn; the terrain tints forest tiles instead. Above the widest zoom (about 95 at 16:9, D31), so trees always show. PROVISIONAL until the phone benchmark.")]
+        [SerializeField] private float hideAboveSize = 120f;
 
         private sealed class Species { public Mesh Lod0, Lod1; }
 

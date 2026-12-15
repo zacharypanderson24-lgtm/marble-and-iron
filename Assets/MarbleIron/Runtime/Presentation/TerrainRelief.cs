@@ -20,14 +20,15 @@ namespace MarbleIron.Presentation
     public sealed class TerrainRelief
     {
         /// <summary>The most any corner is raised, in world units (tiles). Bounds and picking allow for it.</summary>
-        public const float MaxUplift = 32f;
+        public const float MaxUplift = 64f;
 
         // PROVISIONAL (D43): tuned by eye on seed 42's 512-tile map.
-        private const float Peak = 26f;          // height scale of the uplift
-        private const float Rise = 18f;          // tiles over which the uplift approaches Peak
-        private const float Foot = 11f;          // tiles from the range edge over which it eases in
-        private const float RidgeCell = 28f, DetailCell = 10f;   // value noise spacing, in tiles
-        private const float Base = 0.40f, Ridges = 0.85f;
+        // Owner 2026-12-15: "a dramatic elevation increase", so steep walls and peaks up to about 500 m.
+        private const float Peak = 56f;          // height scale of the uplift
+        private const float Rise = 16f;          // tiles over which the uplift approaches Peak
+        private const float Foot = 6f;           // tiles from the range edge over which it eases in
+        private const float RidgeCell = 26f, DetailCell = 9f;    // value noise spacing, in tiles
+        private const float Base = 0.35f, Ridges = 1.0f;
         private const ulong RidgeSalt = 0x41D6E, DetailSalt = 0x41D6F, TreeSalt = 0x7EE5;
 
         private static readonly ConditionalWeakTable<TerrainMap, TerrainRelief> Cache = new ConditionalWeakTable<TerrainMap, TerrainRelief>();
