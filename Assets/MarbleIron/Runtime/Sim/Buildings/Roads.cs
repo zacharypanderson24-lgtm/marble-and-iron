@@ -32,6 +32,18 @@ namespace MarbleIron.Sim.Buildings
         public int Mask(int x, int y) =>
             (Has(x + 1, y) ? East : 0) | (Has(x, y + 1) ? North : 0) | (Has(x - 1, y) ? West : 0) | (Has(x, y - 1) ? South : 0);
 
+        /// <summary>A road on a tile touching the building's footprint (a side or a corner): the building is connected (D48).</summary>
+        public bool Touches(Building b) => TouchesFootprint(b.Origin.X, b.Origin.Y, b.Footprint);
+
+        /// <summary>A road on a tile touching the <paramref name="f"/>×<paramref name="f"/> footprint from (x, y).</summary>
+        public bool TouchesFootprint(int x, int y, int f)
+        {
+            for (int ty = y - 1; ty <= y + f; ty++)
+                for (int tx = x - 1; tx <= x + f; tx++)
+                    if ((tx < x || ty < y || tx >= x + f || ty >= y + f) && Has(tx, ty)) return true;
+            return false;
+        }
+
         /// <summary>Why a road can't go on this tile, or null if it can (ignoring any road already there).</summary>
         public string Blocker(World world, int x, int y)
         {

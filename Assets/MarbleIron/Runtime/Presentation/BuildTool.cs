@@ -34,21 +34,30 @@ namespace MarbleIron.Presentation
             public string Label, Category;
             public GroupKind Kind;
             public (string label, ZoneKind zone)[] Zones;   // work land zoned from this group, before its buildings
+            public string[] Extra;                          // buildings of another category shown here too
+            public System.Func<BuildingType, bool> Filter;  // which of the category's buildings it shows (null: all)
+            public string Hint;                             // one line under the group's name
         }
 
         /// <summary>The Build window's groups, in order (D43). Trade shows once the catalogue has trade buildings.</summary>
         private static readonly Group[] Groups =
         {
-            new Group { Label = "Roads", Kind = GroupKind.Roads },
-            new Group { Label = "Housing", Kind = GroupKind.Housing },
-            new Group { Label = "Farms & food", Category = "agriculture", Kind = GroupKind.Buildings,
+            new Group { Label = "Roads", Kind = GroupKind.Roads, Hint = "Every building needs one" },
+            new Group { Label = "Housing", Kind = GroupKind.Housing, Hint = "Zone land; homes grow" },
+            new Group { Label = "Farms & food", Category = "agriculture", Kind = GroupKind.Buildings, Hint = "Farms, herds, fishing",
                         Zones = new[] { ("Farmland", ZoneKind.Farmland), ("Pasture", ZoneKind.Pasture) } },
-            new Group { Label = "Industry", Category = "industrial", Kind = GroupKind.Buildings,
+            new Group { Label = "Town services", Category = "civic", Kind = GroupKind.Buildings, Extra = new[] { MarbleIron.Sim.Trade.TradeSystem.MarketId },
+                        Hint = "Water, market, temple, taxes" },   // D47
+            new Group { Label = "Industry", Category = "industrial", Kind = GroupKind.Buildings, Hint = "Quarries, mines, timber",
+                        Filter = t => !MarbleIron.Sim.Economy.Workshops.IsWorkshop(t) && !MarbleIron.Sim.Economy.Storage.IsStorage(t) && !t.Id.Contains("Warehouse"),
                         Zones = new[] { ("Quarry ground", ZoneKind.QuarryArea) } },
-            new Group { Label = "Civic", Category = "civic", Kind = GroupKind.Buildings },
-            new Group { Label = "Defence", Category = "defence", Kind = GroupKind.Buildings },
-            new Group { Label = "Walls", Kind = GroupKind.Walls },
-            new Group { Label = "Trade", Category = "commerce", Kind = GroupKind.Buildings },
+            new Group { Label = "Workshops", Category = "industrial", Kind = GroupKind.Buildings, Hint = "Planks, metal, goods",
+                        Filter = t => MarbleIron.Sim.Economy.Workshops.IsWorkshop(t) },
+            new Group { Label = "Storage", Category = "industrial", Kind = GroupKind.Buildings, Hint = "Room for what you make",
+                        Filter = t => MarbleIron.Sim.Economy.Storage.IsStorage(t) || t.Id.Contains("Warehouse") },
+            new Group { Label = "Defence", Category = "defence", Kind = GroupKind.Buildings, Hint = "Towers, barracks, arms" },
+            new Group { Label = "Walls", Kind = GroupKind.Walls, Hint = "Draw walls and gates" },
+            new Group { Label = "Trade", Category = "commerce", Kind = GroupKind.Buildings, Hint = "Market, caravans, ships" },
         };
 
         /// <summary>The wall brush's pieces (D36), in the order the Walls tab shows them.</summary>
@@ -70,7 +79,7 @@ namespace MarbleIron.Presentation
             return !masked && !id.EndsWith("Gatehouse");
         }
 
-        private const float ItemHeight = 46f, ItemWidth = 150f, Pad = 6f;
+        private const float ItemHeight = 52f, ItemWidth = 176f, Pad = 6f;
 
         private CameraController _controller;
         private int _group = -1, _page;
@@ -89,7 +98,7 @@ namespace MarbleIron.Presentation
         private string _ghostId;
         private GameObject _outline;
         private Mesh _outlineMesh;
-        private GUIStyle _button, _label, _left, _title, _groupButton;
+        private GUIStyle _button, _label, _left, _title, _groupButton, _itemButton;
         private readonly List<BuildingCatalog.Entry> _items = new List<BuildingCatalog.Entry>();
 
         public BuildingType Selected => _selected;
@@ -147,6 +156,7 @@ namespace MarbleIron.Presentation
         private void OnDestroy()
         {
             if (_outlineMesh != null) Destroy(_outlineMesh);
+            if (_reachMesh != null) Destroy(_reachMesh);
         }
 
         // ---- Selection ----
@@ -160,6 +170,21 @@ namespace MarbleIron.Presentation
             _hasSpot = false;
             if (_selected != null && Input.touchCount == 0 && Input.mousePresent) UpdateHover(Input.mousePosition);
             RefreshPreview();
+        }
+
+        /// <summary>
+        /// Opens the Build window at the group with this label ("Roads", "Housing", "Farms & food"...); Roads
+        /// takes up the road tool straight away, as pressing it does. Used by the tutorial's Show me (D46).
+        /// Returns false if the group isn't shown (nothing in the catalogue for it).
+        /// </summary>
+        public bool ShowGroup(string label)
+        {
+            Cancel();
+            Hud.Show(HudPanel.Build);
+            foreach (int gi in VisibleGroups())
+                if (Groups[gi].Label == label) { OpenGroup(gi); return true; }
+            _group = -1;
+            return false;
         }
 
         public void StartDemolish()
@@ -288,7 +313,7 @@ namespace MarbleIron.Presentation
 
         private void RefreshSpot()
         {
-            var r = World.Buildings.CanPlace(_selected, _origin.X, _origin.Y);
+            var r = PlaceBuildingCommand.Check(World, _selected, _origin.X, _origin.Y);   // ground and a road beside it (D48)
             _spotOk = r.Accepted;
             _spotReason = r.Reason;
             RefreshPreview();
@@ -302,7 +327,7 @@ namespace MarbleIron.Presentation
             // The world may change under a resting preview (a building lands at the tick boundary).
             if (_selected != null && _hasSpot && World != null)
             {
-                bool ok = World.Buildings.CanPlace(_selected, _origin.X, _origin.Y).Accepted;
+                bool ok = PlaceBuildingCommand.Check(World, _selected, _origin.X, _origin.Y).Accepted;
                 if (ok != _spotOk) RefreshSpot();
             }
         }
@@ -319,6 +344,7 @@ namespace MarbleIron.Presentation
             if (!show)
             {
                 if (_outline != null) _outline.SetActive(false);
+                if (_reach != null) _reach.SetActive(false);
                 return;
             }
             if (_ghost == null)
@@ -344,6 +370,32 @@ namespace MarbleIron.Presentation
                 _ghost.SetActive(_spotOk);   // a red outline alone reads better than a model sunk into a hill or a river
             }
             DrawOutline(f, _spotOk ? new Color32(120, 230, 110, 255) : new Color32(235, 80, 60, 255));
+            DrawReach(f);
+        }
+
+        private GameObject _reach;
+        private Mesh _reachMesh;
+
+        /// <summary>A service building's reach (D47): a gold frame round the homes it would serve.</summary>
+        private void DrawReach(int f)
+        {
+            var service = _selected != null && _hasSpot ? Services.TypeOf(_selected) : null;
+            if (service == null || outlineMaterial == null) { if (_reach != null) _reach.SetActive(false); return; }
+            if (_reach == null)
+            {
+                _reach = new GameObject("Service reach");
+                _reach.transform.SetParent(transform, false);
+                _reachMesh = new Mesh { name = "Service reach" };
+                _reach.AddComponent<MeshFilter>().sharedMesh = _reachMesh;
+                var mr = _reach.AddComponent<MeshRenderer>();
+                mr.sharedMaterial = outlineMaterial;
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                mr.receiveShadows = false;
+            }
+            _reach.SetActive(true);
+            int x0 = Mathf.Max(0, _origin.X - service.Reach), y0 = Mathf.Max(0, _origin.Y - service.Reach);
+            int x1 = Mathf.Min(Map.Width, _origin.X + f + service.Reach), y1 = Mathf.Min(Map.Height, _origin.Y + f + service.Reach);
+            OutlineMesh.Build(_reachMesh, Map, new TileCoord(x0, y0), x1 - x0, y1 - y0, new Color32(240, 200, 90, 255));
         }
 
         private void DrawOutline(int f, Color32 color)
@@ -382,7 +434,8 @@ namespace MarbleIron.Presentation
             {
                 _button = new GUIStyle(GUI.skin.button) { fontSize = 15, wordWrap = true };
                 _smallButton = new GUIStyle(GUI.skin.button) { fontSize = 12, wordWrap = true };
-                _groupButton = new GUIStyle(GUI.skin.button) { fontSize = 17, fontStyle = FontStyle.Bold, wordWrap = true };
+                _itemButton = new GUIStyle(GUI.skin.button) { fontSize = 14, wordWrap = true, richText = true };
+                _groupButton = new GUIStyle(GUI.skin.button) { fontSize = 17, fontStyle = FontStyle.Bold, wordWrap = true, richText = true };
                 _label = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
                 _label.normal.textColor = Color.white;
                 _left = new GUIStyle(_label) { alignment = TextAnchor.MiddleLeft, richText = true };
@@ -413,7 +466,13 @@ namespace MarbleIron.Presentation
         {
             string what;
             if (_demolish) what = "Demolish: " + (TouchOnly ? "tap" : "click") + " a building to remove it";
-            else if (_selected != null) what = $"Placing <b>{Pretty(_selected.Id)}</b> ({_selected.Footprint}×{_selected.Footprint})";
+            else if (_selected != null)
+            {
+                what = $"Placing <b>{BuildingInfo.Name(_selected)}</b>";
+                // Why it can't go here (D48: most often the road), so a red outline is never a mystery.
+                what += _hasSpot && !_spotOk && !string.IsNullOrEmpty(_spotReason) ? $"\n<color=#ff9c80><size=13>{_spotReason}</size></color>"
+                    : "\n<size=13>" + (TouchOnly ? "Tap a spot beside a road" : "Click a spot beside a road") + (Services.IsService(_selected) ? "; the gold frame shows its reach" : "") + "</size>";
+            }
             else if (Roading) what = "Drawing <b>roads</b>: " + (TouchOnly ? "drag a finger" : "drag");
             else if (Walling) what = wallTool.Kind == WallKind.None ? "Removing <b>walls</b>: drag over them" : $"Drawing <b>{WallMap.Name(wallTool.Kind)}</b>: drag";
             else if (Zoning) what = ZoneName(zoneTool.Zone, zoneTool.Level) + ": " + (TouchOnly ? "drag a finger" : "drag");
@@ -480,7 +539,8 @@ namespace MarbleIron.Presentation
                 {
                     int gi = groups[i];
                     var r = new Rect(x + (i % (int)Columns) * (cw + Pad), y + (i / (int)Columns) * (CellH + Pad), cw, CellH);
-                    if (GUI.Button(r, Groups[gi].Label, _groupButton)) OpenGroup(gi);
+                    var grp = Groups[gi];
+                    if (GUI.Button(r, grp.Hint != null ? $"{grp.Label}\n<size=11>{grp.Hint}</size>" : grp.Label, _groupButton)) OpenGroup(gi);
                 }
             }
             else if (g.Kind == GroupKind.Housing) DrawHousing(x, y, iw);
@@ -605,7 +665,10 @@ namespace MarbleIron.Presentation
                     continue;
                 }
                 var e = _items[k - zones];
-                if (GUI.Button(r, $"{Pretty(e.id)} ({e.footprint}×{e.footprint})", _button)) Select(e.id);
+                World.BuildingTypes.TryGet(e.id, out var bt);
+                string purpose = BuildingInfo.Purpose(bt);
+                string text = bt != null ? $"<b>{BuildingInfo.Name(bt)}</b> {e.footprint}×{e.footprint}" + (purpose.Length > 0 ? $"\n<size=11>{purpose}</size>" : "") : Pretty(e.id);
+                if (GUI.Button(r, text, _itemButton)) Select(e.id);
             }
             if (_pages > 1)
             {
@@ -640,7 +703,7 @@ namespace MarbleIron.Presentation
                 bool show = g.Kind == GroupKind.Roads ? roadTool != null
                     : g.Kind == GroupKind.Housing ? zoneTool != null
                     : g.Kind == GroupKind.Walls ? wallTool != null
-                    : HasCategory(g.Category) || (g.Zones != null && zoneTool != null);
+                    : g.Filter != null ? HasMatching(g) : HasCategory(g.Category) || (g.Zones != null && zoneTool != null);
                 if (show) _visible.Add(i);
             }
             return _visible;
@@ -654,12 +717,27 @@ namespace MarbleIron.Presentation
             if (_group < 0 || catalog == null || Groups[_group].Kind != GroupKind.Buildings) return;
             string cat = Groups[_group].Category;
             foreach (var e in catalog.Entries)
-                if (BuildingCatalog.IsPlaceable(e) && e.category == cat && World.BuildingTypes.TryGet(e.id, out _)
+                if (BuildingCatalog.IsPlaceable(e) && e.category == cat && World.BuildingTypes.TryGet(e.id, out var bt)
+                    && (Groups[_group].Filter == null || Groups[_group].Filter(bt))
                     && (cat != "defence" || ShowDefencePiece(e.id))
                     && !e.id.StartsWith("agr_field_")   // fields grow on farmland; they aren't placed
                     && !e.id.StartsWith("agr_pasture_") && !e.id.StartsWith("agr_herd_")   // D28: pasture and herds grow on pasture,
                     && !e.id.StartsWith("agr_vineyard_") && !e.id.StartsWith("agr_olivegrove_"))   // vineyards and groves on farmland
                     _items.Add(e);
+            if (Groups[_group].Extra != null)
+                foreach (var id in Groups[_group].Extra)
+                {
+                    var e = catalog.Find(id);
+                    if (e != null && World.BuildingTypes.TryGet(id, out _) && !_items.Contains(e)) _items.Add(e);
+                }
+        }
+
+        private bool HasMatching(Group g)
+        {
+            if (catalog == null || World == null) return false;
+            foreach (var e in catalog.Entries)
+                if (e != null && e.category == g.Category && World.BuildingTypes.TryGet(e.id, out var t) && g.Filter(t)) return true;
+            return g.Zones != null && zoneTool != null;
         }
 
         private bool HasCategory(string category)

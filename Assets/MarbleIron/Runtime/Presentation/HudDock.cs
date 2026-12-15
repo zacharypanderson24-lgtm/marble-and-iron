@@ -41,6 +41,18 @@ namespace MarbleIron.Presentation
             // Esc closes the open window. The Build window is BuildTool's: Esc there first puts the tool away.
             if (Input.GetKeyDown(KeyCode.Escape) && Hud.Open != HudPanel.None && Hud.Open != HudPanel.Build && !MainMenu.AnyOpen)
                 Hud.Close();
+            // Desktop shortcuts for the two tools: B opens Build, X (or Delete) starts demolishing.
+            if (MainMenu.AnyOpen || game == null || game.Simulation == null || game.Simulation.World.Battle != null) return;
+            if (Input.GetKeyDown(KeyCode.B))
+            {
+                buildTool?.Cancel();
+                Hud.Toggle(HudPanel.Build);
+            }
+            else if ((Input.GetKeyDown(KeyCode.X) || Input.GetKeyDown(KeyCode.Delete)) && buildTool != null)
+            {
+                if (buildTool.Demolishing) buildTool.Cancel();
+                else { Hud.Close(); buildTool.StartDemolish(); }
+            }
         }
 
         private void OnGUI()
@@ -50,7 +62,7 @@ namespace MarbleIron.Presentation
             if (buildTool == null) buildTool = FindAnyObjectByType<BuildTool>();
             if (_button == null)
             {
-                _button = new GUIStyle(GUI.skin.button) { fontSize = 15, wordWrap = true };
+                _button = new GUIStyle(GUI.skin.button) { fontSize = 15, wordWrap = true, richText = true };
                 _stat = new GUIStyle(GUI.skin.button) { fontSize = 16, richText = true };
             }
 
@@ -68,13 +80,13 @@ namespace MarbleIron.Presentation
             Hud.Panel(dock);
             float x = dock.x + Gap, y = dock.y + Gap;
             bool building = Hud.IsOpen(HudPanel.Build) || (buildTool != null && buildTool.Busy && !buildTool.Demolishing);
-            if (DockButton(ref x, y, "Build", building))
+            if (DockButton(ref x, y, Input.mousePresent ? "Build\n<size=11>(B)</size>" : "Build", building, hint: HudPanel.Build))
             {
                 if (building) { buildTool?.Cancel(); Hud.Close(); }
                 else { buildTool?.Cancel(); Hud.Show(HudPanel.Build); }
             }
             bool demolishing = buildTool != null && buildTool.Demolishing;
-            if (DockButton(ref x, y, "Demolish", demolishing, new Color(1f, 0.5f, 0.4f)))
+            if (DockButton(ref x, y, Input.mousePresent ? "Demolish\n<size=11>(X)</size>" : "Demolish", demolishing, new Color(1f, 0.5f, 0.4f)))
             {
                 if (demolishing) buildTool.Cancel();
                 else if (buildTool != null) { Hud.Close(); buildTool.StartDemolish(); }
@@ -83,7 +95,7 @@ namespace MarbleIron.Presentation
             foreach (var (panel, label) in Windows)
             {
                 if (!Hud.IsProvided(panel)) continue;
-                if (DockButton(ref x, y, label, Hud.IsOpen(panel)))
+                if (DockButton(ref x, y, label, Hud.IsOpen(panel), hint: panel))
                 {
                     buildTool?.Cancel();
                     Hud.Toggle(panel);
@@ -94,9 +106,9 @@ namespace MarbleIron.Presentation
             DrawKeyNumbers(world, Hud.Scale);
         }
 
-        private bool DockButton(ref float x, float y, string label, bool lit, Color? litColour = null)
+        private bool DockButton(ref float x, float y, string label, bool lit, Color? litColour = null, HudPanel hint = HudPanel.None)
         {
-            GUI.color = lit ? litColour ?? Hud.Lit : Color.white;
+            GUI.color = lit ? litColour ?? Hud.Lit : hint != HudPanel.None && Hud.Hint == hint ? Hud.HintColour : Color.white;
             bool pressed = GUI.Button(new Rect(x, y, ButtonWidth, ButtonHeight), label, _button);
             x += ButtonWidth + Gap;
             return pressed;

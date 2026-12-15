@@ -78,3 +78,14 @@ after export (run after `export.py`):
 ```
 python strip_ground.py ../../Assets/MarbleIron/Art/Buildings/Models ../../Assets/MarbleIron/Art/Buildings/catalog.json res_ apt_ civ_3x3_Forum agr_2x2_Farmhouse
 ```
+
+## Adding models without the archive (2026-12-15)
+`add_models.py` needs the whole art archive to prove the atlas is unchanged. `add_models_local.py` does without it:
+it finds every texture a new model uses in the committed `BuildingAtlas.png`, at a slot a committed model already
+uses, and refuses if one is missing. Checked by regenerating the well and temple: both came out byte-identical.
+```
+python generators/public_works_v1/build_town.py           # healer, tax office, baths, theatre, pottery, weaver, wine press, olive press
+# copy each <kind>/<kind>.glb into an empty <ws>/public_works_v1/<kind>/
+python batch.py <ws> new_reduced
+python add_models_local.py new_reduced ../../Assets/MarbleIron/Art/Buildings
+```

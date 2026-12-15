@@ -18,6 +18,7 @@ namespace MarbleIron.Presentation
             ("Wood", new[] { ResourceKind.Lumber, ResourceKind.Planks }),
             ("Metals and ore", new[] { ResourceKind.IronMetal, ResourceKind.CopperMetal, ResourceKind.GoldMetal, ResourceKind.Iron, ResourceKind.Copper, ResourceKind.Gold }),
             ("Stone and earth", new[] { ResourceKind.Stone, ResourceKind.Marble, ResourceKind.Clay, ResourceKind.Salt }),
+            ("Household goods", new[] { ResourceKind.Pottery, ResourceKind.Cloth, ResourceKind.Wine, ResourceKind.OliveOil }),   // D47
         };
 
         private const float Row = 24f, StoreRow = 34f;

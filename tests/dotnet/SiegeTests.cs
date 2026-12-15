@@ -21,7 +21,8 @@ namespace MarbleIron.Tests
             var sim = new Simulation(w);
             var corner = HousingTests.FlatSquare(w, 2 * Ring + 5);
             var c = new TileCoord(corner.X + Ring + 2, corner.Y + Ring + 2);
-            Assert.That(sim.Submit(new PlaceBuildingCommand(Army.HeadquartersId, new TileCoord(c.X - 1, c.Y - 1))).Accepted, "headquarters");
+            TestRoads.Beside(sim, new TileCoord(c.X - 1, c.Y - 1), 3);
+                Assert.That(sim.Submit(new PlaceBuildingCommand(Army.HeadquartersId, new TileCoord(c.X - 1, c.Y - 1))).Accepted, "headquarters");
             if (walls)
             {
                 w.Research.Grant(TechId.Earthworks);

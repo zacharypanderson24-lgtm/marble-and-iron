@@ -32,6 +32,7 @@ namespace MarbleIron.Sim
             Buildings.Housing.Register(this);
             Buildings.Farmland.Register(this);
             Food.FoodSupply.Register(this);   // before Population, which reads PeopleFed
+            Buildings.Services.Register(this);  // before Population, which reads the beds needs allow
             Buildings.Population.Register(this);
             Economy.Extraction.Register(this);
             Economy.Forestry.Register(this);
@@ -54,7 +55,12 @@ namespace MarbleIron.Sim
         {
             if (command == null) throw new ArgumentNullException(nameof(command));
             var result = command.Validate(World);
-            if (result.Accepted) _pending.Add(command);
+            if (result.Accepted)
+            {
+                _pending.Add(command);
+                if (command is Buildings.BuildRoadCommand road)
+                    foreach (var t in road.Tiles) World.PlannedRoads.Add(((long)t.Y << 32) | (uint)t.X);
+            }
             return result;
         }
 
@@ -79,6 +85,7 @@ namespace MarbleIron.Sim
             // Copy first: a command's Apply must not see commands submitted during this boundary.
             var batch = _pending.ToArray();
             _pending.Clear();
+            World.PlannedRoads.Clear();   // laid (or refused) in this batch, before the buildings ordered after them
             foreach (var command in batch)
             {
                 var result = command.Validate(World);

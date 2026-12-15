@@ -24,9 +24,15 @@ namespace MarbleIron.Tests
         {
             var at = HousingTests.FlatSquare(sim.World, 18);
             var origin = new TileCoord(at.X + 8, at.Y + 8);
+            var path = RoadMap.Path(new TileCoord(at.X, at.Y + 7), new TileCoord(at.X + 17, at.Y + 7));
+            Assert.That(sim.Submit(new BuildRoadCommand(path)).Accepted, "road");
             Assert.That(sim.Submit(new PlaceBuildingCommand(type, origin)).Accepted, "building placed");
-            if (road) Assert.That(sim.Submit(new BuildRoadCommand(RoadMap.Path(new TileCoord(at.X, at.Y + 7), new TileCoord(at.X + 17, at.Y + 7)))).Accepted, "road");
             sim.Tick();
+            if (!road)   // D48: a building can't be placed without a road, but it can lose it
+            {
+                foreach (var t in path) sim.Submit(new DemolishCommand(t));
+                sim.Tick();
+            }
             return origin;
         }
 

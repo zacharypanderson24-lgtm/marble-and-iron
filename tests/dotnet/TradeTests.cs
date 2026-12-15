@@ -31,8 +31,8 @@ namespace MarbleIron.Tests
         private static void PlaceWithRoad(Simulation sim, string type)
         {
             var at = HousingTests.FlatSquare(sim.World, 8);
-            Assert.That(sim.Submit(new PlaceBuildingCommand(type, new TileCoord(at.X + 2, at.Y + 2))).Accepted, "placed " + type);
             Assert.That(sim.Submit(new BuildRoadCommand(RoadMap.Path(new TileCoord(at.X, at.Y + 1), new TileCoord(at.X + 7, at.Y + 1)))).Accepted, "road for " + type);
+            Assert.That(sim.Submit(new PlaceBuildingCommand(type, new TileCoord(at.X + 2, at.Y + 2))).Accepted, "placed " + type);
             sim.Tick();
         }
 

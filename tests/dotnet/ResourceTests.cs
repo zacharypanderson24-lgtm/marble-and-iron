@@ -89,7 +89,7 @@ namespace MarbleIron.Tests
             Assert.That(s.TryTake(ResourceKind.Iron, 4), "enough");
             Assert.Equal(6, s.Amount(ResourceKind.Iron), "taken");
             Assert.Equal(2, s.Revision, "two changes");
-            Assert.Equal(27, ResourceKinds.All.Count, "kinds (7 dug, 2 wood, 3 metals, 15 food and farm goods, None left out)");
+            Assert.Equal(31, ResourceKinds.All.Count, "kinds (7 dug, 2 wood, 3 metals, 15 food and farm goods, 4 household goods, None left out)");
             Assert.That(ResourceKinds.All.Count == ResourceKinds.All.Distinct().Count(), "no duplicates");
         }
 
@@ -109,9 +109,10 @@ namespace MarbleIron.Tests
                     if (!any) continue;
                     var path = RoadMap.Path(new TileCoord(ox - 1, oy - 1), new TileCoord(ox + 3, oy - 1));
                     if (!new BuildRoadCommand(path).Validate(w).Accepted) continue;
+                    Assert.That(sim.Submit(new BuildRoadCommand(path)).Accepted, "road");
                     Assert.That(sim.Submit(new PlaceBuildingCommand(type, new TileCoord(ox, oy))).Accepted, "site placed");
-                    if (road) Assert.That(sim.Submit(new BuildRoadCommand(path)).Accepted, "road");
                     sim.Tick();
+                    if (!road) TestRoads.Cut(sim, new TileCoord(ox, oy), 3);   // D48: placed by a road, then cut off
                     return new TileCoord(ox, oy);
                 }
             throw new AssertionException("no spot for " + type);
@@ -147,8 +148,9 @@ namespace MarbleIron.Tests
         {
             var sim = NewGame();
             PlaceSite(sim, Mine, k => k.IsOre(), road: false);
+            int before = sim.World.Stockpile.Total(ResourceKinds.Extracted);   // dug on the day it still had its road
             sim.RunDays(30);
-            Assert.Equal(0, sim.World.Stockpile.Total(ResourceKinds.Extracted), "no road, no ore");
+            Assert.Equal(before, sim.World.Stockpile.Total(ResourceKinds.Extracted), "no road, no ore");
         }
 
         [Test]

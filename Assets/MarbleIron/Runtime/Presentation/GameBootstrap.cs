@@ -132,6 +132,9 @@ namespace MarbleIron.Presentation
             if (FindAnyObjectByType<WorldMapWindow>() == null) gameObject.AddComponent<WorldMapWindow>();   // D32 world map
             if (FindAnyObjectByType<DevOverlay>() == null) gameObject.AddComponent<DevOverlay>();   // D43 the time panel
             if (FindAnyObjectByType<HudDock>() == null) gameObject.AddComponent<HudDock>();   // D43 the dock and key numbers
+            if (FindAnyObjectByType<TutorialPanel>() == null) gameObject.AddComponent<TutorialPanel>();   // D46 the tutorial
+            if (FindAnyObjectByType<BuildingPanel>() == null) gameObject.AddComponent<BuildingPanel>();   // D47/D48 tap a building
+            if (FindAnyObjectByType<AdvisorPanel>() == null) gameObject.AddComponent<AdvisorPanel>();     // D49 what to do next
         }
 
         private void Update()
