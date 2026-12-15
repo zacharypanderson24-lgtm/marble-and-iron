@@ -113,6 +113,9 @@ namespace MarbleIron.Sim.Buildings
             return home.Footprint * home.Footprint * perTile;
         }
 
+        /// <summary>People a home holds now: its beds, cut while the needs of its level are unmet (D47, <see cref="Services.Beds"/>).</summary>
+        public int Beds(Building home) => _world.Services != null ? _world.Services.Beds(home) : HomeCapacity(home);
+
         public void Daily()
         {
             Measure();
@@ -133,7 +136,7 @@ namespace MarbleIron.Sim.Buildings
                 int c = (int)ClassOfLevel(b.Level);
                 if (b.Residents > HomeCapacity(b)) b.Residents = HomeCapacity(b);
                 _count[c] += b.Residents;
-                _capacity[c] += HomeCapacity(b);
+                _capacity[c] += Beds(b);
             }
         }
 
@@ -202,9 +205,19 @@ namespace MarbleIron.Sim.Buildings
             return fed;
         }
 
-        /// <summary>People move into free beds of their class, up to the target, or leave homes above it.</summary>
+        /// <summary>
+        /// People move into free beds of their class, up to the target, or leave homes above it. Homes holding
+        /// more than their needs allow (a well demolished, a market out of reach) lose a tenth of the excess a day.
+        /// </summary>
         private void MovePeople()
         {
+            foreach (var b in _world.Buildings.All)
+            {
+                if (!b.Type.IsHousing) continue;
+                int over = b.Residents - Beds(b);
+                if (over > 0) b.Residents -= Math.Max(1, over / 10);
+            }
+            Measure();
             for (int c = 0; c < ClassCount; c++)
             {
                 int gap = _target[c] - _count[c];
@@ -215,7 +228,7 @@ namespace MarbleIron.Sim.Buildings
                     {
                         if (arrivals == 0) break;
                         if (!b.Type.IsHousing || (int)ClassOfLevel(b.Level) != c) continue;
-                        int room = HomeCapacity(b) - b.Residents;
+                        int room = Beds(b) - b.Residents;
                         if (room <= 0) continue;
                         int n = Math.Min(room, arrivals);
                         b.Residents += n;

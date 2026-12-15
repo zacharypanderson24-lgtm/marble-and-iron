@@ -45,3 +45,6 @@ node_modules/
 *.pem
 .env
 .env.*
+
+__pycache__/
+*.pyc

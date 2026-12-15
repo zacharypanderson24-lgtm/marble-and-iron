@@ -18,6 +18,7 @@ namespace MarbleIron.Tests
             var sim = HousingTests.NewGame(seed);
             var w = sim.World;
             w.BuildingTypes.Register(new BuildingType("agr_2x2_Farmhouse", 2, "agriculture"));
+            w.BuildingTypes.Register(new BuildingType("civ_1x1_Well", 1, "civic"));
             foreach (var stage in new[] { "ploughed", "growing", "ripe" })
                 for (int m = 0; m < 16; m++) w.BuildingTypes.Register(new BuildingType($"agr_field_{stage}_{m:00}", 1, "agriculture"));
             return sim;
@@ -70,11 +71,21 @@ namespace MarbleIron.Tests
             Expect(t, TutorialGoal.Home);
             TickUntilNext(sim, t, 60);
 
+            Expect(t, TutorialGoal.Well);
+            w.BuildingTypes.TryGet("civ_1x1_Well", out var wellType);
+            TileCoord well = default; bool spot = false;
+            for (int y = at.Y; y < at.Y + 12 && !spot; y++)
+                foreach (int x in new[] { at.X + 3, at.X + 5 })
+                    if (!spot && PlaceBuildingCommand.Check(w, wellType, x, y).Accepted) { well = new TileCoord(x, y); spot = true; }
+            Assert.That(spot, "room for a well by the street");
+            Assert.That(sim.Submit(new PlaceBuildingCommand("civ_1x1_Well", well)).Accepted, "well");
+            TickUntilNext(sim, t);
+
             Expect(t, TutorialGoal.Farmhouse);
             var f = HousingTests.FlatSquare(w, 18);
             var o = new TileCoord(f.X + 8, f.Y + 8);
-            Assert.That(sim.Submit(new PlaceBuildingCommand("agr_2x2_Farmhouse", o)).Accepted, "farmhouse");
             Assert.That(sim.Submit(new BuildRoadCommand(RoadMap.Path(new TileCoord(f.X, f.Y + 7), new TileCoord(f.X + 17, f.Y + 7)))).Accepted, "farm road");
+            Assert.That(sim.Submit(new PlaceBuildingCommand("agr_2x2_Farmhouse", o)).Accepted, "farmhouse");
             TickUntilNext(sim, t);
             Expect(t, TutorialGoal.Farmland);
             Assert.That(sim.Submit(new ZoneCommand(new TileCoord(o.X - 6, o.Y - 6), new TileCoord(o.X + 6, o.Y + 6), ZoneKind.Farmland)).Accepted, "fields");
@@ -202,7 +213,7 @@ namespace MarbleIron.Tests
         public static void EveryStepPointsAtARealPlace()
         {
             string[] windows = { "Build", "Food", "Army", "Map", "Resources" };
-            string[] groups = { "Roads", "Housing", "Farms & food" };
+            string[] groups = { "Roads", "Housing", "Farms & food", "Town services" };
             foreach (var s in Tutorial.Steps)
             {
                 Assert.That(s.Window == null || windows.Contains(s.Window), s.Title + ": dock button " + s.Window);

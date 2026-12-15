@@ -47,6 +47,9 @@ namespace MarbleIron.Sim
         /// <summary>People by class, their demand for homes, and the monthly history. Null only in bare test worlds without terrain.</summary>
         public Population Population { get; }
 
+        /// <summary>Wells, markets, temples and the rest reaching homes; goods handed out and taxes (D47). Null only in bare test worlds without terrain.</summary>
+        public Services Services { get; }
+
         /// <summary>Ores, stone, marble, clay and salt in the ground (D27). Null only in bare test worlds without terrain.</summary>
         public DepositMap Deposits { get; }
 
@@ -95,6 +98,9 @@ namespace MarbleIron.Sim
         /// <summary>Markets, caravans, ships and trade routes (D40, D41). Null without terrain or a world map.</summary>
         public Trade.TradeSystem Trade { get; }
 
+        /// <summary>Road tiles ordered and not laid yet (packed y &lt;&lt; 32 | x), so a building ordered beside them is accepted (D48).</summary>
+        internal System.Collections.Generic.HashSet<long> PlannedRoads { get; } = new System.Collections.Generic.HashSet<long>();
+
         /// <summary>The settlement's stores of every resource. Never null.</summary>
         public Stockpile Stockpile { get; } = new Stockpile();
 
@@ -117,6 +123,7 @@ namespace MarbleIron.Sim
                 Housing = new Housing(this);
                 Farmland = new Farmland(this);
                 Population = new Population(this);
+                Services = new Services(this);
                 Deposits = DepositGenerator.Generate(seed, terrain);
                 Extraction = new Extraction(this);
                 Forestry = new Forestry(this);

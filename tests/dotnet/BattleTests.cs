@@ -274,6 +274,7 @@ namespace MarbleIron.Tests
                 TileCoord c;
                 if (walls) c = Town(sim, WallKind.Palisade, gate: true);
                 else { var corner = HousingTests.FlatSquare(w, 2 * Ring + 9); c = new TileCoord(corner.X + Ring + 4, corner.Y + Ring + 4); }
+                TestRoads.Beside(sim, new TileCoord(c.X - 1, c.Y - 1), 3);
                 Assert.That(sim.Submit(new PlaceBuildingCommand(Army.HeadquartersId, new TileCoord(c.X - 1, c.Y - 1))).Accepted, "headquarters");
                 w.Army.PeopleOverride = 1500;
                 for (int i = 0; i < 6; i++) sim.Submit(new RaiseFormationCommand(i % 2 == 0 ? UnitKind.Militia : UnitKind.Slingers));

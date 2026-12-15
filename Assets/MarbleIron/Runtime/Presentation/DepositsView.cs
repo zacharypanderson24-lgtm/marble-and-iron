@@ -48,6 +48,10 @@ namespace MarbleIron.Presentation
             ResourceKind.IronMetal => new Color32(90, 96, 104, 255),
             ResourceKind.CopperMetal => new Color32(214, 120, 70, 255),
             ResourceKind.GoldMetal => new Color32(250, 210, 70, 255),
+            ResourceKind.Pottery => new Color32(199, 76, 37, 255),
+            ResourceKind.Cloth => new Color32(72, 125, 134, 255),
+            ResourceKind.Wine => new Color32(139, 68, 54, 255),
+            ResourceKind.OliveOil => new Color32(153, 170, 12, 255),
             _ => new Color32(255, 0, 255, 255),
         };
 

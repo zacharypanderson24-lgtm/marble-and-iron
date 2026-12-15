@@ -33,7 +33,7 @@ namespace MarbleIron.Presentation
         private long _drawnRevision = -1;
         private int _graphMax;
         private Simulation _drawnFor;
-        private GUIStyle _title, _button, _label, _small, _right;
+        private GUIStyle _title, _button, _label, _small, _right, _rich;
         private readonly object _panelKey = new object();
 
         public bool IsOpen => _open;
@@ -80,6 +80,7 @@ namespace MarbleIron.Presentation
                 _small = new GUIStyle(GUI.skin.label) { fontSize = 12 };
                 _small.normal.textColor = new Color(0.8f, 0.8f, 0.8f);
                 _right = new GUIStyle(_small) { alignment = TextAnchor.UpperRight };
+                _rich = new GUIStyle(_small) { richText = true };
                 _button = new GUIStyle(GUI.skin.button) { fontSize = 16 };
             }
             var safe = Screen.safeArea;
@@ -89,7 +90,7 @@ namespace MarbleIron.Presentation
             // Opened from the dock (D43).
             if (!_open) { PointerBlock.Clear(_panelKey); return; }
 
-            var panel = Hud.Window(new Vector2(w, safe.height / scale), GraphW + 40f, 560f);
+            var panel = Hud.Window(new Vector2(w, safe.height / scale), GraphW + 40f, 610f);
             float pw = panel.width;
             PointerBlock.Set(_panelKey, ToScreen(panel, safe, scale));
             GUI.Box(panel, GUIContent.none);
@@ -104,7 +105,7 @@ namespace MarbleIron.Presentation
             DrawGraph(game.Simulation);
             // The graph takes whatever height the panel has left after the fixed rows below it (title, legend,
             // four classes with notes, footer: about 350 px), so nothing spills over the build bar.
-            float gh = Mathf.Clamp(panel.height - 352f, 60f, iw * GraphH / GraphW);
+            float gh = Mathf.Clamp(panel.height - 400f, 60f, iw * GraphH / GraphW);
             var gr = new Rect(x, y + 14, iw, gh);
             GUI.Label(new Rect(x, y, iw, 16), _graphMax.ToString("N0"), _small);
             GUI.DrawTexture(gr, _graph, ScaleMode.StretchToFill);
@@ -140,10 +141,25 @@ namespace MarbleIron.Presentation
                     : pop.Target(sc) == 0 ? NoTargetReason(sc)
                     : "Enough homes";
                 GUI.Label(new Rect(x + 20, y, iw - 20, 18), note, _small);
-                y += 24;
+                y += 18;
+                // D47: what this class's homes still lack; each missing need leaves beds empty.
+                string lacks = Lacks(world, c + 1);
+                if (lacks != null) GUI.Label(new Rect(x + 20, y, iw - 20, 18), "<color=#ffb090>" + lacks + "</color>", _rich);
+                y += 18;
             }
             GUI.Label(new Rect(x, y + 2, iw, 34),
-                "Commons come with jobs, working citizens with skilled work and the commons, merchants with trade, aristocrats with a civic building. Growth stops where food production stops.", _small);
+                "Commons come with jobs, working citizens with skilled work and the commons, merchants with trade, aristocrats with a civic building. Growth stops where food production stops. Tap a home to see what it wants.", _small);
+        }
+
+        /// <summary>"Homes lack water (4), temple (2): build them nearby", or null when every home has all it wants.</summary>
+        private static string Lacks(World world, int level)
+        {
+            if (world.Services == null) return null;
+            var counts = world.Services.MissingByNeed(level);
+            var parts = new System.Collections.Generic.List<string>();
+            for (int n = 0; n < counts.Length; n++)
+                if (counts[n] > 0) parts.Add($"{Services.Name((Need)n).ToLowerInvariant()} ({counts[n]})");
+            return parts.Count == 0 ? null : "Homes lack " + string.Join(", ", parts) + ": they hold fewer people until it is near";
         }
 
         private static string ShortDate(int day)

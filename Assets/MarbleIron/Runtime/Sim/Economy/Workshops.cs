@@ -50,7 +50,14 @@ namespace MarbleIron.Sim.Economy
         public static readonly Recipe BloomCopper = new Recipe("Bloomery", ResourceKind.Copper, 2, ResourceKind.CopperMetal, 1, 2);
         public static readonly Recipe BloomGold = new Recipe("Bloomery", ResourceKind.Gold, 2, ResourceKind.GoldMetal, 1, 1);
 
-        public static readonly IReadOnlyList<Recipe> Recipes = new[] { Sawmill, BloomIron, BloomCopper, BloomGold };
+        /// <summary>Household goods (D47): 2×2 pottery, weaver's, wine press and olive press. Rates are guesses.</summary>
+        public static readonly Recipe Pottery = new Recipe("Pottery", ResourceKind.Clay, 1, ResourceKind.Pottery, 2, 2);
+        public static readonly Recipe WeaveFlax = new Recipe("Weaver", ResourceKind.Flax, 2, ResourceKind.Cloth, 1, 2);
+        public static readonly Recipe WeaveWool = new Recipe("Weaver", ResourceKind.Wool, 2, ResourceKind.Cloth, 1, 2);
+        public static readonly Recipe WinePress = new Recipe("WinePress", ResourceKind.Grapes, 3, ResourceKind.Wine, 2, 3);
+        public static readonly Recipe OlivePress = new Recipe("OlivePress", ResourceKind.Olives, 3, ResourceKind.OliveOil, 1, 3);
+
+        public static readonly IReadOnlyList<Recipe> Recipes = new[] { Sawmill, BloomIron, BloomCopper, BloomGold, Pottery, WeaveFlax, WeaveWool, WinePress, OlivePress };
 
         private readonly World _world;
         private readonly int[] _lastDay = new int[256];

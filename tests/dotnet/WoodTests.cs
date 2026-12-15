@@ -41,9 +41,10 @@ namespace MarbleIron.Tests
                     if (trees > 0 && TreesInSquare(w, ox, oy, f) < trees) continue;
                     var path = RoadMap.Path(new TileCoord(ox - 1, oy - 1), new TileCoord(ox + f, oy - 1));
                     if (!new BuildRoadCommand(path).Validate(w).Accepted) continue;
+                    Assert.That(sim.Submit(new BuildRoadCommand(path)).Accepted, "road");
                     Assert.That(sim.Submit(new PlaceBuildingCommand(type, new TileCoord(ox, oy))).Accepted, "placed");
-                    if (road) Assert.That(sim.Submit(new BuildRoadCommand(path)).Accepted, "road");
                     sim.Tick();
+                    if (!road) TestRoads.Cut(sim, new TileCoord(ox, oy), f);   // D48: placed by a road, then cut off
                     return new TileCoord(ox, oy);
                 }
             throw new AssertionException("no spot for " + type);
@@ -72,8 +73,9 @@ namespace MarbleIron.Tests
         {
             var sim = NewGame();
             Place(sim, Yard, trees: 20, road: false);
+            int before = sim.World.Stockpile.Amount(ResourceKind.Lumber);   // felled on the day it still had its road
             sim.RunDays(30);
-            Assert.Equal(0, sim.World.Stockpile.Amount(ResourceKind.Lumber), "no road, no lumber");
+            Assert.Equal(before, sim.World.Stockpile.Amount(ResourceKind.Lumber), "no road, no lumber");
         }
 
         [Test]

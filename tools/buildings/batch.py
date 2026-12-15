@@ -41,7 +41,9 @@ def ident(rel):
         if p[1]=='commerce':
             return {'harbour':'com_3x3_Harbour','market':'com_2x2_Market','caravanserai':'com_3x3_Caravanserai','shipyard':'com_3x3_Shipyard',
                     'coaster':'ship_Coaster','merchantman':'ship_Merchantman','galley':'ship_Galley'}[p[2]]
-        return {'bloomery':'ind_2x2_Bloomery','woodyard':'ind_2x2_Woodyard','stoneyard':'ind_2x2_Stoneyard','strongroom':'ind_2x2_Strongroom','sawmill':'ind_2x2_Sawmill','well':'civ_1x1_Well','temple':'civ_2x2_Temple','granary':'ind_2x2_Granary','warehouse':'ind_2x2_Warehouse'}[p[1]]
+        return {'bloomery':'ind_2x2_Bloomery','woodyard':'ind_2x2_Woodyard','stoneyard':'ind_2x2_Stoneyard','strongroom':'ind_2x2_Strongroom','sawmill':'ind_2x2_Sawmill','well':'civ_1x1_Well','temple':'civ_2x2_Temple','granary':'ind_2x2_Granary','warehouse':'ind_2x2_Warehouse',
+                'healer':'civ_2x2_Healer','taxoffice':'civ_2x2_TaxOffice','baths':'civ_3x3_Baths','theatre':'civ_3x3_Theatre',
+                'pottery':'ind_2x2_Pottery','weaver':'ind_2x2_Weaver','winepress':'ind_2x2_WinePress','olivepress':'ind_2x2_OlivePress'}[p[1]]
 def jobs():
     pats=['town_work/residential/*/*/merchant_house_textured.glb','town_work/apartments/*/*/merchant_house_textured.glb',
           'insula_washcourt/E_washcourt/*.glb','civic/3x3/forum/*.glb','industrial_3x3/quarry/*.glb','industrial_3x3/lumberyard/*.glb',

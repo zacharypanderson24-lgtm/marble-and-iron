@@ -205,6 +205,7 @@ namespace MarbleIron.Tests
                     else { Assert.That(b == null, $"open at {x},{y}: {b}"); if (w == WaterKind.Ford) fords++; }
                 }
             var at = HousingTests.FlatSquare(world, 4);
+            var side = TestRoads.Beside(sim, at, 1);
             sim.Submit(new PlaceBuildingCommand("house", at));
             sim.Tick();
             Assert.That(!sim.Submit(new BuildRoadCommand(new[] { at })).Accepted, "not under a house");

@@ -37,8 +37,8 @@ namespace MarbleIron.Tests
         {
             var at = HousingTests.FlatSquare(sim.World, 18);
             var origin = new TileCoord(at.X + 8, at.Y + 8);
-            Assert.That(sim.Submit(new PlaceBuildingCommand(type, origin)).Accepted, "placed " + type);
             Assert.That(sim.Submit(new BuildRoadCommand(RoadMap.Path(new TileCoord(at.X, at.Y + 7), new TileCoord(at.X + 17, at.Y + 7)))).Accepted, "road");
+            Assert.That(sim.Submit(new PlaceBuildingCommand(type, origin)).Accepted, "placed " + type);
             sim.Tick();
             return origin;
         }
@@ -195,6 +195,7 @@ namespace MarbleIron.Tests
                     for (int x = 0; x < map.Width - 1 && !found; x++)
                         if (w.Buildings.CanPlace(hut, x, y).Accepted) { spot = new TileCoord(x, y); found = true; }
                 Assert.That(found, $"seed {seed}: a shore spot exists");
+                TestRoads.Beside(sim, spot, 2);
                 Assert.That(sim.Submit(new PlaceBuildingCommand("agr_2x2_FishingHut", spot, 0)).Accepted, "placed");
                 sim.Tick();
                 var b = w.Buildings.At(spot.X, spot.Y);
@@ -203,6 +204,8 @@ namespace MarbleIron.Tests
                 for (int y = spot.Y; y < spot.Y + 2; y++)
                     for (int x = spot.X; x < spot.X + 2; x++)
                         Assert.Equal(Shore.InWaterHalf(spot.X, spot.Y, 2, facing, x, y), map.IsWater(x, y), "jetty over water, hut on land");
+                Assert.That(FoodBuildings.MonthlyCatch(w, b) > 0, "with its road it fishes");
+                TestRoads.Cut(sim, spot, 2);   // D48: placed by a road, then cut off
                 Assert.Equal(0, FoodBuildings.MonthlyCatch(w, b), "no road, no fish");
             }
         }

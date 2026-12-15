@@ -1751,6 +1751,44 @@
    ]
   },
   {
+   "id": "civ_2x2_Healer",
+   "category": "civic",
+   "footprint": 2,
+   "triangles": 3187,
+   "vertices": 7200,
+   "trianglesOriginal": 12156,
+   "source": "public_works_v1/healer/healer.glb",
+   "boundsMin": [
+    -0.91,
+    0.0,
+    -0.96
+   ],
+   "boundsMax": [
+    0.9191,
+    0.869,
+    0.9703
+   ]
+  },
+  {
+   "id": "civ_2x2_TaxOffice",
+   "category": "civic",
+   "footprint": 2,
+   "triangles": 2440,
+   "vertices": 5339,
+   "trianglesOriginal": 8472,
+   "source": "public_works_v1/taxoffice/taxoffice.glb",
+   "boundsMin": [
+    -0.894,
+    -0.01,
+    -0.9509
+   ],
+   "boundsMax": [
+    0.9419,
+    1.0976,
+    0.9487
+   ]
+  },
+  {
    "id": "civ_2x2_Temple",
    "category": "civic",
    "footprint": 2,
@@ -1770,6 +1808,25 @@
    ]
   },
   {
+   "id": "civ_3x3_Baths",
+   "category": "civic",
+   "footprint": 3,
+   "triangles": 7397,
+   "vertices": 15416,
+   "trianglesOriginal": 23436,
+   "source": "public_works_v1/baths/baths.glb",
+   "boundsMin": [
+    -1.42,
+    0.0,
+    -1.46
+   ],
+   "boundsMax": [
+    1.42,
+    1.279,
+    1.42
+   ]
+  },
+  {
    "id": "civ_3x3_Forum",
    "category": "civic",
    "footprint": 3,
@@ -1786,6 +1843,25 @@
     1.445,
     1.7376,
     1.445
+   ]
+  },
+  {
+   "id": "civ_3x3_Theatre",
+   "category": "civic",
+   "footprint": 3,
+   "triangles": 5175,
+   "vertices": 10080,
+   "trianglesOriginal": 13176,
+   "source": "public_works_v1/theatre/theatre.glb",
+   "boundsMin": [
+    -1.3725,
+    -0.0008,
+    -1.48
+   ],
+   "boundsMax": [
+    1.3827,
+    0.909,
+    1.48
    ]
   },
   {
@@ -3879,6 +3955,44 @@
    ]
   },
   {
+   "id": "ind_2x2_OlivePress",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 2623,
+   "vertices": 5228,
+   "trianglesOriginal": 7308,
+   "source": "public_works_v1/olivepress/olivepress.glb",
+   "boundsMin": [
+    -0.828,
+    -0.0008,
+    -0.885
+   ],
+   "boundsMax": [
+    0.9616,
+    0.689,
+    0.953
+   ]
+  },
+  {
+   "id": "ind_2x2_Pottery",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 3261,
+   "vertices": 6497,
+   "trianglesOriginal": 5708,
+   "source": "public_works_v1/pottery/pottery.glb",
+   "boundsMin": [
+    -0.91,
+    -0.002,
+    -0.98
+   ],
+   "boundsMax": [
+    0.7808,
+    0.7423,
+    0.8815
+   ]
+  },
+  {
    "id": "ind_2x2_Sawmill",
    "category": "industrial",
    "footprint": 2,
@@ -3898,6 +4012,44 @@
    ]
   },
   {
+   "id": "ind_2x2_Stoneyard",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 1896,
+   "vertices": 3743,
+   "trianglesOriginal": 3920,
+   "source": "public_works_v1/stoneyard/stoneyard.glb",
+   "boundsMin": [
+    -0.9504,
+    -0.0055,
+    -0.952
+   ],
+   "boundsMax": [
+    0.9504,
+    1.0055,
+    0.952
+   ]
+  },
+  {
+   "id": "ind_2x2_Strongroom",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 2219,
+   "vertices": 4773,
+   "trianglesOriginal": 5936,
+   "source": "public_works_v1/strongroom/strongroom.glb",
+   "boundsMin": [
+    -0.785,
+    0.0,
+    -0.775
+   ],
+   "boundsMax": [
+    0.7521,
+    1.089,
+    0.7
+   ]
+  },
+  {
    "id": "ind_2x2_Warehouse",
    "category": "industrial",
    "footprint": 2,
@@ -3914,6 +4066,63 @@
     0.9555,
     1.109,
     0.998
+   ]
+  },
+  {
+   "id": "ind_2x2_Weaver",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 2365,
+   "vertices": 5365,
+   "trianglesOriginal": 6272,
+   "source": "public_works_v1/weaver/weaver.glb",
+   "boundsMin": [
+    -0.7621,
+    -0.0017,
+    -0.94
+   ],
+   "boundsMax": [
+    0.9703,
+    0.829,
+    0.92
+   ]
+  },
+  {
+   "id": "ind_2x2_WinePress",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 2745,
+   "vertices": 5859,
+   "trianglesOriginal": 7556,
+   "source": "public_works_v1/winepress/winepress.glb",
+   "boundsMin": [
+    -0.848,
+    0.0,
+    -0.873
+   ],
+   "boundsMax": [
+    0.8904,
+    0.789,
+    0.973
+   ]
+  },
+  {
+   "id": "ind_2x2_Woodyard",
+   "category": "industrial",
+   "footprint": 2,
+   "triangles": 4821,
+   "vertices": 9600,
+   "trianglesOriginal": 12064,
+   "source": "public_works_v1/woodyard/woodyard.glb",
+   "boundsMin": [
+    -0.9606,
+    -0.0,
+    -0.933
+   ],
+   "boundsMax": [
+    0.757,
+    0.989,
+    0.933
    ]
   },
   {
@@ -5491,63 +5700,6 @@
     0.065,
     0.12,
     0.075
-   ]
-  },
-  {
-   "id": "ind_2x2_Stoneyard",
-   "category": "industrial",
-   "footprint": 2,
-   "triangles": 1896,
-   "vertices": 3743,
-   "trianglesOriginal": 3920,
-   "source": "public_works_v1/stoneyard/stoneyard.glb",
-   "boundsMin": [
-    -0.9504,
-    -0.0055,
-    -0.952
-   ],
-   "boundsMax": [
-    0.9504,
-    1.0055,
-    0.952
-   ]
-  },
-  {
-   "id": "ind_2x2_Strongroom",
-   "category": "industrial",
-   "footprint": 2,
-   "triangles": 2219,
-   "vertices": 4773,
-   "trianglesOriginal": 5936,
-   "source": "public_works_v1/strongroom/strongroom.glb",
-   "boundsMin": [
-    -0.785,
-    0.0,
-    -0.775
-   ],
-   "boundsMax": [
-    0.7521,
-    1.089,
-    0.7
-   ]
-  },
-  {
-   "id": "ind_2x2_Woodyard",
-   "category": "industrial",
-   "footprint": 2,
-   "triangles": 4821,
-   "vertices": 9600,
-   "trianglesOriginal": 12064,
-   "source": "public_works_v1/woodyard/woodyard.glb",
-   "boundsMin": [
-    -0.9606,
-    -0.0,
-    -0.933
-   ],
-   "boundsMax": [
-    0.757,
-    0.989,
-    0.933
    ]
   }
  ],
