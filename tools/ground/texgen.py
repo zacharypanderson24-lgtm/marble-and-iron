@@ -187,6 +187,65 @@ def rock(seed=5):
     col = quantize(col, palette_expand(pal + [(92, 112, 60)]))
     return col, np.clip(h, 0, 1)
 
+def road_dirt(seed=7):
+    """Packed-earth road surface (D24 roads): warm trodden earth in the atlas's earth tones, soft worn patches,
+    fine pale grit, a few small pebbles lit from the sun's side, and dark specks. Non-directional: the road
+    shader adds the cart ruts along the road and cuts the ragged edge. A = edge noise (the shader moves the
+    road's edge in and out by it, so the verge is uneven) mixed with the pebble heights."""
+    rng = np.random.default_rng(seed)
+    big = fnoise(rng, N, 36); mid = fnoise(rng, N, 10); fine = rng.random((N, N))
+    earth = [(132, 104, 72), (152, 120, 84), (166, 134, 96), (178, 146, 106), (190, 158, 116), (202, 172, 130)]
+    t = 0.45 * big + 0.35 * mid + 0.20 * fine
+    t = (t - t.min()) / (t.max() - t.min())
+    col = ramp(0.15 + 0.7 * t, earth[1:5])
+    # trodden, paler dusty patches and darker damp ones
+    dust = fnoise(rng, N, 20) > 0.66
+    col = np.where(dust[..., None], col * 0.5 + np.asarray(earth[5], np.float32) * 0.5, col)
+    damp = fnoise(rng, N, 16) < 0.22
+    col = np.where(damp[..., None], col * 0.9, col)
+    grit = rng.random((N, N)) < 0.05
+    col = np.where(grit[..., None], np.asarray((194, 176, 146), np.float32), col)
+    speck = rng.random((N, N)) < 0.025
+    col = np.where(speck[..., None], np.asarray(earth[0], np.float32), col)
+    # small pebbles, smaller and fewer than the stony ground's
+    hs = boulders(rng, N, 150, 1.6, 4.0)
+    stone = hs > 0.05
+    sh = shade(hs * 10, 1.0)
+    stone_pal = [(146, 136, 118), (176, 166, 146), (198, 188, 166), (220, 212, 192)]
+    scol = ramp(0.5 + 0.3 * fnoise(rng, N, 4) - 0.1 * fine, stone_pal)
+    col = np.where(stone[..., None], scol * np.clip(sh, 0.6, 1.2)[..., None], col)
+    cs = (~stone) & (shift(stone, 1, -1) | shift(stone, 2, -2))
+    col = np.where(cs[..., None], col * 0.78, col)
+    edge = stone & ~(shift(stone, 1, 0) & shift(stone, -1, 0) & shift(stone, 0, 1) & shift(stone, 0, -1))
+    col = np.where(edge[..., None], np.asarray((110, 96, 78), np.float32), col)
+    pal = earth + stone_pal + [(194, 176, 146), (110, 96, 78)]
+    col = quantize(col, palette_expand(pal + [tuple(np.asarray(c) * 0.9) for c in earth] + [tuple(np.asarray(c) * 0.78) for c in earth]))
+    # edge noise: lumps a few texels to a tile across, plus single-texel jaggies
+    e = 0.7 * fnoise(rng, N, 9) + 0.3 * fnoise(rng, N, 2.5)
+    e = (e - e.min()) / (e.max() - e.min())
+    return col, e
+
+def road_ford(seed=8):
+    """Stepping stones for a road across a ford: flat pale stones packed close, with water (A = 0) between."""
+    rng = np.random.default_rng(seed)
+    f1, f2, idx, pts = periodic_voronoi(rng, N, 260)
+    gap = f2 - f1
+    inside = gap > 5 + 3 * fnoise(rng, N, 6)
+    keep = (rng.random(len(pts)) < 0.9)[idx]
+    inside &= keep
+    tone = rng.uniform(0, 1, len(pts))[idx]
+    stone_pal = [(126, 118, 104), (156, 146, 128), (178, 168, 148), (198, 190, 170), (218, 210, 190)]
+    col = ramp(0.25 + 0.5 * tone + 0.15 * fnoise(rng, N, 4), stone_pal[1:4])
+    lit = inside & ~shift(inside, 2, -2)
+    dark = inside & ~shift(inside, -2, 2)
+    col = np.where(lit[..., None], np.asarray(stone_pal[-1], np.float32), col)
+    col = np.where(dark[..., None], np.asarray(stone_pal[0], np.float32), col)
+    wet = fnoise(rng, N, 12) < 0.3   # darker, wet stones here and there
+    col = np.where((wet & inside)[..., None], col * 0.84, col)
+    col = quantize(col, palette_expand(stone_pal))
+    col = np.where(inside[..., None], col, 0)
+    return col, inside.astype(np.float32)
+
 def save(name, col, h, folder):
     a = np.clip(h * 255, 0, 255).astype(np.uint8)
     img = np.dstack([np.clip(col, 0, 255).astype(np.uint8), a])
@@ -200,6 +259,8 @@ def build(folder):
     out['Meadow'] = save('Ground_Meadow', *grass(2, dry=True), folder)
     out['Stony'] = save('Ground_Stony', *stony_ground(3), folder)
     out['Rock'] = save('Ground_Rock', *rock(5), folder)
+    out['Road'] = save('Road_Dirt', *road_dirt(7), folder)
+    out['Ford'] = save('Road_Ford', *road_ford(8), folder)
     return out
 
 if __name__ == '__main__':
