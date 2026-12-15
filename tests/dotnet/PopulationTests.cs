@@ -133,7 +133,7 @@ namespace MarbleIron.Tests
             Assert.That(sim.Submit(new PlaceBuildingCommand("civ_3x3_Forum", f)).Accepted, "forum");
             sim.RunDays(300);
             Assert.That(sim.World.Food.FieldForecastYear > 0, "fields growing");
-            Assert.That(p.Total <= Population.BaseFood + 5, "before the first harvest the store limits the town: " + p.Total);
+            Assert.That(p.Total <= p.Food && p.Total <= Population.BaseFood + 10, $"before the first harvest the store limits the town: {p.Total} (store feeds {p.Food})");
             Assert.Equal(0, sim.World.Food.ShortLastMonth, "nobody went hungry");
             sim.RunDays(150);
             Assert.That(p.Total > Population.BaseFood + 20, "after the harvest it grows: " + p.Total);

@@ -17,6 +17,7 @@ namespace MarbleIron.Tests
             world.BuildingTypes.Register(new BuildingType(Mine, 3, "industrial"));
             world.BuildingTypes.Register(new BuildingType(Quarry, 3, "industrial"));
             world.BuildingTypes.Register(new BuildingType("ind_MinePatch_Slope1", 1, "industrial"));
+            world.Jobs.StaffAll = true;   // these tests are about digging; staffing is tested in JobsTests (D53)
             return new Simulation(world);
         }
 

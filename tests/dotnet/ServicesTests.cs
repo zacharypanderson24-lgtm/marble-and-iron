@@ -26,6 +26,7 @@ namespace MarbleIron.Tests
             t.Register(new BuildingType("ind_2x2_WinePress", 2, "industrial"));
             t.Register(new BuildingType("ind_2x2_OlivePress", 2, "industrial"));
             t.Register(new BuildingType("ind_2x2_Warehouse", 2, "industrial"));
+            sim.World.Jobs.StaffAll = true;   // these tests are about services; staffing is tested in JobsTests (D53)
             return sim;
         }
 

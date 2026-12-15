@@ -31,6 +31,7 @@ namespace MarbleIron.Sim
             World = world ?? throw new ArgumentNullException(nameof(world));
             Buildings.Housing.Register(this);
             Buildings.Farmland.Register(this);
+            Buildings.Jobs.Register(this);      // first of the work: everything that produces reads today's staff (D53)
             Food.FoodSupply.Register(this);   // before Population, which reads PeopleFed
             Buildings.WaterSupply.Register(this);   // before services, which read which fountains have water
             Buildings.Services.Register(this);  // before Population, which reads the beds needs allow

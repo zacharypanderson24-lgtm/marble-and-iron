@@ -14,6 +14,7 @@ namespace MarbleIron.Tests
             var world = WorldFactory.Create(42);
             world.BuildingTypes.Register(new BuildingType(Bloomery, 2, "industrial"));
             world.BuildingTypes.Register(new BuildingType("ind_3x3_MineExterior", 3, "industrial"));
+            world.Jobs.StaffAll = true;   // these tests are about smelting; staffing is tested in JobsTests (D53)
             return new Simulation(world);
         }
 

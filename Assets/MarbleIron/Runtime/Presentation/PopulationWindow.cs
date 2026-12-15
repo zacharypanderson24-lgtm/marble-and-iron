@@ -104,8 +104,8 @@ namespace MarbleIron.Presentation
             // Graph.
             DrawGraph(game.Simulation);
             // The graph takes whatever height the panel has left after the fixed rows below it (title, legend,
-            // four classes with notes, footer: about 350 px), so nothing spills over the build bar.
-            float gh = Mathf.Clamp(panel.height - 400f, 60f, iw * GraphH / GraphW);
+            // four classes with notes and work, footer: about 420 px), so nothing spills over the build bar.
+            float gh = Mathf.Clamp(panel.height - 472f, 60f, iw * GraphH / GraphW);
             var gr = new Rect(x, y + 14, iw, gh);
             GUI.Label(new Rect(x, y, iw, 16), _graphMax.ToString("N0"), _small);
             GUI.DrawTexture(gr, _graph, ScaleMode.StretchToFill);
@@ -119,7 +119,7 @@ namespace MarbleIron.Presentation
             GUI.color = TotalColor;
             GUI.DrawTexture(new Rect(x, y + 6, 14, 4), Texture2D.whiteTexture);
             GUI.color = Color.white;
-            GUI.Label(new Rect(x + 20, y, iw, 20), $"Total {pop.Total:N0}   ·   food production feeds {pop.Food:N0}   ·   jobs {pop.CommonJobs:N0} common, {pop.SkilledJobs:N0} skilled", _small);
+            GUI.Label(new Rect(x + 20, y, iw, 20), $"Total {pop.Total:N0}   ·   food production feeds {pop.Food:N0}" + (world.Jobs != null ? $"   ·   jobs filled {world.Jobs.TotalFilled:N0} of {world.Jobs.TotalJobs:N0}" : ""), _small);
             y += 24;
             if (pop.Trapped)   // D50: shut in by a siege, nobody can leave; want of water or food kills
             {
@@ -149,13 +149,16 @@ namespace MarbleIron.Presentation
                     : "Enough homes";
                 GUI.Label(new Rect(x + 20, y, iw - 20, 18), note, _small);
                 y += 18;
+                // D53: the jobs this class fills, and who is left without work.
+                if (world.Jobs != null) GUI.Label(new Rect(x + 20, y, iw - 20, 18), WorkLine(world.Jobs, sc), _rich);
+                y += 18;
                 // D47: what this class's homes still lack; each missing need leaves beds empty.
                 string lacks = Lacks(world, c + 1);
                 if (lacks != null) GUI.Label(new Rect(x + 20, y, iw - 20, 18), "<color=#ffb090>" + lacks + "</color>", _rich);
                 y += 18;
             }
             GUI.Label(new Rect(x, y + 2, iw, 34),
-                "Commons come with jobs, working citizens with skilled work and the commons, merchants with trade, aristocrats with a civic building. Growth stops where food production stops. Tap a home to see what it wants.", _small);
+                "People come for work: labourers for farms, mines and quarries, craftsmen for workshops and services, merchants for trade; aristocrats with a civic building. Growth stops where food stops. Tap a building to see its staff.", _small);
         }
 
         /// <summary>"Homes lack water (4), temple (2): build them nearby", or null when every home has all it wants.</summary>
@@ -167,6 +170,18 @@ namespace MarbleIron.Presentation
             for (int n = 0; n < counts.Length; n++)
                 if (counts[n] > 0) parts.Add($"{Services.Name((Need)n).ToLowerInvariant()} ({counts[n]})");
             return parts.Count == 0 ? null : "Homes lack " + string.Join(", ", parts) + ": they hold fewer people until it is near";
+        }
+
+        /// <summary>"Work: 14 of 20 places filled (6 short) · 3 without work · 8 under arms" (D53).</summary>
+        private static string WorkLine(Jobs jobs, SocialClass c)
+        {
+            if (c == SocialClass.Aristocracy) return "Hold offices and posts, not jobs";
+            int places = jobs.JobsFor(c), filled = jobs.Filled(c), idle = jobs.Idle(c), arms = jobs.SoldiersFrom(c);
+            string text = places == 0 ? $"No {Jobs.WorkerName(c)}' jobs yet" : $"Work: {filled:N0} of {places:N0} {Jobs.WorkerName(c)}' places filled";
+            if (filled < places) text += $" <color=#ffb090>({places - filled:N0} short)</color>";
+            if (idle > 0) text += $" · {idle:N0} without work";
+            if (arms > 0) text += $" · {arms:N0} under arms";
+            return text;
         }
 
         private static string ShortDate(int day)

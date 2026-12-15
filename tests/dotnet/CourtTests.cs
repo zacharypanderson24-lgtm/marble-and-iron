@@ -21,6 +21,7 @@ namespace MarbleIron.Tests
             world.BuildingTypes.Register(new BuildingType("ind_2x2_Bloomery", 2, "industrial"));
             world.BuildingTypes.Register(new BuildingType("ind_2x2_Strongroom", 2, "industrial"));
             world.Army.PeopleOverride = people;
+            world.Jobs.StaffAll = true;   // these tests are about the court; staffing is tested in JobsTests (D53)
             return new Simulation(world);
         }
 
