@@ -466,7 +466,10 @@ namespace MarbleIron.Presentation
         {
             var e = Event.current;
             // Panels drawn over the map (settlement info, the army picker) take their own clicks.
-            if ((e.type == EventType.MouseDown || e.type == EventType.ScrollWheel) && (_infoRect.Contains(e.mousePosition) || _pickerRect.Contains(e.mousePosition))) return;
+            // That includes the release: HandleInput runs before their buttons are drawn, so using a MouseUp here
+            // would swallow the click on View town, Trade or Send an army.
+            bool overPanel = _infoRect.Contains(e.mousePosition) || _pickerRect.Contains(e.mousePosition);
+            if (overPanel && (e.type == EventType.MouseDown || e.type == EventType.ScrollWheel || (e.type == EventType.MouseUp && !_pressed))) return;
             if (e.type == EventType.ScrollWheel && _mapArea.Contains(e.mousePosition))
             {
                 ZoomAbout(e.mousePosition, e.delta.y < 0 ? 1.2f : 1f / 1.2f);

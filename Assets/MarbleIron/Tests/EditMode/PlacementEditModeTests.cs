@@ -31,8 +31,9 @@ namespace MarbleIron.Tests
 
             var world = WorldFactory.Create(42);
             catalog.RegisterTypes(world.BuildingTypes);
-            int trees = catalog.Entries.Count(e => e.category == BuildingCatalog.Vegetation);
-            Assert.AreEqual(models - trees, world.BuildingTypes.Count, "trees are not placeable");
+            // Trees and ships (D41: ships are built at a shipyard and sail, never placed) are not placeable.
+            int notPlaced = catalog.Entries.Count(e => e.category == BuildingCatalog.Vegetation || e.category == BuildingCatalog.Ships);
+            Assert.AreEqual(models - notPlaced, world.BuildingTypes.Count, "trees and ships are not placeable");
             Assert.IsTrue(world.BuildingTypes.TryGet("civ_3x3_Forum", out var forum) && forum.Footprint == 3, "forum is 3×3");
         }
 
