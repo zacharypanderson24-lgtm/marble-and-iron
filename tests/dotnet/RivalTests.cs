@@ -19,6 +19,7 @@ namespace MarbleIron.Tests
             world.BuildingTypes.Register(new BuildingType(TradeSystem.MarketId, 2, "commerce"));
             world.Army.PeopleOverride = 400;
             world.Stockpile.RoomFor = null;
+            world.Jobs.StaffAll = true;   // the market needs staff to open (D53); staffing is tested in JobsTests
             return new Simulation(world);
         }
 
