@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using MarbleIron.Sim;
 using MarbleIron.Sim.Geography;
+using MarbleIron.Sim.Trade;
+using MarbleIron.Sim.Economy;
 using MarbleIron.Sim.Military;
 using UnityEngine;
 
@@ -191,7 +193,7 @@ namespace MarbleIron.Presentation
             GUI.BeginGroup(_mapArea);
             var local = origin - _mapArea.position;
             GUI.DrawTexture(new Rect(local.x, local.y, map.Width * ppc, map.Height * ppc), _texture, ScaleMode.StretchToFill, false);
-            if (Politics != null) DrawSettlements(Politics, local, ppc); else DrawCities(map, local, ppc);
+            if (Politics != null) { DrawTradeRoutes(local, ppc); DrawSettlements(Politics, local, ppc); } else DrawCities(map, local, ppc);
             GUI.EndGroup();
 
             HandleInput(map, ppc, origin);
@@ -272,7 +274,7 @@ namespace MarbleIron.Presentation
             var s = _selectedSettlement;
             var realm = p.RealmOf(s);
             bool mine = p.InPlayerRealm(s);
-            var box = new Rect(_mapArea.x + 8, _mapArea.yMax - 160, Mathf.Min(440f, _mapArea.width - 16), 152);
+            var box = new Rect(_mapArea.x + 8, _mapArea.yMax - 206, Mathf.Min(440f, _mapArea.width - 16), 198);
             GUI.Box(box, GUIContent.none);
             GUI.Box(box, GUIContent.none);
             _infoRect = box;
@@ -312,6 +314,59 @@ namespace MarbleIron.Presentation
                 var held = game.Simulation.World.Expeditions?.HoldingAt(s.Id);
                 if (held != null) GUI.Label(new Rect(x, y, iw, 20), "Held by your army: " + held.Report, _small);
             }
+            if (!s.IsPlayerHome) DrawTradeInfo(s, x, box.yMax - 48, iw);
+        }
+
+        // ---- Trade (D40, D41) --------------------------------------------------------------------
+
+        /// <summary>What the settlement's market is known for, and a button to open a route to it.</summary>
+        private void DrawTradeInfo(MapSettlement s, float x, float y, float iw)
+        {
+            var trade = game.Simulation.World.Trade;
+            if (trade == null) return;
+            var m = trade.MarketOf(s);
+            string cheap = "", dear = "";
+            foreach (var k in TradeGoods.All.OrderBy(k => m.PricePercent(k)).Take(3)) cheap += (cheap.Length > 0 ? ", " : "") + ResourceKinds.Name(k).ToLowerInvariant();
+            foreach (var k in TradeGoods.All.OrderByDescending(k => m.PricePercent(k)).Take(3)) dear += (dear.Length > 0 ? ", " : "") + ResourceKinds.Name(k).ToLowerInvariant();
+            if (GUI.Button(new Rect(x, y, 150, 40), "Trade", _button))
+            {
+                var window = FindAnyObjectByType<TradeWindow>();
+                if (window != null) window.OpenFor(s);
+            }
+            string port = Routing.IsPort(game.Simulation.World.Map, s.Cell) ? "Port. " : "Inland. ";
+            GUI.Label(new Rect(x + 160, y, iw - 160, 44), $"{port}Cheap here: {cheap}. Wanted: {dear}.", _small);
+        }
+
+        /// <summary>Your trade routes as dotted lines (brown by land, blue by sea), with the caravan or fleet on its way.</summary>
+        private void DrawTradeRoutes(Vector2 origin, float ppc)
+        {
+            var trade = game.Simulation.World.Trade;
+            if (trade == null) return;
+            float dot = Mathf.Clamp(ppc * 0.35f, 2f, 5f);
+            foreach (var r in trade.Routes)
+            {
+                if (r.Path == null) continue;
+                var colour = r.Mode == TradeMode.Land ? new Color(0.55f, 0.32f, 0.12f) : new Color(0.12f, 0.3f, 0.75f);
+                GUI.color = colour;
+                var cells = r.Path.Cells;
+                int every = ppc >= 6f ? 1 : 2;
+                for (int i = 0; i < cells.Count; i += every)
+                {
+                    Vector2 c = origin + new Vector2((cells[i].X + 0.5f) * ppc, (cells[i].Y + 0.5f) * ppc);
+                    GUI.DrawTexture(new Rect(c.x - dot / 2, c.y - dot / 2, dot, dot), Texture2D.whiteTexture);
+                }
+                if (r.Phase != TripPhase.Home)
+                {
+                    var at = r.Position;
+                    Vector2 c = origin + new Vector2((at.X + 0.5f) * ppc, (at.Y + 0.5f) * ppc);
+                    float s = Mathf.Clamp(ppc * 1.2f, 8f, 14f);
+                    GUI.color = Color.white;
+                    GUI.DrawTexture(new Rect(c.x - s / 2 - 1, c.y - s / 2 - 1, s + 2, s + 2), Texture2D.whiteTexture);
+                    GUI.color = colour;
+                    GUI.DrawTexture(new Rect(c.x - s / 2, c.y - s / 2, s, s), Texture2D.whiteTexture);
+                }
+            }
+            GUI.color = Color.white;
         }
 
         // ---- Sending an army (D39) ----

@@ -96,5 +96,7 @@ namespace MarbleIron.Core
         public const ulong WorldMap = 16;
         /// <summary>Settlements and realms on the world map (D35).</summary>
         public const ulong WorldPolitics = 17;
+        /// <summary>Caravans and ships: bandits, pirates and storms (D40, D41).</summary>
+        public const ulong Trade = 18;
     }
 }

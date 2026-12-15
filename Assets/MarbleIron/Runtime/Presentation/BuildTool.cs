@@ -48,7 +48,7 @@ namespace MarbleIron.Presentation
             new Group { Label = "Civic", Category = "civic", Kind = GroupKind.Buildings },
             new Group { Label = "Defence", Category = "defence", Kind = GroupKind.Buildings },
             new Group { Label = "Walls", Kind = GroupKind.Walls },
-            new Group { Label = "Trade", Category = "trade", Kind = GroupKind.Buildings },
+            new Group { Label = "Trade", Category = "commerce", Kind = GroupKind.Buildings },
         };
 
         /// <summary>The wall brush's pieces (D36), in the order the Walls tab shows them.</summary>

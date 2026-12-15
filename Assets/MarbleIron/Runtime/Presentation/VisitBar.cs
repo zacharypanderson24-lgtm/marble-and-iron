@@ -38,7 +38,7 @@ namespace MarbleIron.Presentation
             GUI.matrix = Matrix4x4.TRS(new Vector3(safe.x, Screen.height - safe.yMax, 0), Quaternion.identity, Vector3.one * scale);
             float w = safe.width / scale;
             float bw = Mathf.Min(560f, w - 16);
-            var r = new Rect((w - bw) / 2, 52, bw, 50);
+            var r = new Rect((w - bw) / 2, Hud.TopRow + 4, bw, 50);   // just under the HUD's top row (D43)
             PointerBlock.Set(this, new Rect(safe.x + r.x * scale, safe.yMax - r.yMax * scale, r.width * scale, r.height * scale));
             GUI.Box(r, GUIContent.none);
             GUI.Box(r, GUIContent.none);

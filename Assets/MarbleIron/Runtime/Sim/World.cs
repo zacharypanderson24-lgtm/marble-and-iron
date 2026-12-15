@@ -84,6 +84,8 @@ namespace MarbleIron.Sim
 
         /// <summary>How much of each kind of resource the settlement can keep (D38). Null only in bare test worlds without terrain.</summary>
         public Storage Storage { get; }
+        /// <summary>Markets, caravans, ships and trade routes (D40, D41). Null without terrain or a world map.</summary>
+        public Trade.TradeSystem Trade { get; }
 
         /// <summary>The settlement's stores of every resource. Never null.</summary>
         public Stockpile Stockpile { get; } = new Stockpile();
@@ -114,6 +116,7 @@ namespace MarbleIron.Sim
                 Research = new Tech.Research(this);
                 Army = new Military.Army(this);
                 Court = new People.Court(this);
+                if (map != null) Trade = new Trade.TradeSystem(this);
                 Expeditions = new Military.Expeditions(this);
             }
         }

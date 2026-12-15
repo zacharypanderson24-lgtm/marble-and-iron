@@ -42,6 +42,7 @@ namespace MarbleIron.Sim
             People.Court.Register(this);
             Military.Expeditions.Register(this);
             Geography.WorldPolitics.Register(this);
+            Trade.TradeSystem.Register(this);   // after the army, so caravans see today's formations
         }
 
         /// <summary>

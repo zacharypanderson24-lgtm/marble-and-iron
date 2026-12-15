@@ -22,7 +22,7 @@ namespace MarbleIron.Tests
         public void EveryModelImportsWithTheSharedMaterial()
         {
             var models = Models();
-            Assert.AreEqual(285, models.Count, "model count");
+            Assert.AreEqual(292, models.Count, "model count");
             var material = AssetDatabase.LoadAssetAtPath<Material>(BuildingModelImporter.MaterialPath);
             Assert.IsNotNull(material, "Buildings material");
             Assert.AreEqual("MarbleIron/BuildingAtlas", material.shader.name);
@@ -46,7 +46,7 @@ namespace MarbleIron.Tests
         {
             var catalog = (MarbleIron.Portraits.JsonObject)MarbleIron.Portraits.MiniJson.Parse(File.ReadAllText(CatalogPath));
             var entries = catalog.Arr("models").Cast<MarbleIron.Portraits.JsonObject>().ToList();
-            Assert.AreEqual(285, entries.Count);
+            Assert.AreEqual(292, entries.Count);
             foreach (var e in entries)
             {
                 string id = e.Str("id");
