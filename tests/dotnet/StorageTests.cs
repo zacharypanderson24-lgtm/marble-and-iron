@@ -12,6 +12,7 @@ namespace MarbleIron.Tests
             var world = WorldFactory.Create(42);
             foreach (var id in new[] { "ind_2x2_Granary", "ind_2x2_Woodyard", "ind_2x2_Stoneyard", "ind_2x2_Strongroom", "ind_2x2_Warehouse", "ind_2x2_Sawmill" })
                 world.BuildingTypes.Register(new BuildingType(id, 2, "industrial"));
+            world.Jobs.StaffAll = true;   // these tests are about storage; staffing is tested in JobsTests (D53)
             return new Simulation(world);
         }
 

@@ -68,25 +68,6 @@ namespace MarbleIron.Tests
         }
 
         [Test]
-        public static void SoldiersCutABloomerysOutput()
-        {
-            var sim = NewGame(people: 100);
-            var w = sim.World;
-            WoodTests.Place(sim, "ind_2x2_Bloomery");
-            WoodTests.Place(sim, "ind_2x2_Strongroom");   // room for the ore and metal (D38)
-            w.Stockpile.Add(ResourceKind.Iron, 1000);
-            Raise(sim, UnitKind.Slingers);
-            sim.RunDays(20);
-            Assert.Equal(20, w.Army.Soldiers, "one in five of 100");
-            int before = w.Stockpile.Amount(ResourceKind.IronMetal);
-            sim.RunDays(100);
-            int made = w.Stockpile.Amount(ResourceKind.IronMetal) - before;
-            int s = w.Army.StaffingPercent;
-            Assert.That(s < 100, "staffing down: " + s);
-            Assert.Equal(2 * s, made, "two iron a working day, " + s + " days in 100");
-        }
-
-        [Test]
         public static void TroopsNeedTheirTechHeadquartersArmoryAndKit()
         {
             var sim = NewGame();

@@ -41,12 +41,13 @@ namespace MarbleIron.Sim.Food
                     fertility += map.Fertility(x, y);
                     land++;
                 }
-            switch (kind)
+            int full = kind switch
             {
-                case ResourceKind.Fish: return Math.Min(MaxFishPerMonth, water / 2);
-                case ResourceKind.Game: return Math.Min(MaxGamePerMonth, trees / 10);
-                default: return Math.Min(MaxBerriesPerMonth, trees / 8 + (land == 0 ? 0 : fertility / land / 10));
-            }
+                ResourceKind.Fish => Math.Min(MaxFishPerMonth, water / 2),
+                ResourceKind.Game => Math.Min(MaxGamePerMonth, trees / 10),
+                _ => Math.Min(MaxBerriesPerMonth, trees / 8 + (land == 0 ? 0 : fertility / land / 10)),
+            };
+            return world.Jobs != null ? world.Jobs.Scale(b, full) : full;   // as many hands, as much catch (D53)
         }
     }
 

@@ -47,6 +47,9 @@ namespace MarbleIron.Sim
         /// <summary>People by class, their demand for homes, and the monthly history. Null only in bare test worlds without terrain.</summary>
         public Population Population { get; }
 
+        /// <summary>Who works where: places at every workplace filled from the population by class (D53). Null only in bare test worlds without terrain.</summary>
+        public Jobs Jobs { get; }
+
         /// <summary>Aqueduct tiles (D50). Null only in bare test worlds without terrain.</summary>
         public AqueductMap Aqueducts { get; }
 
@@ -149,6 +152,7 @@ namespace MarbleIron.Sim
                 Housing = new Housing(this);
                 Farmland = new Farmland(this);
                 Population = new Population(this);
+                Jobs = new Jobs(this);
                 Water = new WaterSupply(this);
                 Services = new Services(this);
                 Deposits = DepositGenerator.Generate(seed, terrain);

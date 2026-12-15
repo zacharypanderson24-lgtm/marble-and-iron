@@ -103,18 +103,47 @@ namespace MarbleIron.Sim.Buildings
             }
             var service = Services.TypeOf(t);
             if (service != null && world.Services != null)
-                lines.Add((service.CollectsTaxes ? $"Collects taxes within {service.Reach}" : $"{Services.Name(service.Gives.Value)} for homes within {service.Reach}")
+            {
+                int reach = world.Services.ReachOf(b);
+                lines.Add((service.CollectsTaxes ? $"Collects taxes within {reach}" : $"{Services.Name(service.Gives.Value)} for homes within {reach}")
                           + $": reaches {world.Services.HomesReached(b)} homes");
+            }
             else
             {
                 string purpose = Purpose(t);
                 if (purpose.Length > 0) lines.Add(purpose);
             }
+            JobLines(world, b, lines);
             if (world.Water != null && WaterSupply.IsWaterworks(t)) WaterLines(world, b, lines);
             var recipes = Workshops.RecipesFor(t);
             if (recipes.Count > 0 && recipes.TrueForAll(r => world.Stockpile.Amount(r.Input) < r.InputPerBatch))
                 lines.Add("!Idle: no " + string.Join(" or ", recipes.ConvertAll(r => ResourceKinds.Name(r.Input).ToLowerInvariant())) + " in the stores");
             return lines;
+        }
+
+        /// <summary>Who works here (D53): staff and class, and what is short. Fields and pastures say which farm works them.</summary>
+        private static void JobLines(World world, Building b, List<string> lines)
+        {
+            var jobs = world.Jobs;
+            if (jobs == null) return;
+            var t = b.Type;
+            if (Farmland.IsGrown(t))
+            {
+                var farm = jobs.FarmOf(b);
+                if (farm == null) lines.Add(Farmland.IsField(t) ? "!No farmhouse works this field" : "!No livestock farm works this pasture");
+                else lines.Add($"Worked from the {Name(farm.Type).ToLowerInvariant()}: {jobs.Percent(farm)}% of the yield comes in");
+                return;
+            }
+            var spec = Jobs.SpecOf(t);
+            if (!spec.Any) return;
+            if (jobs.PriorityOf(b) == WorkPriority.Closed) { lines.Add("!Closed: its people work elsewhere"); return; }
+            int need = jobs.JobsAt(b), have = jobs.Staffed(b);
+            if (need == 0) return;   // no road or on lost ground: said above
+            string who = Jobs.WorkerName(spec.Class);
+            string high = jobs.PriorityOf(b) == WorkPriority.High ? " (high priority)" : "";
+            if (have >= need) lines.Add($"Workers: {have} of {need} {who}{high}");
+            else if (have == 0) lines.Add($"!No workers: needs {need} {who}. Zone {Jobs.HomesFor(spec.Class)}, or set it to high priority");
+            else lines.Add($"!Short of hands: {have} of {need} {who}{high}, so it works at {jobs.Percent(b)}%. Zone {Jobs.HomesFor(spec.Class)}");
         }
 
         /// <summary>Spring houses, cisterns and fountains: whether water reaches them (D50).</summary>

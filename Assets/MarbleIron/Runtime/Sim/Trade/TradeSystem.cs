@@ -269,7 +269,7 @@ namespace MarbleIron.Sim.Trade
             if (_world.Buildings == null || _world.Farmland == null) return 0;
             int n = 0;
             foreach (var b in _world.Buildings.All)
-                if (b.Type.Id == id && _world.Farmland.HasRoad(b)) n++;
+                if (b.Type.Id == id && _world.Farmland.HasRoad(b) && (_world.Jobs == null || _world.Jobs.Staffed(b) > 0)) n++;   // and someone to run it (D53)
             return n;
         }
 

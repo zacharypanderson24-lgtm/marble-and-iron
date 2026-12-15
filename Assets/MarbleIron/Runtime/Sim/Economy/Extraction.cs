@@ -13,14 +13,11 @@ namespace MarbleIron.Sim.Economy
     /// ground the player zoned inside its 16×16 square (D25), on tiles with nothing built on them.</item>
     /// </list>
     /// Each site digs every kind it can reach at that kind's daily rate, from the first tile of that kind
-    /// in its square, until the tile is empty. PROVISIONAL: fixed rates with no workers or tools yet;
-    /// jobs come with population, carrying goods to storage with 1.8.
+    /// in its square, until the tile is empty, on as many days as its staff allows (D53: a mine employs 8
+    /// labourers, a quarry 6). PROVISIONAL rates; tools and carrying goods to storage come later.
     /// </summary>
     public sealed class Extraction
     {
-        /// <summary>PROVISIONAL: workers a mine or quarry will employ once jobs are filled. Output doesn't depend on it yet.</summary>
-        public const int WorkersPerSite = 8;
-
         private readonly World _world;
         private readonly int[] _lastDay = new int[256];
         private readonly int[] _today = new int[256];
@@ -85,7 +82,7 @@ namespace MarbleIron.Sim.Economy
             foreach (var site in _world.Buildings.All)
             {
                 if (!IsWorking(site)) continue;
-                if (_world.Army != null && !_world.Army.Works(site.Id, _world.Date.Day)) continue;   // men away under arms (D33)
+                if (_world.Jobs != null && !_world.Jobs.Works(site, _world.Date.Day)) continue;   // works as many days as it has hands (D53; soldiers leave the workforce, D33)
                 Array.Clear(taken, 0, taken.Length);
                 ForEachReachable(site, (kind, x, y) =>
                 {
