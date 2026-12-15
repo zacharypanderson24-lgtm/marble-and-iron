@@ -30,7 +30,7 @@ namespace MarbleIron.Presentation
 
         private void LateUpdate()
         {
-            var registry = game != null ? game.Simulation?.World.Buildings : null;
+            var registry = game != null ? game.Shown?.Buildings : null;
             if (registry != _registry)
             {
                 // A new world: drop the old world's buildings.
@@ -41,7 +41,7 @@ namespace MarbleIron.Presentation
             }
             if (registry == null || registry.Revision == _revision) return;
             _revision = registry.Revision;
-            Sync(registry, game.Simulation.World.Terrain);
+            Sync(registry, game.Shown.Terrain);
         }
 
         private void Sync(BuildingRegistry registry, TerrainMap map)

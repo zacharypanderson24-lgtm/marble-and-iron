@@ -86,7 +86,7 @@ namespace MarbleIron.Presentation
 
         private void LateUpdate()
         {
-            var world = game != null && game.Simulation != null ? game.Simulation.World : null;
+            var world = game != null ? game.Shown : null;
             bool show = world?.Deposits != null && Wanted();
             _renderer.enabled = show;
             if (!show) return;

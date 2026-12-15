@@ -32,6 +32,37 @@ namespace MarbleIron.Presentation
 
         public ulong Seed => Simulation != null ? Simulation.World.Seed : 0;
 
+        /// <summary>
+        /// The world the map views draw: the city, or, while an expedition fights somewhere else (D39), the town
+        /// being attacked. Views that cache a world rebuild when this changes.
+        /// </summary>
+        public MarbleIron.Sim.World Shown => Simulation == null ? null
+            : Simulation.World.Battle != null ? Simulation.World.Battle.Site
+            : Visiting ?? Simulation.World;
+
+        /// <summary>Another settlement being looked at from the world map (read-only), or null (D39 view).</summary>
+        public MarbleIron.Sim.World Visiting { get; private set; }
+        public MarbleIron.Sim.Geography.MapSettlement VisitingSettlement { get; private set; }
+        private readonly System.Collections.Generic.Dictionary<long, MarbleIron.Sim.World> _sites = new System.Collections.Generic.Dictionary<long, MarbleIron.Sim.World>();
+
+        /// <summary>Shows another settlement's town (its generated street plan) in place of the city until <see cref="EndVisit"/>.</summary>
+        public void Visit(MarbleIron.Sim.Geography.MapSettlement s)
+        {
+            if (Simulation == null || s == null) return;
+            if (s.IsPlayerHome) { EndVisit(); return; }
+            long key = ((long)s.Id << 8) | (long)s.Kind;   // a village that grew into a town gets a new plan
+            if (!_sites.TryGetValue(key, out var site))
+            {
+                site = MarbleIron.Sim.Combat.SettlementSite.Build(Simulation.World, s);
+                if (_sites.Count >= 8) _sites.Clear();   // phones: keep only a few plans in memory
+                _sites[key] = site;
+            }
+            Visiting = site;
+            VisitingSettlement = s;
+        }
+
+        public void EndVisit() { Visiting = null; VisitingSettlement = null; }
+
         private readonly Stopwatch _watch = new Stopwatch();
 
         private void Awake()
@@ -58,6 +89,8 @@ namespace MarbleIron.Presentation
         /// <summary>Replaces the world with a new one (0: a random seed) and tells the views.</summary>
         public void NewWorld(ulong newSeed = 0)
         {
+            EndVisit();
+            _sites.Clear();
             CreateWorld(newSeed != 0 ? newSeed : RandomSeed());
             Clock.Speed = GameSpeed.Normal;
             WorldReplaced?.Invoke(Simulation);
@@ -82,6 +115,7 @@ namespace MarbleIron.Presentation
             if (FindAnyObjectByType<PopulationWindow>() == null) gameObject.AddComponent<PopulationWindow>();
             if (FindAnyObjectByType<ArmyWindow>() == null) gameObject.AddComponent<ArmyWindow>();   // D33/D34
             if (FindAnyObjectByType<CourtWindow>() == null) gameObject.AddComponent<CourtWindow>();   // D42
+            if (FindAnyObjectByType<VisitBar>() == null) gameObject.AddComponent<VisitBar>();         // looking at another town
             if (FindAnyObjectByType<WallsView>() == null) new GameObject("Walls").AddComponent<WallsView>();   // D36
             if (FindAnyObjectByType<WallTool>() == null) gameObject.AddComponent<WallTool>();
             if (FindAnyObjectByType<BattleView>() == null) new GameObject("Battle").AddComponent<BattleView>();   // D37

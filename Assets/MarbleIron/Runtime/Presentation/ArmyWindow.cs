@@ -97,7 +97,7 @@ namespace MarbleIron.Presentation
             y += 22;
 
             var view = new Rect(x, y, iw, panel.yMax - y - 10);
-            float contentH = _tab == Tab.Army ? 400 + UnitTypes.All.Count * 46 + army.Formations.Count * 46
+            float contentH = _tab == Tab.Army ? 470 + UnitTypes.All.Count * 46 + army.Formations.Count * 46 + ExpeditionRows(sim.World) * 76
                 : _tab == Tab.Technology ? 140 + 8 * 96
                 : 220 + SiegeEngines.All.Count * 46;
             _scroll = GUI.BeginScrollView(view, _scroll, new Rect(0, 0, iw - 20, contentH));
@@ -142,20 +142,59 @@ namespace MarbleIron.Presentation
                     Report(sim.Submit(new StartAssaultCommand(edges[i].Item1)), paused ? "The exercise starts when the game is unpaused" : "To the walls!");
             y += 48;
 
+            // Expeditions against other settlements (D39).
+            GUI.Label(new Rect(0, y, w, 24), "Expeditions", _title); y += 28;
+            GUI.Label(new Rect(0, y, w, 36), "To attack another settlement, open the Map, pick it and choose Send an army. Take its forum to conquer it; pack animals and carts carry off its stores.", _small);
+            y += 40;
+            var ex = sim.World.Expeditions;
+            if (ex != null)
+            {
+                SendExpeditionHomeCommand home = null;
+                int shown = 0;
+                for (int i = ex.All.Count - 1; i >= 0 && shown < MaxExpeditionRows; i--)
+                {
+                    var e = ex.All[i];
+                    shown++;
+                    string stage = e.Stage switch
+                    {
+                        ExpeditionStage.Marching => $"marching on {e.TargetName}, {e.DaysLeft} days to go",
+                        ExpeditionStage.Fighting => $"fighting at {e.TargetName}",
+                        ExpeditionStage.Holding => $"holding {e.TargetName}",
+                        ExpeditionStage.Returning => $"coming home from {e.TargetName}, {e.DaysLeft} days",
+                        _ => $"back from {e.TargetName}",
+                    };
+                    GUI.Label(new Rect(0, y, w - 200, 22), $"<b>{stage}</b> · {e.FormationIds.Count} formation{(e.FormationIds.Count == 1 ? "" : "s")}" + (e.CargoTotal > 0 ? $" · carrying {e.CargoTotal:N0} goods" : ""), _label);
+                    GUI.Label(new Rect(0, y + 22, w - 200, 50), e.Report, _small);
+                    if (e.Stage == ExpeditionStage.Holding)
+                    {
+                        if (GUI.Button(new Rect(w - 196, y, 196, 34), "Bring them home", _button)) home = new SendExpeditionHomeCommand(e.Id);
+                        int keep = GarrisonPick(army, e);
+                        if (keep != 0 && e.FormationIds.Count > 1 && GUI.Button(new Rect(w - 196, y + 38, 196, 34), "Home, leave " + army.Find(keep).Name, _button))
+                            home = new SendExpeditionHomeCommand(e.Id, keep);
+                    }
+                    y += 76;
+                }
+                if (home != null) Report(sim.Submit(home), home.GarrisonFormationId != 0 ? "A garrison stays; the rest march home" : "The army marches home");
+                if (shown == 0) { GUI.Label(new Rect(0, y, w, 22), "None.", _small); y += 24; }
+            }
+            y += 6;
+
             GUI.Label(new Rect(0, y, w, 24), "Formations", _title); y += 28;
             if (army.Formations.Count == 0) { GUI.Label(new Rect(0, y, w, 22), "None yet. Raise one below.", _small); y += 24; }
             Formation disband = null;
             foreach (var f in army.Formations)
             {
                 GUI.Label(new Rect(0, y, 200, 22), f.Name, _bold);
-                GUI.Label(new Rect(200, y, w - 300, 22), $"{f.Strength}/{f.Type.Size} men · morale {f.Morale} · experience {f.Experience}", _label);
+                GUI.Label(new Rect(200, y, w - 300, 22), f.Type.IsBaggage
+                    ? $"{f.Strength}/{f.Type.Size} {(f.Type.Carry >= 350 ? "carts" : "beasts")} · carries {f.Strength * f.Type.Carry:N0}"
+                    : $"{f.Strength}/{f.Type.Size} men · morale {f.Morale} · experience {f.Experience}", _label);
                 bool confirming = _confirmDisband == f.Id;
                 if (GUI.Button(new Rect(w - 92, y, 92, 36), confirming ? "Sure?" : "Disband", _button))
                 {
                     if (confirming) disband = f;
                     _confirmDisband = confirming ? 0 : f.Id;   // a second tap sends them home
                 }
-                GUI.Label(new Rect(0, y + 21, w - 100, 20), Army.HoldText(f) + (f.Deserted > 0 ? $" · {f.Deserted} deserted" : ""), _small);
+                GUI.Label(new Rect(0, y + 21, w - 100, 20), (f.AtHome ? Army.HoldText(f) : "Away with an expedition") + (f.Deserted > 0 ? $" · {f.Deserted} deserted" : ""), _small);
                 y += 46;
             }
             if (disband != null) Report(sim.Submit(new DisbandFormationCommand(disband.Id)), disband.Name + " sent home");
@@ -166,13 +205,33 @@ namespace MarbleIron.Presentation
             {
                 var can = army.CanRaise(t.Kind);
                 GUI.Label(new Rect(0, y, 170, 22), t.Name, _bold);
-                GUI.Label(new Rect(170, y, w - 270, 22), $"{t.Size} men · {t.PayPerTen} gold/10 a month · {KitText(t)}", _small);
+                GUI.Label(new Rect(170, y, w - 270, 22), t.IsBaggage
+                    ? $"{t.Size} {(t.Carry >= 350 ? "carts" : "beasts")} with drivers · carry {t.Carry} each · {t.MarchKm} km a day · {KitText(t)}"
+                    : $"{t.Size} men · {t.PayPerTen} gold/10 a month · {KitText(t)}", _small);
                 GUI.Label(new Rect(0, y + 20, w - 100, 22), can.Accepted ? t.Purpose : $"<color=#ffbb77>{can.Reason}</color>", _small);
                 GUI.enabled = can.Accepted;
                 if (GUI.Button(new Rect(w - 92, y, 92, 38), "Raise", _button)) Report(sim.Submit(new RaiseFormationCommand(t.Kind)), "Raising " + t.Name.ToLowerInvariant());
                 GUI.enabled = true;
                 y += 46;
             }
+        }
+
+        private const int MaxExpeditionRows = 6;
+
+        private static int ExpeditionRows(MarbleIron.Sim.World world) =>
+            world.Expeditions == null ? 1 : Mathf.Clamp(world.Expeditions.All.Count, 1, MaxExpeditionRows);
+
+        /// <summary>The garrison to offer: the smallest fighting formation of the expedition.</summary>
+        private static int GarrisonPick(Army army, Expedition e)
+        {
+            int best = 0, size = int.MaxValue;
+            foreach (int id in e.FormationIds)
+            {
+                var f = army.Find(id);
+                if (f == null || f.Type.IsBaggage || f.Strength == 0) continue;
+                if (f.Strength < size) { size = f.Strength; best = id; }
+            }
+            return best;
         }
 
         private static string KitText(UnitType t)

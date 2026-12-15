@@ -35,6 +35,9 @@ namespace MarbleIron.Sim.Military
         public RecruitHold Hold { get; internal set; }
         public ResourceKind MissingKit { get; internal set; }
         public bool Full => Strength >= Type.Size;
+        /// <summary>The expedition it is away on (positive ids, D39) or a trade caravan (negative ids); 0 = at home. Away formations can't defend the town.</summary>
+        public int AwayOn { get; internal set; }
+        public bool AtHome => AwayOn == 0;
         internal int PayCarry;
 
         internal Formation(int id, string name, UnitKind kind, int day, int morale)
@@ -268,6 +271,7 @@ namespace MarbleIron.Sim.Military
             {
                 var t = f.Type;
                 f.MissingKit = ResourceKind.None;
+                if (!f.AtHome) continue;   // away: recruits wait for it to come home
                 if (f.Full) { f.Hold = RecruitHold.Full; continue; }
                 if (t.NeedsHeadquarters && !hq) { f.Hold = RecruitHold.NoHeadquarters; continue; }
                 if (t.NeedsArmory && !armory) { f.Hold = RecruitHold.NoArmory; continue; }
@@ -289,6 +293,24 @@ namespace MarbleIron.Sim.Military
                 if (f.Full) f.Hold = RecruitHold.Full;
             }
         }
+
+        /// <summary>The whole siege train leaves with an expedition (D39); returns what went.</summary>
+        internal int[] TakeSiegeTrain()
+        {
+            var taken = (int[])_siegeTrain.Clone();
+            Array.Clear(_siegeTrain, 0, _siegeTrain.Length);
+            Revision++;
+            return taken;
+        }
+
+        internal void ReturnSiegeTrain(int[] engines)
+        {
+            if (engines == null) return;
+            for (int i = 0; i < engines.Length && i < _siegeTrain.Length; i++) _siegeTrain[i] += engines[i];
+            Revision++;
+        }
+
+        internal void Touch() => Revision++;
 
         private void BuildEngines()
         {

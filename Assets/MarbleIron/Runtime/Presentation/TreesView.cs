@@ -106,6 +106,8 @@ namespace MarbleIron.Presentation
 
         private void LateUpdate()
         {
+            var current = game != null ? game.Shown?.Terrain : null;
+            if (current != null && _map != null && current != _map) Show(current);   // an expedition's battlefield, and back (D39)
             if (_map == null || _species.Count == 0 || _material == null || viewCamera == null) return;
             float size = viewCamera.orthographicSize;
             // The terrain tints forest tiles only while the trees themselves are hidden.
@@ -155,7 +157,7 @@ namespace MarbleIron.Presentation
             }
             foreach (var l in chunk.PerSpecies) l.Clear();
             float lo = float.MaxValue, hi = float.MinValue;
-            var buildings = game != null ? game.Simulation?.World.Buildings : null;
+            var buildings = game != null ? game.Shown?.Buildings : null;
             for (int y = cy * n; y < (cy + 1) * n; y++)
                 for (int x = cx * n; x < (cx + 1) * n; x++)
                 {

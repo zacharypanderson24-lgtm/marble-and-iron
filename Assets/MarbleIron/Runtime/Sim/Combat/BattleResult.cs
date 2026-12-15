@@ -64,8 +64,9 @@ namespace MarbleIron.Sim.Combat
                     }
                 if (!playerWon) Loot(sb);
             }
-            else sb.Append(" A siege exercise: nobody really died and the walls are untouched.");
+            else if (Kind == BattleKind.Assault) sb.Append(" A siege exercise: nobody really died and the walls are untouched.");
             Summary = sb.ToString();
+            if (Kind == BattleKind.Expedition && Expedition != null) _world.Expeditions?.BattleOver(Expedition, playerWon, Summary);
         }
 
         private int RemoveResidents(int dead)

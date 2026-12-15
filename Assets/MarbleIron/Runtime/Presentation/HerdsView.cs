@@ -31,7 +31,7 @@ namespace MarbleIron.Presentation
 
         private void LateUpdate()
         {
-            var world = game != null && game.Simulation != null ? game.Simulation.World : null;
+            var world = game != null ? game.Shown : null;
             if (world != _world)
             {
                 foreach (var s in _shown.Values) if (s.go != null) Destroy(s.go);
