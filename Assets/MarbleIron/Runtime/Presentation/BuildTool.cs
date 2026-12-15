@@ -401,6 +401,8 @@ namespace MarbleIron.Presentation
             x += bw + Pad;
             if ((_selected != null || _demolish || Zoning || Roading || Walling) && GUI.Button(new Rect(x, y + 4, bw, BarHeight - 8), "Done", _button)) { Cancel(); _tab = -1; }
 
+            // A tab button above may have just closed the row (Roads sets _tab to -1), so check _tab again.
+            open = _tab >= 0;
             if (open && Tabs[_tab].category == WallsTab) DrawWallRow(width, y);
             else if (open && Tabs[_tab].category == ZoningTab)
             {

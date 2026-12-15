@@ -147,7 +147,8 @@ namespace MarbleIron.Presentation
             y += 62f;
 
             GUI.Label(new Rect(x, y, iw, 24f), "Or type a seed to replay a map:", _label); y += 28f;
-            _seedText = GUI.TextField(new Rect(x, y, iw - 100f, 44f), _seedText, 19, _field);
+            string typed = GUI.TextField(new Rect(x, y, iw - 100f, 44f), _seedText, 19, _field);
+            if (typed != _seedText) { _seedText = typed; _error = null; }   // the warning goes once they edit the seed
             if (GUI.Button(new Rect(x + iw - 92f, y, 92f, 44f), "Start", _button))
             {
                 if (ulong.TryParse(_seedText.Trim(), out var s) && s > 0) StartNewWorld(s);
